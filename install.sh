@@ -41,10 +41,15 @@ sync_configs() {
     "$HOME/.config/fcitx5/conf" \
     "$HOME/.local/share/fcitx5/rime" \
     "$HOME/.local/share/fcitx5/themes" \
+    "$HOME/.local/share/com.pais.handy" \
     "$HOME/.config/fontconfig" \
     "$HOME/.config/juhradial" \
     "$HOME/.config/autostart" \
+    "$HOME/.config/alacritty" \
+    "$HOME/.config/noctalia" \
+    "$HOME/.config/fish" \
     "$HOME/.local/bin" \
+    "$HOME/ai-dojo/caogao" \
     "$HOME/stolenshots"
 
   # Niri 配置（自动将仓库内 /home/chichu 替换为当前 $HOME）
@@ -60,12 +65,22 @@ sync_configs() {
   cp "$REPO_DIR/config/fcitx5/rime/default.custom.yaml" "$HOME/.local/share/fcitx5/rime/default.custom.yaml"
   cp -r "$REPO_DIR/config/fcitx5/themes/." "$HOME/.local/share/fcitx5/themes/"
 
-  # 字体、飞书 Wayland 参数、MX Master 径向菜单、自启项、默认应用
+  # Handy 语音输入配置（Qwen3-ASR-0.6B 模型配置 + shift_insert 粘贴 + 快捷键）
+  cp "$REPO_DIR/config/handy/settings_store.json" "$HOME/.local/share/com.pais.handy/settings_store.json"
+
+  # 终端、桌面壳、Shell、字体、飞书 Wayland 参数、MX Master 径向菜单、自启项、默认应用
+  cp "$REPO_DIR/config/alacritty/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
+  cp "$REPO_DIR/config/noctalia/config.toml" "$HOME/.config/noctalia/config.toml"
+  cp "$REPO_DIR/config/fish/config.fish" "$HOME/.config/fish/config.fish"
   cp "$REPO_DIR/config/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
   cp "$REPO_DIR/config/feishu-flags.conf" "$HOME/.config/feishu-flags.conf"
   cp "$REPO_DIR/config/juhradial/profiles.json" "$HOME/.config/juhradial/profiles.json"
   cp "$REPO_DIR/config/autostart/Handy.desktop" "$HOME/.config/autostart/Handy.desktop"
   cp "$REPO_DIR/config/mimeapps.list" "$HOME/.config/mimeapps.list"
+
+  # AI Dojo 工作区规则
+  cp "$REPO_DIR/workspace/ai-dojo/GEMINI.md" "$HOME/ai-dojo/GEMINI.md"
+  cp "$REPO_DIR/workspace/ai-dojo/caogao/GEMINI.md" "$HOME/ai-dojo/caogao/GEMINI.md"
 
   # 全英文 XDG 用户目录
   cp "$REPO_DIR/config/user-dirs.dirs" "$HOME/.config/user-dirs.dirs"

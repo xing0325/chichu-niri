@@ -69,25 +69,35 @@
 
 > Niri 在 `config/niri/cfg/misc.kdl` 中保持 `screenshot-path null`，仅当按了 `Shift` 传入 `--path` 时才写盘。
 
-### 3. Niri 横向滚轮切列锁定（`scripts/niri-wheel-lock`）
-适配 MX Master 4 拇指横向滚轮：
-- **`Super + \`**（`Mod+Backslash`）：在两种模式间热切换并弹桌面通知：
-  - 🔒 **锁定模式**：全局横向滚轮直接切 Niri 窗口列（不被网页/应用截胡）
-  - 🔓 **解锁模式**：透传给应用原生横向滚动
-- 配置文件：`config/niri/cfg/wheel-lock.kdl`（由 `config/niri/config.kdl` 引入）。
+### 3. Handy 本地语音输入（`config/handy/settings_store.json` + Niri Copilot 键）
+- **一键触发**：将笔记本自带的 **Copilot 键**（`Super+Shift+XF86Assistant` / `Super+Shift+XF86TouchpadOff`）直接绑定为 `handy --toggle-transcription`（见 `config/niri/cfg/keybinds.kdl`）；应用内快捷键为 `Ctrl+Shift+D`。
+- **模型与识别设置**（`config/handy/settings_store.json`）：
+  - 语音模型：`Qwen3-ASR-0.6B-Q8_0.gguf`（换机首次打开 Handy 后会自动/一键下载模型文件）
+  - 识别语言：中英混输（`zh` + `en`），输出简体中文，开启 Silero VAD 和去口头禅
+  - Wayland 上屏方式：`shift_insert`（配合 `wtype`），`paste_delay_ms: 60`、`paste_delay_after_ms: 500`
+  - 自启：`config/autostart/Handy.desktop`
 
-### 4. 输入法、字体与中文软件适配
+### 4. MX Master 4 鼠标增强（`juhradial-mx` + `scripts/niri-wheel-lock`）
+- **径向轮盘**（`config/juhradial/profiles.json`）：8 扇区常用快捷操作（Copy / Paste / Undo / Redo / Select All / Cut / Save / Close），由 Niri `autostart.kdl` + `juhradialmx-daemon.service` + `ydotool.service` 自动拉起。
+- **横向滚轮切列锁定**（`scripts/niri-wheel-lock`）：
+  - **`Super + \`**（`Mod+Backslash`）：在两种模式间热切换并弹桌面通知：
+    - 🔒 **锁定模式**：全局横向滚轮直接切 Niri 窗口列（不被网页/应用截胡）
+    - 🔓 **解锁模式**：透传给应用原生横向滚动
+  - 配置文件：`config/niri/cfg/wheel-lock.kdl`（由 `config/niri/config.kdl` 引入）。
+
+### 5. 输入法、字体、终端与中文软件适配
 - **Fcitx5 + 雾凇拼音**：
   - `config/fcitx5/profile`：英文键盘 + Rime
   - `config/fcitx5/rime/default.custom.yaml`：启用 `rime_ice_suggestion:/`
   - `config/fcitx5/conf/classicui.conf`：使用 `glacier-salt` 主题（仓库同时备份了 `glacier-salt` 与 `catppuccin-mocha` 两套皮肤）和 `Noto Sans CJK SC` 字体
 - **等宽字体回退**（`config/fontconfig/fonts.conf`）：`monospace` 优先匹配 `Noto Sans Mono CJK SC` + `Noto Color Emoji`。
+- **终端 / 桌面壳 / Shell**：同步备份了 `config/alacritty/alacritty.toml`、`config/noctalia/config.toml`、`config/fish/config.fish` 与 `workspace/ai-dojo/GEMINI.md`。
 - **飞书 Wayland 适配**（`config/feishu-flags.conf`）：开启 `--ozone-platform-hint=auto`、`--enable-wayland-ime`、`--wayland-text-input-version=3`，解决 Wayland 下飞书无法打中文的问题。
 
-### 5. 家目录全英文化与服务自启
+### 6. 家目录全英文化与服务自启
 - **XDG 目录英文化**：`Desktop / Downloads / Documents / Pictures / Videos / Music / Projects / Public / Templates`（`config/user-dirs.dirs` + `config/user-dirs.locale`），外加自定义截图目录 `~/stolenshots`。
 - **开机自启**：
-  - Niri `spawn-at-startup`：`noctalia`、`xremap --watch ~/.config/xremap/config.yml`
+  - Niri `spawn-at-startup`：`noctalia`、`xremap --watch ~/.config/xremap/config.yml`、`juhradial-mx`
   - `~/.config/autostart/Handy.desktop`：Handy 语音输入
   - `systemd --user`：`ydotool.service`、`juhradialmx-daemon.service`
 

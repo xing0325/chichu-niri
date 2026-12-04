@@ -1,5 +1,1 @@
-// Managed by niri-wheel-lock (LOCKED)
-binds {
-    WheelScrollLeft  cooldown-ms=150 { focus-column-left; }
-    WheelScrollRight cooldown-ms=150 { focus-column-right; }
-}
+// Managed by niri-wheel-lock (UNLOCKED)
