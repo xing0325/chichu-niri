@@ -1,0 +1,20 @@
+# AUR 精选软件（使用 paru 安装）
+
+# Mac 风格底层改键（Niri 窗口感知版）
+xremap-niri-bin
+
+# 雾凇拼音词库（Rime）
+rime-ice-git
+
+# Logitech MX Master 4 径向轮盘
+juhradial-mx
+
+# 语音输入
+handy-bin
+
+# 代理客户端
+karing-bin
+
+# 办公 & AI 工具
+feishu-bin
+spacex-grok-bot

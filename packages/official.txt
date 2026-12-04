@@ -1,0 +1,23 @@
+# CachyOS / Arch 官方源 & CachyOS 仓库精选包（安装系统后手动补装）
+
+# 包管理 & 开发工具
+paru
+antigravity-cli
+
+# 浏览器（CachyOS 仓库）
+zen-browser-bin
+
+# 中文输入法（Fcitx5 + Rime）
+fcitx5
+fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+fcitx5-rime
+
+# Wayland 键鼠模拟 & 辅助工具
+wtype
+ydotool
+gtk4-layer-shell
+python-pyqt6
+python-cryptography
+qt6-svg

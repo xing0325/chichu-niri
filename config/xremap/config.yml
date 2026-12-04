@@ -1,0 +1,72 @@
+virtual_modifiers:
+  - F24
+
+modmap:
+  - name: CapsLock Tap/Hold
+    remap:
+      CapsLock:
+        held: F24
+        alone: F13
+        alone_timeout_millis: 300
+
+keymap:
+  - name: CapsLock IM Toggle & Caps Lock
+    exact_match: true
+    remap:
+      F13:
+        launch: ["fcitx5-remote", "-t"]
+      Shift-F13: CapsLock
+
+  - name: CapsLock Screenshots (Clipboard Only)
+    exact_match: true
+    remap:
+      F24-s:
+        launch: ["niri", "msg", "action", "screenshot"]
+      F24-w:
+        launch: ["niri", "msg", "action", "screenshot-window", "--write-to-disk", "false"]
+      F24-f:
+        launch: ["niri", "msg", "action", "screenshot-screen", "--write-to-disk", "false"]
+
+  - name: CapsLock Screenshots (Clipboard + Save to ~/stolenshots)
+    exact_match: true
+    remap:
+      F24-Shift-s:
+        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+      F24-Shift-w:
+        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot-window --write-to-disk true --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+      F24-Shift-f:
+        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot-screen --write-to-disk true --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+
+  - name: Mac Copy/Paste (Terminals)
+    exact_match: true
+    application:
+      only:
+        - Alacritty
+        - kitty
+        - foot
+        - org.wezfurlong.wezterm
+        - com.mitchellh.ghostty
+        - konsole
+        - org.gnome.Terminal
+    remap:
+      Alt_L-c: C-Shift-c
+      Alt_L-v: C-Shift-v
+
+  - name: Mac Edit Shortcuts (General)
+    exact_match: true
+    application:
+      not:
+        - Alacritty
+        - kitty
+        - foot
+        - org.wezfurlong.wezterm
+        - com.mitchellh.ghostty
+        - konsole
+        - org.gnome.Terminal
+    remap:
+      Alt_L-c: C-c
+      Alt_L-v: C-v
+      Alt_L-x: C-x
+      Alt_L-a: C-a
+      Alt_L-z: C-z
+      Alt_L-Shift-z: C-Shift-z

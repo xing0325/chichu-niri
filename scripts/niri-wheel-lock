@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# === 可按手感微调的参数 ===
+COOLDOWN_MS=150       # 切列冷却时间（毫秒）：滚太快调大，太慢调小
+INVERT_SCROLL=false   # 横向滚轮方向反了就改成 true
+# ========================
+
+LOCK_FILE="$HOME/.config/niri/cfg/wheel-lock.kdl"
+
+if [[ "$INVERT_SCROLL" == "true" ]]; then
+    LEFT_ACTION="focus-column-right"
+    RIGHT_ACTION="focus-column-left"
+else
+    LEFT_ACTION="focus-column-left"
+    RIGHT_ACTION="focus-column-right"
+fi
+
+is_locked() {
+    [[ -f "$LOCK_FILE" ]] && grep -q "WheelScrollLeft" "$LOCK_FILE"
+}
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -t 1500 \
+            -h string:x-canonical-private-synchronous:niri-wheel-lock \
+            "横向滚轮模式" "$1"
+    fi
+}
+
+set_locked() {
+    mkdir -p "$(dirname "$LOCK_FILE")"
+    # 直接写回原 inode，确保 niri 的文件监听稳定触发热重载
+    printf '%s\n' \
+        "// Managed by niri-wheel-lock (LOCKED)" \
+        "binds {" \
+        "    WheelScrollLeft  cooldown-ms=${COOLDOWN_MS} { ${LEFT_ACTION}; }" \
+        "    WheelScrollRight cooldown-ms=${COOLDOWN_MS} { ${RIGHT_ACTION}; }" \
+        "}" > "$LOCK_FILE"
+    if [[ "${1:-}" != "--silent" ]]; then
+        notify "🔒 已锁定：全局 niri 切列（不被窗口截胡）"
+    fi
+}
+
+set_unlocked() {
+    mkdir -p "$(dirname "$LOCK_FILE")"
+    printf '%s\n' "// Managed by niri-wheel-lock (UNLOCKED)" > "$LOCK_FILE"
+    if [[ "${1:-}" != "--silent" ]]; then
+        notify "🔓 已解锁：透传给应用原生横滚"
+    fi
+}
+
+case "${1:-toggle}" in
+    on|lock)
+        set_locked "${2:-}"
+        ;;
+    off|unlock)
+        set_unlocked "${2:-}"
+        ;;
+    toggle)
+        if is_locked; then
+            set_unlocked
+        else
+            set_locked
+        fi
+        ;;
+    status)
+        if is_locked; then
+            printf '{"text":"🔒","alt":"locked","class":"locked","tooltip":"横向滚轮：已锁定 niri 切列（点击解锁）"}\n'
+        else
+            printf '{"text":"↔️","alt":"unlocked","class":"unlocked","tooltip":"横向滚轮：应用原生横滚（点击锁定）"}\n'
+        fi
+        ;;
+    *)
+        echo "用法: $0 {toggle|on|off|status}" >&2
+        exit 1
+        ;;
+esac
