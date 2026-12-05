@@ -21,3 +21,7 @@ gtk4-layer-shell
 python-pyqt6
 python-cryptography
 qt6-svg
+
+# 游戏全家桶（Steam / Lutris / Heroic / Proton-CachyOS / Wine / MangoHud）
+cachyos-gaming-meta
+cachyos-gaming-applications

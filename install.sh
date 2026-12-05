@@ -74,6 +74,7 @@ sync_configs() {
   cp "$REPO_DIR/config/fish/config.fish" "$HOME/.config/fish/config.fish"
   cp "$REPO_DIR/config/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
   cp "$REPO_DIR/config/feishu-flags.conf" "$HOME/.config/feishu-flags.conf"
+  cp "$REPO_DIR/config/juhradial/config.json" "$HOME/.config/juhradial/config.json"
   cp "$REPO_DIR/config/juhradial/profiles.json" "$HOME/.config/juhradial/profiles.json"
   cp "$REPO_DIR/config/autostart/Handy.desktop" "$HOME/.config/autostart/Handy.desktop"
   cp "$REPO_DIR/config/mimeapps.list" "$HOME/.config/mimeapps.list"
