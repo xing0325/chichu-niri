@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-最后核对于 **2026-12-12（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。以下状态来自本机挂载、配置文件、软件包记录和当前启动日志。
+最后复核于 **2026-12-12 04:26–04:27（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
 ## 系统与桌面
 
@@ -8,10 +8,11 @@
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日读到的 EFI 顺序是 Windows Boot Manager 在前、Limine 在后。 |
-| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照。Snapper 接入 Pacman 安装前后钩子，`limine-snapper-sync` 同步引导项。 |
-| 桌面 | SDDM 登录，Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件，快捷键、输入、窗口规则、显示和布局可分别查找。触控板轻点即点击，启用自然滚动。 |
+| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。最近一笔安装日志记录快照 `49` 和 `50`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
+| 桌面 | SDDM 登录，Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 Noctalia、xremap、鼠标横滚和 Sunshine。`~/.config/noctalia/config.toml` 开启应用独立 systemd 单元，减少内存压力下游戏、桌面和其他应用被一起终止。 |
-| 终端与默认应用 | Alacritty + Fish，配置在 `~/.config/alacritty/`、`~/.config/fish/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
+| 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
+| 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
 
 ## 日常键鼠操作
 
@@ -31,14 +32,14 @@
 
 - **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，剪贴板历史由 Noctalia 提供。
-- **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自动启动项当前直接调用 AppImage。两条入口加载的环境不同，12 月 12 日未逐一实测录音和上屏行为。自启项在 `~/.config/autostart/`，桌面入口在 `~/.local/share/applications/`。
+- **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。`~/.config/autostart/Spokenly.desktop` 与 `~/.local/share/applications/spokenly-handler.desktop` 直接调用 AppImage。入口配置已核对，录音和上屏仍待分别实测。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
 - **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。《只狼》专用鼠标键位已经写入 `profiles.json`。
 
 ## 电源、远程与应用
 
 - **OLED 与合盖。** `~/.config/noctalia/config.toml` 调用 `~/.local/bin/oled-screensaver-ctl`，按 150 秒屏保、300 秒锁屏、330 秒关屏的次序处理闲置，电池模式下约 900 秒后可挂起。屏保样式在 `~/.config/niri-screensaver/`。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
-- **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认 Wayland 画面捕获与 NVENC 编码器识别，远端客户端连接仍待实测。
-- **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，游戏库和兼容数据在 `~/.local/share/Steam/`。
+- **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
+- **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
 
 ## 待验证及仓库状态
@@ -48,6 +49,21 @@
 - `chichu-niri` 仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
 - 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
+## 安装后软件与系统配置复核
+
+以 12 月 5 日 01:11 首次用户会话时段作为统计切点，Pacman 日志记录 **229 项安装、11 项升级**。229 个新增包名在当前 `pacman -Q` 中均仍存在，其中 33 个目前标为显式安装。其余是安装时拉入的依赖或包组成员。AppImage、独立 CLI 和用户脚本来自单独的路径检查。
+
+| 类型 | 33 个显式安装包 |
+| --- | --- |
+| 输入与外设 | `fcitx5`、`fcitx5-configtool`、`fcitx5-gtk`、`fcitx5-qt`、`fcitx5-rime`、`rime-ice-git`、`wowtype`、`handy-bin`、`xremap-niri-bin`、`juhradial-mx`、`wtype`、`ydotool` |
+| 游戏、桌面与远程 | `cachyos-gaming-applications`、`cachyos-gaming-meta`、`niri-screensaver`、`python-terminaltexteffects`、`tailscale`、`sunshine`、`moonlight-qt`、`tmux` |
+| 应用与工具 | `zen-browser-bin`、`feishu-bin`、`karing-bin`、`spacex-grok-bot`、`tradingview`、`obsidian`、`antigravity-cli`、`paru` |
+| 构建及图形支持 | `gtk4-layer-shell`、`python-cryptography`、`python-pyqt6`、`qt6-svg`、`rust` |
+
+- 12 月 11 日刷新了 `/etc/pacman.d/` 下 Arch 与 CachyOS 的普通、v3、v4 镜像列表，旁边有相应的备份和 `.pacnew`。文件时间还覆盖了 AppArmor、audit 与 Paru 的由软件包拥有的文件，这些仅按安装或升级痕迹记录，手工改动需另有证据。
+- 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次启动日志显示横滚服务抓取了 MX Master 4，起始状态为锁定切列。
+- 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 100 ms 粘贴规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。快捷键实体操作、录音、远端串流及快照恢复仍需分别实测。
+
 ## 变更记录
 
 | 时间 | 改动 |
@@ -56,3 +72,4 @@
 | 12 月 7–8 日 | 中文输入迁至 WowType，语音迁至 Spokenly，xremap 纳入 Niri 的用户服务，整理截图脚本和本地项目入口。 |
 | 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
 | 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
+| 12 月 12 日复核 | 修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
