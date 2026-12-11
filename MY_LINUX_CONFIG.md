@@ -62,7 +62,7 @@
 
 - 12 月 11 日刷新了 `/etc/pacman.d/` 下 Arch 与 CachyOS 的普通、v3、v4 镜像列表，旁边有相应的备份和 `.pacnew`。文件时间还覆盖了 AppArmor、audit 与 Paru 的由软件包拥有的文件，这些仅按安装或升级痕迹记录，手工改动需另有证据。
 - 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次启动日志显示横滚服务抓取了 MX Master 4，起始状态为锁定切列。
-- 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 修饰键规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。快捷键实体操作、录音、远端串流及快照恢复仍需分别实测。
+- 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 修饰键规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。输入修复的用户反馈见下文，远端串流与快照恢复仍待实测。
 
 ## 变更记录
 
@@ -77,4 +77,8 @@
 
 ## 右 Alt、终端与画板
 
-Spokenly 先前在登录时绕过包装器，日志显示注册 F14 后抓取输入设备失败。修复后进程已加载被动监听库。Alacritty 用原生绑定处理复制，文本和图片的粘贴分别走 Ctrl+Shift+V 与 Ctrl+V。图片粘贴取决于前台程序支持。Obsidian 使用窗口级左 Alt → Ctrl，原生左 Alt 组合的行为也随之改变。物理键盘操作、录音上屏和 Excalidraw 图形复制仍待交互验证。实机修改前的四个配置保存在 `~/.local/share/input-fixes-c8f2696z/`。
+Spokenly 先前在登录时绕过包装器，日志显示注册 F14 后抓取输入设备失败。修复后进程已加载被动监听库。Alacritty 用原生绑定处理复制，文本和图片的粘贴分别走 Ctrl+Shift+V 与 Ctrl+V。图片粘贴取决于前台程序支持。Obsidian 使用窗口级左 Alt → Ctrl，原生左 Alt 组合的行为也随之改变。用户已反馈本次输入修复恢复正常，未逐项说明测试场景。实机修改前的四个配置保存在 `~/.local/share/input-fixes-c8f2696z/`。
+
+## 安装历史可核实的范围（12 月 12 日 04:49）
+
+从 12 月 5 日 00:31 起读取整份 Pacman 日志，重放 1282 次安装、11 次升级、3 次移除和 2 次重装。最终得到的 1279 个包名和版本与当前 pacman -Q 逐项一致。当前账户能读到的 systemd 启动日志仅覆盖 12 月 11 日晚以来两次启动。Snapper 仅配置 root，家目录独立挂载为 @home，当前账户没有列出根快照的权限。手工修改后又还原的配置、包外脚本及早期会话操作只能按留存证据追溯。
