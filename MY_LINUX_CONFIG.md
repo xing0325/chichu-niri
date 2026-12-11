@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-最后复核于 **2026-12-12 04:29（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
+最后复核于 **2026-12-12 04:46（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
 ## 系统与桌面
 
@@ -20,7 +20,7 @@
 | --- | --- |
 | 轻按 `CapsLock` / 加 `Shift` | 切中英 / 切大写锁定。轻按判定阈值 300 ms。 |
 | `CapsLock+S/W/F` | 框选 / 当前窗口 / 全屏截图，只进剪贴板。加 `Shift` 用 `~/.local/bin/niri-stolenshot` 同时保存到 `~/stolenshots/`，同秒文件自动避开重名。 |
-| 左 `Alt+C/V/X/A/Z`、左 `Alt+Shift+Z` | 普通应用的复制、粘贴、剪切、全选、撤销、重做。终端复制粘贴用 `Ctrl+Shift+C/V`，原 `Ctrl+C` 保留为中断。Obsidian 粘贴单独处理，`Ctrl` 在发出 `v` 后延迟 100 ms 再释放。 |
+| 左 `Alt+C/V/X/A/Z`、左 `Alt+Shift+Z` | 普通应用的复制、粘贴、剪切、全选、撤销、重做。Alacritty 原生绑定 Alt+C/V，xremap 对左 Alt+V 按剪贴板类型分流，物理 Ctrl+C 仍是中断。Obsidian 窗口内左 Alt 映射为 Ctrl，覆盖画板里的组合键。 |
 | 按住右 `Alt` | 经 xremap 映射为 `F14`，供 Spokenly 按住说话，松开转写，轻点有 120 ms 误触过滤。 |
 | `Super+Enter` / `Super+Space` / `Super+E` | 打开 Alacritty / Noctalia 启动器 / Nautilus。 |
 | `Super+O`、`Super+H/J/K/L`、`Super+1…9` | 打开总览、在窗口与列间移动焦点、切工作区。`Super+Tab` 返回上个工作区。 |
@@ -32,7 +32,7 @@
 
 - **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，剪贴板历史由 Noctalia 提供。
-- **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。`~/.config/autostart/Spokenly.desktop` 与 `~/.local/share/applications/spokenly-handler.desktop` 直接调用 AppImage。入口配置已核对，录音和上屏仍待分别实测。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
+- **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
 - **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。《只狼》专用鼠标键位已经写入 `profiles.json`。
 
 ## 电源、远程与应用
@@ -62,7 +62,7 @@
 
 - 12 月 11 日刷新了 `/etc/pacman.d/` 下 Arch 与 CachyOS 的普通、v3、v4 镜像列表，旁边有相应的备份和 `.pacnew`。文件时间还覆盖了 AppArmor、audit 与 Paru 的由软件包拥有的文件，这些仅按安装或升级痕迹记录，手工改动需另有证据。
 - 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次启动日志显示横滚服务抓取了 MX Master 4，起始状态为锁定切列。
-- 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 100 ms 粘贴规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。快捷键实体操作、录音、远端串流及快照恢复仍需分别实测。
+- 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 修饰键规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。快捷键实体操作、录音、远端串流及快照恢复仍需分别实测。
 
 ## 变更记录
 
@@ -73,9 +73,8 @@
 | 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
 | 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
 | 12 月 12 日复核 | 确认 EFI 已将 Limine 调回第一，修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
+| 12 月 12 日 04:46 | 实机应用键盘与语音修复。xremap 日志确认热重载，Spokenly 通过自启用户服务重启并注册 F14。 |
 
-## 右 Alt、终端与画板故障记录（12 月 12 日）
+## 右 Alt、终端与画板
 
-Spokenly 的本次登录日志先注册 F14，随后全局 evdev 抓取报 ResourceBusy。自启与 URL 处理器直接执行 AppImage，绕开已有兼容包装器。xremap 日志识别了 Alacritty。当前配置中，终端左 Alt+C/V 发 Ctrl+Shift+C/V，Obsidian 粘贴模拟按键并等待 100 ms。上述为实机状态。
-
-本地 caogao 的 apply-input-fixes.py 是待应用的修复。它统一语音入口，在 Alacritty 使用原生复制粘贴绑定，对支持图片粘贴的终端程序按剪贴板类型选择按键，并在 Obsidian 内让左 Alt 作为 Ctrl 修饰键。代价是 Obsidian 内依赖原始左 Alt 的操作会改变。脚本已在实机配置副本上通过 xremap 验证、TOML 解析及重复应用检查。当前会话的配置目录只读，尚待桌面会话应用和交互验证。
+Spokenly 先前在登录时绕过包装器，日志显示注册 F14 后抓取输入设备失败。修复后进程已加载被动监听库。Alacritty 用原生绑定处理复制，文本和图片的粘贴分别走 Ctrl+Shift+V 与 Ctrl+V。图片粘贴取决于前台程序支持。Obsidian 使用窗口级左 Alt → Ctrl，原生左 Alt 组合的行为也随之改变。物理键盘操作、录音上屏和 Excalidraw 图形复制仍待交互验证。实机修改前的四个配置保存在 `~/.local/share/input-fixes-c8f2696z/`。
