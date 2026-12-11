@@ -73,3 +73,9 @@
 | 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
 | 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
 | 12 月 12 日复核 | 确认 EFI 已将 Limine 调回第一，修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
+
+## 右 Alt、终端与画板故障记录（12 月 12 日）
+
+Spokenly 的本次登录日志先注册 F14，随后全局 evdev 抓取报 ResourceBusy。自启与 URL 处理器直接执行 AppImage，绕开已有兼容包装器。xremap 日志识别了 Alacritty。当前配置中，终端左 Alt+C/V 发 Ctrl+Shift+C/V，Obsidian 粘贴模拟按键并等待 100 ms。上述为实机状态。
+
+本地 caogao 的 apply-input-fixes.py 是待应用的修复。它统一语音入口，在 Alacritty 使用原生复制粘贴绑定，对支持图片粘贴的终端程序按剪贴板类型选择按键，并在 Obsidian 内让左 Alt 作为 Ctrl 修饰键。代价是 Obsidian 内依赖原始左 Alt 的操作会改变。脚本已在实机配置副本上通过 xremap 验证、TOML 解析及重复应用检查。当前会话的配置目录只读，尚待桌面会话应用和交互验证。
