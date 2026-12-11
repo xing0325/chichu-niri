@@ -1,8 +1,8 @@
 # chichu-niri
 
-> CachyOS + Niri (Wayland) 个人装机与 Mac 化工作流配置存档（2026-12-05）。  
-> 目标：换电脑重装 CachyOS + Niri 后，照着这篇文档 + `./install.sh` 快速复刻整套顺手环境。  
-> 完整系统沉淀手册、配置文件地图与避坑备忘见 👉 [**`MY_LINUX_CONFIG.md`**](./MY_LINUX_CONFIG.md)。
+> 最新本机状态、快捷键和变更记录见 [我的 CachyOS 配置手册](MY_LINUX_CONFIG.md)。
+>
+> 以下是 2026-12-05 的装机与配置存档，`install.sh` 对应这套早期配置。
 
 ---
 
