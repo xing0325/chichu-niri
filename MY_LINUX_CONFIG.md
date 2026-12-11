@@ -1,13 +1,13 @@
 # 我的 CachyOS 配置手册
 
-最后复核于 **2026-12-12 04:26–04:27（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
+最后复核于 **2026-12-12 04:29（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
 ## 系统与桌面
 
 | 项目 | 当前配置与路径 |
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
-| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日读到的 EFI 顺序是 Windows Boot Manager 在前、Limine 在后。 |
+| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日 04:22 写入 EFI 顺序后，04:29 复查为 Limine 第一、Windows Boot Manager 第二。本次引导也是 Limine。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。最近一笔安装日志记录快照 `49` 和 `50`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
 | 桌面 | SDDM 登录，Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 Noctalia、xremap、鼠标横滚和 Sunshine。`~/.config/noctalia/config.toml` 开启应用独立 systemd 单元，减少内存压力下游戏、桌面和其他应用被一起终止。 |
@@ -72,4 +72,4 @@
 | 12 月 7–8 日 | 中文输入迁至 WowType，语音迁至 Spokenly，xremap 纳入 Niri 的用户服务，整理截图脚本和本地项目入口。 |
 | 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
 | 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
-| 12 月 12 日复核 | 修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
+| 12 月 12 日复核 | 确认 EFI 已将 Limine 调回第一，修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
