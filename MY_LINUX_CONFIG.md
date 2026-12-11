@@ -1,164 +1,58 @@
-# 我的 Linux 配置手册（CachyOS + Niri）
+# 我的 CachyOS 配置手册
 
-> 个人主力机环境沉淀文档，持续演进。  
-> 仓库地址：<https://github.com/xing0325/chichu-niri>  
-> 最后更新：2026-12-05
+最后核对于 **2026-12-12（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。以下状态来自本机挂载、配置文件、软件包记录和当前启动日志。
 
----
+## 系统与桌面
 
-## 一、系统画像
+| 项目 | 当前配置与路径 |
+| --- | --- |
+| 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
+| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日读到的 EFI 顺序是 Windows Boot Manager 在前、Limine 在后。 |
+| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照。Snapper 接入 Pacman 安装前后钩子，`limine-snapper-sync` 同步引导项。 |
+| 桌面 | SDDM 登录，Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件，快捷键、输入、窗口规则、显示和布局可分别查找。触控板轻点即点击，启用自然滚动。 |
+| 会话服务 | `~/.config/systemd/user/` 管理 Noctalia、xremap、鼠标横滚和 Sunshine。`~/.config/noctalia/config.toml` 开启应用独立 systemd 单元，减少内存压力下游戏、桌面和其他应用被一起终止。 |
+| 终端与默认应用 | Alacritty + Fish，配置在 `~/.config/alacritty/`、`~/.config/fish/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 
-| 维度 | 当前配置 |
-|---|---|
-| 发行版 | **CachyOS**（Arch 系性能调优发行版） |
-| 引导与快照 | **Limine** + **Btrfs Snapper**（`cachyos-snapper-support`、`limine-snapper-sync`） |
-| 桌面合成器 | **Niri**（Wayland 横向滚动平铺合成器） + **Noctalia Shell** |
-| 终端 & Shell | **Alacritty** + **Fish**（`cachyos-fish-config`） |
-| 主力浏览器 | **Zen Browser**（已设为系统默认浏览器） |
-| 文件管理器 | **Nautilus** |
-| 输入法 | **Fcitx5** + **Rime（雾凇拼音 `rime-ice`）** + `glacier-salt` 皮肤 |
-| 语音输入 | **Handy**（本地 `Qwen3-ASR-0.6B-Q8_0`） |
-| 键鼠定制 | **xremap（Niri 版）** + **JuhRadial MX**（MX Master 4） + **`niri-wheel-lock`** |
-| 家目录规范 | 全英文 XDG 目录（`Desktop / Downloads / Documents / Pictures / Videos / Music / Projects`）+ `~/stolenshots`（截图存档）+ `~/ai-dojo`（开发总目录） |
+## 日常键鼠操作
 
----
+| 操作 | 功能 |
+| --- | --- |
+| 轻按 `CapsLock` / 加 `Shift` | 切中英 / 切大写锁定。轻按判定阈值 300 ms。 |
+| `CapsLock+S/W/F` | 框选 / 当前窗口 / 全屏截图，只进剪贴板。加 `Shift` 用 `~/.local/bin/niri-stolenshot` 同时保存到 `~/stolenshots/`，同秒文件自动避开重名。 |
+| 左 `Alt+C/V/X/A/Z`、左 `Alt+Shift+Z` | 普通应用的复制、粘贴、剪切、全选、撤销、重做。终端复制粘贴用 `Ctrl+Shift+C/V`，原 `Ctrl+C` 保留为中断。Obsidian 粘贴单独处理，`Ctrl` 在发出 `v` 后延迟 100 ms 再释放。 |
+| 按住右 `Alt` | 经 xremap 映射为 `F14`，供 Spokenly 按住说话，松开转写，轻点有 120 ms 误触过滤。 |
+| `Super+Enter` / `Super+Space` / `Super+E` | 打开 Alacritty / Noctalia 启动器 / Nautilus。 |
+| `Super+O`、`Super+H/J/K/L`、`Super+1…9` | 打开总览、在窗口与列间移动焦点、切工作区。`Super+Tab` 返回上个工作区。 |
+| `Super+Alt+L` / `Super+Shift+P` | 锁屏 / 立即关屏。 |
+| MX Master 4 手势键 / 拇指键 | 打开 Niri 总览 / 打开 JuhRadial 径向轮盘。包含 SmartShift、触觉反馈和 DPI 档位。 |
+| `Super+\` | 切换鼠标横滚在「切 Niri 的列」和「应用原生横滚」之间的用法。纵向滚动继续传给应用。 |
 
-## 二、核心设计原则
+## 输入、语音与外设配置
 
-1. **Mac 肌肉记忆，零侵入 Niri**：
-   - PC 笔记本物理 `左 Alt` 紧挨空格键，落点与 Mac `Command` 完全一致，因此把常用编辑键放在 **`左 Alt`** 上。
-   - `Super`（Win 键）100% 留给 Niri 管理窗口，互不打架。
-   - **`右 Alt`** 原样保留作为兜底（遇到极少数软件需要原生 `Alt+Z/C/V` 时直接用右 Alt）。
-2. **终端与普通应用智能分流**：
-   - 通过支持 Niri IPC 的 `xremap-niri-bin` 实时识别当前聚焦窗口 `app_id`。
-   - 终端里 `左 Alt + C / V` 自动发 `Ctrl + Shift + C / V`，原 `Ctrl + C` 继续安心终止命令。
-3. **截图默认轻量、按需落盘**：
-   - Niri 全局保持 `screenshot-path null`；日常截屏只进剪贴板不产生垃圾文件，需要留存时加按 `Shift` 自动存进 `~/stolenshots/`。
-4. **单手 + 鼠标极致联动**：
-   - `CapsLock` 承担高频中英文切换与截屏层；
-   - 笔记本 Copilot 键一键开关语音输入；
-   - MX Master 4 手势键开 Niri Overview、拇指键唤径向轮盘、横向滚轮直接切 Niri 窗口列。
+- **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
+- **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，剪贴板历史由 Noctalia 提供。
+- **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自动启动项当前直接调用 AppImage。两条入口加载的环境不同，12 月 12 日未逐一实测录音和上屏行为。自启项在 `~/.config/autostart/`，桌面入口在 `~/.local/share/applications/`。
+- **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。《只狼》专用鼠标键位已经写入 `profiles.json`。
 
----
+## 电源、远程与应用
 
-## 三、全套快捷键与键鼠速查表
+- **OLED 与合盖。** `~/.config/noctalia/config.toml` 调用 `~/.local/bin/oled-screensaver-ctl`，按 150 秒屏保、300 秒锁屏、330 秒关屏的次序处理闲置，电池模式下约 900 秒后可挂起。屏保样式在 `~/.config/niri-screensaver/`。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
+- **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认 Wayland 画面捕获与 NVENC 编码器识别，远端客户端连接仍待实测。
+- **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，游戏库和兼容数据在 `~/.local/share/Steam/`。
+- **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
 
-### 1. Mac 风格编辑键（`xremap`）
-| 快捷键 | 终端（Alacritty 等） | 普通软件（浏览器 / 编辑器 / Nautilus） | 备注 |
-|---|---|---|---|
-| `左 Alt + C` | `Ctrl + Shift + C`（复制） | `Ctrl + C`（复制） | 终端内原 `Ctrl+C` 仍为中断 |
-| `左 Alt + V` | `Ctrl + Shift + V`（粘贴） | `Ctrl + V`（粘贴） | — |
-| `左 Alt + X` | 不拦截 | `Ctrl + X`（剪切） | Nautilus 文件可直接剪切移动 |
-| `左 Alt + A` | 不拦截 | `Ctrl + A`（全选） | — |
-| `左 Alt + Z` | 不拦截 | `Ctrl + Z`（撤销） | VSCode 切折行改按 `右 Alt + Z` |
-| `左 Alt + Shift + Z` | 不拦截 | `Ctrl + Shift + Z`（重做） | 极少数老软件只认 `Ctrl+Y` |
+## 待验证及仓库状态
 
-### 2. `CapsLock` 多功能层（`xremap`）
-| 快捷键 | 功能 | 说明 |
-|---|---|---|
-| **轻点 `CapsLock`** | 切换中英文 | 调用 `fcitx5-remote -t`（判定阈值 `300ms`） |
-| **`Shift` + 轻点 `CapsLock`** | 切换大写锁定 | 替代原 Caps Lock，避免与截屏组合误触 |
-| **`CapsLock + S`** | 框选截屏 | 仅进剪贴板 |
-| **`CapsLock + W`** | 截当前聚焦窗口 | 仅进剪贴板 |
-| **`CapsLock + F`** | 截全屏 | 仅进剪贴板 |
-| **`CapsLock + Shift + S`** | 框选截屏 + 保存 | 剪贴板 + `~/stolenshots/stolenshot_时间戳.png` |
-| **`CapsLock + Shift + W`** | 窗口截屏 + 保存 | 剪贴板 + `~/stolenshots/stolenshot_时间戳.png` |
-| **`CapsLock + Shift + F`** | 全屏截屏 + 保存 | 剪贴板 + `~/stolenshots/stolenshot_时间戳.png` |
+- `~/ai-dojo/caogao/alt-v-paste.patch` 草稿想按剪贴板内容调整 Alacritty 粘贴，并更换 Obsidian 的粘贴触发方式。当前规则仍以上面的 xremap 表为准。
+- `~/ai-dojo/caogao/wait-for-mx-master-4.conf` 草稿让鼠标服务开机最多等蓝牙 HID 设备 30 秒，当前用户单元没有启用这个覆盖配置。
+- `chichu-niri` 仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
+- 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
-### 3. Niri 窗口、语音与滚轮（`~/.config/niri/cfg/keybinds.kdl`）
-| 快捷键 | 功能 |
-|---|---|
-| `Super + Return` / `Super + B` / `Super + E` | 打开 Alacritty / Firefox / Nautilus |
-| `Super + Ctrl + Return` | 打开 Noctalia 应用启动器 |
-| `Super + Q` / `Super + O` | 关闭窗口 / 切换 Niri Overview 总览 |
-| `Super + C` / `Super + Ctrl + C` | 居中当前列 / 居中可见列 |
-| `Super + H / J / K / L`（或方向键） | 切换焦点窗口/列 |
-| `Super + Ctrl + H / J / K / L` | 移动窗口/列 |
-| `Super + F` / `Super + Shift + F` / `Super + T` | 最大化列 / 全屏 / 切换浮动 |
-| `Super + 1~9` / `Super + Tab` | 切换工作区 / 返回上一工作区 |
-| **`Super + \`**（`Mod+Backslash`） | 切换 MX Master 4 横向滚轮锁定（🔒 全局切列 ↔ 🔓 应用原生横滚） |
-| **Copilot 键**（`Super+Shift+XF86Assistant`） | 一键开关 Handy 语音输入（`handy --toggle-transcription`） |
+## 变更记录
 
-### 4. MX Master 4 鼠标定制（`juhradial-mx`）
-| 鼠标按键 | 功能 |
-|---|---|
-| **手势键（Gesture）** | 执行 `niri msg action toggle-overview`（开关 Niri 总览） |
-| **拇指键（Thumb）** | 唤出 JuhRadial 径向轮盘（`phosphor` 主题 + `azure` 风格 + 触觉反馈） |
-| **横向滚轮（Thumbwheel）** | 配合 `niri-wheel-lock` 锁定时直接左右切换 Niri 窗口列 |
-
----
-
-## 四、已装软件矩阵
-
-### 1. 官方 / CachyOS 仓库（`packages/official.txt`）
-- **核心工具**：`paru`、`antigravity-cli`、`zen-browser-bin`
-- **中文输入**：`fcitx5`、`fcitx5-configtool`、`fcitx5-gtk`、`fcitx5-qt`、`fcitx5-rime`
-- **Wayland 键鼠辅助**：`wtype`、`ydotool`、`gtk4-layer-shell`、`python-pyqt6`、`python-cryptography`、`qt6-svg`
-- **游戏全家桶**：`cachyos-gaming-meta`、`cachyos-gaming-applications`（含 Steam、Lutris、Heroic、Proton-CachyOS、Wine、MangoHud、GOverlay）
-
-### 2. AUR 仓库（`packages/aur.txt`）
-- **改键与外设**：`xremap-niri-bin`、`juhradial-mx`
-- **词库与语音**：`rime-ice-git`（雾凇拼音）、`handy-bin`（本地语音转文字）
-- **办公 / 网络 / AI**：`feishu-bin`、`karing-bin`、`spacex-grok-bot`
-
----
-
-## 五、本机配置文件地图（3 秒定位）
-
-| 模块 | 本机真实路径 | 仓库对应路径 | 作用 |
-|---|---|---|---|
-| Niri 主配置 | `~/.config/niri/config.kdl` & `cfg/*.kdl` | `config/niri/` | 窗口布局、快捷键、开机自启、滚轮锁定 |
-| Mac 改键 & CapsLock | `~/.config/xremap/config.yml` | `config/xremap/config.yml` | 左 Alt 编辑键、CapsLock 切中英文/大写/截屏 |
-| 滚轮锁定脚本 | `~/.local/bin/niri-wheel-lock` | `scripts/niri-wheel-lock` | `Super+\` 热切换横向滚轮切列模式 |
-| Handy 语音设置 | `~/.local/share/com.pais.handy/settings_store.json` | `config/handy/settings_store.json` | `Qwen3-ASR-0.6B` 模型、`shift_insert` 上屏、`Ctrl+Shift+D` |
-| Handy 自启 | `~/.config/autostart/Handy.desktop` | `config/autostart/Handy.desktop` | 登录自动启动 Handy |
-| MX Master 4 配置 | `~/.config/juhradial/{config,profiles}.json` | `config/juhradial/` | 径向轮盘、手势键、DPI 与触觉反馈 |
-| Fcitx5 & 雾凇拼音 | `~/.config/fcitx5/` & `~/.local/share/fcitx5/` | `config/fcitx5/` | 英文+Rime 组、雾凇方案、`glacier-salt` 皮肤 |
-| 字体回退 | `~/.config/fontconfig/fonts.conf` | `config/fontconfig/fonts.conf` | `monospace` 优先 `Noto Sans Mono CJK SC` + Emoji |
-| 飞书 Wayland 适配 | `~/.config/feishu-flags.conf` | `config/feishu-flags.conf` | 开启 Wayland IME（`text-input-version=3`）解决无法打中文 |
-| 终端 / 壳 / Shell | `~/.config/{alacritty,noctalia,fish}/` | `config/{alacritty,noctalia,fish}/` | Alacritty、Noctalia、Fish 基础配置 |
-| 英文目录 & 默认应用 | `~/.config/{user-dirs.dirs,user-dirs.locale,mimeapps.list}` | `config/` | 全英文家目录 + Zen Browser 默认关联 |
-| uinput 系统权限 | `/etc/modules-load.d/uinput.conf` & `/etc/udev/rules.d/99-uinput.rules` | `system/etc/` | 让普通用户（`input` 组）免 `sudo` 运行 `xremap` |
-| AI Dojo 规则 | `~/ai-dojo/GEMINI.md` & `~/ai-dojo/caogao/GEMINI.md` | `workspace/ai-dojo/` | 个人工作区协作约定 |
-
----
-
-## 六、底层机制与踩坑备忘
-
-1. **为什么 `xremap` 必须用户级启动（放进 Niri `autostart.kdl`）而不是系统级 root 服务？**
-   - `xremap-niri-bin` 需要连接当前用户的 `NIRI_SOCKET` 才能识别焦点窗口 `app_id`。用 Niri `spawn-at-startup` 启动可直接继承 `NIRI_SOCKET` 与 `DBUS_SESSION_BUS_ADDRESS`（`fcitx5-remote -t` 依赖 D-Bus）。
-   - 同时把当前用户加入 `input` 组并配置 `99-uinput.rules`（`GROUP="input", MODE="0660", TAG+="uaccess"`），即可免 `sudo` 读写键盘与 `/dev/uinput`。
-2. **新加入 `input` 组想免重启立刻拉起 `xremap` 时**：
-   - Arch / CachyOS 新版 `shadow` 已移除 `sg` 命令，改用 `newgrp input` 临时激活组权限即可：
-     ```bash
-     pkill -x xremap 2>/dev/null || true
-     newgrp input <<'EOF'
-     setsid -f xremap --watch ~/.config/xremap/config.yml >/tmp/xremap.log 2>&1 </dev/null
-     EOF
-     ```
-3. **Niri 截屏只进剪贴板 vs 同时写盘的原理**：
-   - `misc.kdl` 中保持 `screenshot-path null`；不传 `--path` 时只复制进剪贴板，传了 `--path "$HOME/stolenshots/..."` 时会**异步编码 PNG 写盘 + 同时复制到剪贴板**。
-4. **飞书在 Wayland 下无法调出中文输入法**：
-   - 依靠 `~/.config/feishu-flags.conf` 传入 `--ozone-platform-hint=auto --enable-wayland-ime --wayland-text-input-version=3` 解决。
-5. **Handy 语音输入上屏兼容**：
-   - 在 Wayland 下使用 `paste_method: "shift_insert"` 搭配 `wtype`，避免和普通粘贴键冲突。
-
----
-
-## 七、日常维护与换机复现
-
-### 1. 修改 `xremap` 规则后热重启
-```bash
-pkill -x xremap && setsid -f xremap --watch ~/.config/xremap/config.yml >/tmp/xremap.log 2>&1 </dev/null
-```
-### 2. 修改 Niri 配置后校验语法
-```bash
-niri validate
-```
-### 3. 新电脑一键复刻
-```bash
-git clone https://github.com/xing0325/chichu-niri.git
-cd chichu-niri
-./install.sh --all
-```
-*(完成后注销重登一次 Niri，使 `input` 组与英文 XDG 目录生效。)*
+| 时间 | 改动 |
+| --- | --- |
+| 12 月 5–6 日 | 安装 CachyOS 与 Niri/Noctalia，设置双系统、快照、输入法与 Mac 风格快捷键、MX Master 4、字体与飞书；安装 Steam 游戏环境并将 Noctalia 迁入用户服务。 |
+| 12 月 7–8 日 | 中文输入迁至 WowType，语音迁至 Spokenly，xremap 纳入 Niri 的用户服务，整理截图脚本和本地项目入口。 |
+| 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
+| 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
