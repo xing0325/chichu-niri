@@ -15,7 +15,7 @@
 | 调整窗口、焦点和工作区 | Niri 的布局、规则和快捷键 | 为新合成器另写一套 |
 | 让中文输入、语音和截图保持顺手 | 先看习惯对照表，再查输入法、改键与桌面命令 | 保留操作，逐项测试新桌面的实现 |
 
-2026-12-13 实机已安装。首次重启后点选用户，在 GDM 齿轮菜单选 **Niri**（原桌面）、**Niri + DMS**、**Hyprland** 或 **GNOME**。已通过 SDDM 登录 Niri + DMS，Karing 登录自启已配置，待重登验证。Hyprland 和 GNOME 通过部分隔离测试。GDM 从下次开机生效，原 SDDM 保留作回退。Noctalia 锁屏已加时钟，Howdy 仅通过独立比对。
+2026-12-13 已通过 GDM 登录。点选用户，在齿轮菜单选 **Niri**（原桌面）、**Niri + DMS**、**Hyprland** 或 **GNOME**。DMS 已验证 Karing 登录自启。Hyprland 中 Karing 加载和挂起异常，GNOME 中 Codex 登录超时。保留 SDDM 作回退。Noctalia 锁屏已加时钟，Howdy 仅通过独立比对。
 
 ## 早期装机存档
 

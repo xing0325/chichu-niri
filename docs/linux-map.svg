@@ -28,13 +28,13 @@
 <text x="566" y="351" font-size="24" fill="#ffd18e">Hyprland</text>
 <text x="566" y="394" font-size="18" fill="#eef3fa">Omarchy Shell</text>
 <text x="566" y="429" font-size="18" fill="#bccde0">动态平铺与应用网格</text>
-<text x="566" y="470" font-size="16" fill="#ffd18e">隔离测试</text>
+<text x="566" y="470" font-size="16" fill="#ffd18e">Karing 与挂起待查</text>
 <path d="M921 283 V305 M921 500 V528" stroke="#92a9c5" fill="none" stroke-width="3"/>
 <rect x="802" y="308" width="238" height="192" rx="16" fill="#19293d" stroke="#d2b2ff" stroke-width="2"/>
 <text x="820" y="351" font-size="24" fill="#d2b2ff">GNOME</text>
 <text x="820" y="394" font-size="18" fill="#eef3fa">Mutter + GNOME Shell</text>
 <text x="820" y="429" font-size="18" fill="#bccde0">原生锁屏依赖 GDM</text>
-<text x="820" y="470" font-size="16" fill="#d2b2ff">隔离测试</text>
+<text x="820" y="470" font-size="16" fill="#d2b2ff">Codex 登录待查</text>
 <rect x="40" y="550" width="1000" height="174" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
 <text x="64" y="591" font-size="23" font-weight="700" fill="#76e7c7">03   共同习惯</text>
 <text x="266" y="591" font-size="22" font-weight="400" fill="#eef3fa">保留操作和结果，各桌面分别实现与验收</text>
