@@ -79,6 +79,7 @@
 - **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，剪贴板历史由 Noctalia 提供。
 - **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
+- **悬停聚焦。** `~/.config/niri/cfg/input.kdl` 使用 `focus-follows-mouse max-scroll-amount="0%"`。只有聚焦无需横向滚动时，鼠标移入才会切换平铺窗口。露出一部分但需滚动的列也要主动切换，可用 `Super+H/L` 或点击可见部分。`cfg/misc.kdl` 已有 `prefer-no-csd`，应用仍可能保留超出可见边框的缩放感应区。实测 Zen 左缘跳列符合这一机制，未直接测量其输入区域。
 - **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。《只狼》专用鼠标键位已经写入 `profiles.json`。
 
 ## 电源、远程与应用
@@ -92,7 +93,7 @@
 
 - `~/ai-dojo/caogao/alt-v-paste.patch` 草稿想按剪贴板内容调整 Alacritty 粘贴，并更换 Obsidian 的粘贴触发方式。当前规则仍以上面的 xremap 表为准。
 - `~/ai-dojo/caogao/wait-for-mx-master-4.conf` 草稿让鼠标服务开机最多等蓝牙 HID 设备 30 秒，当前用户单元没有启用这个覆盖配置。
-- `chichu-niri` 仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
+- `chichu-niri` 仓库的 `config/niri/cfg/input.kdl` 仍启用轻触点击且未限制悬停滚动。实机以本手册为准。仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
 - 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
 ## 安装后软件与系统配置复核
@@ -149,3 +150,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-12 | L2 → L0/L4 · 本机 | 安装 Howdy 并选择红外设备 | 见人脸解锁准备 | 已验证依赖和模型加载，未启用认证 | 恢复配置备份，按需卸载 Howdy |
 | 2026-12-12 | L2 · 本机 | Howdy 本地录入 | `/etc/howdy/models/` | 核实列表和仅管理员可读写的文件权限，未启用 PAM 人脸认证 | 通过 Howdy 的 list 和 remove 按编号移除 |
 | 2026-12-12 | L2 · 本机 | Howdy 独立比对 | `/usr/lib/howdy/compare.py` | 正脸匹配通过一次，未接入锁屏 | 无配置改动 |
+| 2026-12-13 | L3 · 本机 | 限制悬停引发的横向滚动 | `~/.config/niri/cfg/input.kdl` | `niri validate` 和热加载通过。Zen 左缘纯移动在旧配置下跳列，新配置下连测两次保持焦点。并排窗口悬停和主动左右切列通过。未实测物理点击和触控板手势 | 去掉 `max-scroll-amount="0%"`。原文件备份在 `~/.local/state/niri-backups/20261213-032049-focus/niri/cfg/input.kdl` |
