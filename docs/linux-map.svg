@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" font-family="Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif"><title>从同一套 CachyOS 登录不同桌面，保留操作习惯</title>
+<rect x="0" y="0" width="1080" height="760" rx="16" fill="#101825" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="40" y="53" font-size="32" font-weight="700" fill="#eef3fa">一台电脑，两套桌面，一组习惯</text>
+<text x="817" y="51" font-size="19" font-weight="400" fill="#bccde0">LINUX   /   2026.12</text>
+<rect x="40" y="82" width="1000" height="86" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="118" font-size="23" font-weight="700" fill="#76e7c7">01   系统底座</text>
+<text x="266" y="118" font-size="23" font-weight="400" fill="#eef3fa">Limine   →   CachyOS   ·   内核与驱动   ·   Btrfs / Snapper</text>
+<text x="266" y="149" font-size="19" font-weight="400" fill="#bccde0">共用设备与家目录，切换桌面时保留</text>
+<path d="M540 168 V191 m-7 -7 l7 7 7 -7" fill="none" stroke="#92a9c5" stroke-width="3"/>
+<rect x="40" y="195" width="1000" height="68" rx="16" fill="#273954" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="237" font-size="23" font-weight="700" fill="#76e7c7">02   会话选择</text>
+<text x="266" y="237" font-size="23" font-weight="400" fill="#eef3fa">SDDM   /   注销后选择已安装的会话，再登录</text>
+<path d="M540 263 V282 H284 V303 m-7 -7 l7 7 7 -7 M540 282 H796 V303 m-7 -7 l7 7 7 -7" fill="none" stroke="#92a9c5" stroke-width="3"/>
+<rect x="40" y="308" width="488" height="192" rx="16" fill="#172b32" stroke="#76e7c7" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="351" font-size="26" font-weight="700" fill="#76e7c7">Niri   /   当前使用</text>
+<text x="64" y="397" font-size="20" font-weight="400" fill="#eef3fa">合成器    滚动平铺、工作区、快捷键</text>
+<text x="64" y="433" font-size="20" font-weight="400" fill="#eef3fa">桌面外壳    Noctalia 面板、锁屏、空闲</text>
+<text x="64" y="469" font-size="20" font-weight="400" fill="#eef3fa">专用适配    截图脚本、鼠标横滚切列</text>
+<rect x="552" y="308" width="488" height="192" rx="16" fill="#282731" stroke="#ffd18e" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="576" y="351" font-size="26" font-weight="700" fill="#ffd18e">Hyprland   /   规划中</text>
+<text x="576" y="397" font-size="20" font-weight="400" fill="#eef3fa">合成器    单独配置布局和快捷键</text>
+<text x="576" y="433" font-size="20" font-weight="400" fill="#eef3fa">桌面外壳    待选，锁屏与空闲需配套</text>
+<text x="576" y="469" font-size="20" font-weight="400" fill="#eef3fa">待适配    窗口识别、截图、横滚行为</text>
+<path d="M284 500 V528 H796 V500 M540 528 V550" fill="none" stroke="#92a9c5" stroke-width="3"/>
+<rect x="40" y="550" width="1000" height="174" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="591" font-size="23" font-weight="700" fill="#76e7c7">03   共同习惯</text>
+<text x="266" y="591" font-size="22" font-weight="400" fill="#eef3fa">保留操作和结果，各桌面分别实现与验收</text>
+<text x="65" y="649" font-size="21" font-weight="700" fill="#76e7c7">左 Alt + C / V</text>
+<text x="65" y="688" font-size="20" font-weight="400" fill="#bccde0">复制与粘贴</text>
+<text x="312" y="649" font-size="21" font-weight="700" fill="#76e7c7">右 Alt</text>
+<text x="312" y="688" font-size="20" font-weight="400" fill="#bccde0">按住说话</text>
+<text x="559" y="649" font-size="21" font-weight="700" fill="#76e7c7">Caps + S / W / F</text>
+<text x="559" y="688" font-size="20" font-weight="400" fill="#bccde0">截图，加 Shift 保存</text>
+<text x="806" y="649" font-size="21" font-weight="700" fill="#76e7c7">Super + Alt + L</text>
+<text x="806" y="688" font-size="20" font-weight="400" fill="#bccde0">锁定当前会话</text>
+</svg>

@@ -1,6 +1,46 @@
 # 我的 CachyOS 配置手册
 
-最后复核于 **2026-12-12 04:46（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
+输入修复复核于 **2026-12-12 04:46（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
+
+## 分层索引
+
+按“谁负责这个行为”查找。系统层跟随机器，会话层跟随登录选择，习惯则描述希望各桌面都能做到的事。表中路径指实机，仓库只收录了其中一部分。原生职责与个人改动分列，便于判断迁移范围。
+
+| 层 | 原生职责 | 本机选择与个人改动 | 配置入口与切换范围 |
+| --- | --- | --- | --- |
+| L0 硬件与引导 | 固件选启动项，驱动连接设备 | Limine 双系统、双显卡、OLED 内屏、MX Master 4、红外摄像头 | EFI、`/boot`、`/etc/udev/rules.d/`。随机器保留 |
+| L1 系统 | CachyOS 提供内核、包管理、文件系统与系统服务 | Btrfs 子卷、Snapper、镜像、日志、合盖策略、Tailscale 和 UFW | `/etc/{fstab,snapper,pacman.d,systemd,ufw}`。各桌面共用 |
+| L2 登录与认证 | SDDM 展示登录页并选择会话，PAM 负责认证流程 | 目前仅有 `niri.desktop` 这个 Wayland 会话入口 | `/etc/sddm.conf`、`/usr/share/wayland-sessions/`、`/etc/pam.d/`。登录和锁屏分别核对 |
+| L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、自然滚动、窗口规则、工作区、截图与快捷键 | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件。Hyprland 单列配置 |
+| L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | Noctalia 管理剪贴板、锁屏和 OLED 屏保联动 | `~/.config/noctalia/config.toml`、`~/.local/state/noctalia/settings.toml`。同一用户复用外壳时检查共享状态 |
+| L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
+| L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
+
+例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。本次读取 `noctalia msg config-get lockscreen_widgets` 显示自定义组件关闭，保存的布局仅有登录框。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，目前仅确认设备枚举，未启用 Howdy。
+
+## 习惯对照表
+
+“共用”指同一份设置可以作为起点，“分别适配”指要保留操作结果并替换桌面相关的实现。Hyprland 整列均为计划，尚未安装会话入口或实测。详细键位见[日常键鼠操作](#日常键鼠操作)。
+
+| 习惯与验收动作 | 层与范围 | Niri 当前实现 | Hyprland 迁移检查 |
+| --- | --- | --- | --- |
+| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | 换窗口识别后端，分别测文本、图片和画板 |
+| 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | 复用词库和皮肤，测浏览器与飞书候选框 |
+| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | 检查监听、悬浮层、回填与重复自启 |
+| CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | 换截图命令，逐测三种范围、剪贴板及 `~/stolenshots/` |
+| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Noctalia、Nautilus | 重绑按键并核对启动器命令 |
+| Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 按新布局映射方向，单独决定总览和往返 |
+| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 控制列 | 先保留原生横滚，另选工作区或窗口动作 |
+| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 与 OLED 脚本 | 保持单一锁屏入口，测手动、超时、合盖和唤醒 |
+| 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 分别测链接、快捷键和截图目录 |
+| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | 核对 Portal 后端、选屏与实际串流 |
+
+## 切换桌面
+
+1. **切换前**，先备份要改的用户配置及外壳状态。根快照不覆盖独立的 `@home`。保留可用的 Niri 登录入口，检查 `ls /usr/share/wayland-sessions/` 是否已有目标会话。
+2. **区分共用与专属**。分别维护合成器配置。检查用户单元和自启项，尤其是 Noctalia、xremap、niri-hwheel。通用的 `graphical-session.target` 只表示图形会话，不能据此判断是 Niri。不要让两套改键、锁屏或空闲管理同时接管输入。
+3. **切入**。目标可用后保存工作并注销，在 SDDM 选择目标会话。登录后用 `echo "$XDG_CURRENT_DESKTOP"` 核实桌面，检查 `systemctl --user --failed`，再按表验收。先测终端、输入和手动解锁，再测自动锁屏。
+4. **切回**。注销后在 SDDM 重新选择 Niri。若改过共享设置，按备份恢复对应文件，复查 `niri validate`、输入、锁屏和屏保。记录哪些行为只在一个会话可用。
 
 ## 系统与桌面
 
@@ -64,17 +104,6 @@
 - 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次启动日志显示横滚服务抓取了 MX Master 4，起始状态为锁定切列。
 - 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 修饰键规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。输入修复的用户反馈见下文，远端串流与快照恢复仍待实测。
 
-## 变更记录
-
-| 时间 | 改动 |
-| --- | --- |
-| 12 月 5–6 日 | 安装 CachyOS 与 Niri/Noctalia，设置双系统、快照、输入法与 Mac 风格快捷键、MX Master 4、字体与飞书；安装 Steam 游戏环境并将 Noctalia 迁入用户服务。 |
-| 12 月 7–8 日 | 中文输入迁至 WowType，语音迁至 Spokenly，xremap 纳入 Niri 的用户服务，整理截图脚本和本地项目入口。 |
-| 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
-| 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
-| 12 月 12 日复核 | 确认 EFI 已将 Limine 调回第一，修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
-| 12 月 12 日 04:46 | 实机应用键盘与语音修复。xremap 日志确认热重载，Spokenly 通过自启用户服务重启并注册 F14。 |
-
 ## 右 Alt、终端与画板
 
 Spokenly 先前在登录时绕过包装器，日志显示注册 F14 后抓取输入设备失败。修复后进程已加载被动监听库。Alacritty 用原生绑定处理复制，文本和图片的粘贴分别走 Ctrl+Shift+V 与 Ctrl+V。图片粘贴取决于前台程序支持。Obsidian 使用窗口级左 Alt → Ctrl，原生左 Alt 组合的行为也随之改变。用户已反馈本次输入修复恢复正常，未逐项说明测试场景。实机修改前的四个配置保存在 `~/.local/share/input-fixes-c8f2696z/`。
@@ -95,3 +124,18 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 - niri-stolenshot 先检查文件名再交给 Niri 写入。同秒并发时有机会选中同一路径，串行的重名检查无法排除这种情况。此项为代码检查发现，尚无覆盖实录。
 
 本次巡检没有执行安装脚本或应用草稿。
+
+## 变更记录
+
+| 时间 | 改动 |
+| --- | --- |
+| 12 月 5–6 日 | 安装 CachyOS 与 Niri/Noctalia，设置双系统、快照、输入法与 Mac 风格快捷键、MX Master 4、字体与飞书；安装 Steam 游戏环境并将 Noctalia 迁入用户服务。 |
+| 12 月 7–8 日 | 中文输入迁至 WowType，语音迁至 Spokenly，xremap 纳入 Niri 的用户服务，整理截图脚本和本地项目入口。 |
+| 12 月 9 日 | 增加 OLED 屏保、空闲和合盖策略，部署 Sunshine、Moonlight、Tailscale 和 tmux。 |
+| 12 月 11–12 日 | 本机 Codex 增加独立命令入口，写入《只狼》鼠标配置，核对当前 UEFI 顺序，记录两个待应用草稿及远程验证范围。 |
+| 12 月 12 日复核 | 确认 EFI 已将 Limine 调回第一，修正触控板轻点描述，补录系统音频、镜像刷新、Spokenly 协议入口、显式软件包清单、服务日志和语法验证结果。 |
+| 12 月 12 日 04:46 | 实机应用键盘与语音修复。xremap 日志确认热重载，Spokenly 通过自启用户服务重启并注册 F14。 |
+
+| 日期 | 主层及关联层 · 范围 | 习惯与实际改动 | 路径或章节 | 状态与验证 | 回退 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-12 | L0–L6 · 整机与会话 | 新增分层索引、桌面对照、切换步骤和维护规范 | 本手册、README、AGENTS.md、docs/linux-map.svg | 仅更新文档。核对会话入口、用户服务、锁屏组件和快捷键。未切换桌面 | 回退本次文档提交 |

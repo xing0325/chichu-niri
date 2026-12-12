@@ -1,10 +1,28 @@
-# chichu-niri
+# chichu-niri · 我的 Linux 桌面地图
 
-> 最新本机状态、快捷键和变更记录见 [我的 CachyOS 配置手册](MY_LINUX_CONFIG.md)。
->
-> 以下是 2026-12-05 的装机与配置存档，`install.sh` 对应这套早期配置。
+**当前使用 CachyOS + Niri + Noctalia。** 我希望换桌面后，左 Alt 仍能复制粘贴，右 Alt 仍能按住说话，截图也仍然只在按下 Shift 时保存。
 
----
+[按层查配置](MY_LINUX_CONFIG.md#分层索引) · [按习惯查实现](MY_LINUX_CONFIG.md#习惯对照表) · [切换桌面](MY_LINUX_CONFIG.md#切换桌面) · [维护规范](AGENTS.md) · [变更记录](MY_LINUX_CONFIG.md#变更记录)
+
+![系统从 Limine 引导到 CachyOS，经 SDDM 选择当前的 Niri 或未来的 Hyprland。下方列出两套桌面希望共用的操作习惯。](docs/linux-map.svg)
+
+## 想改哪里
+
+| 我想改的体验 | 从哪里下手 | 换桌面时怎么办 |
+| --- | --- | --- |
+| 开机输入密码的页面 | SDDM 登录主题 | 同一个登录管理器可以继续用 |
+| 唤醒后在密码框旁看时间 | Noctalia 锁屏组件 | 沿用外壳时检查布局，换锁屏程序时重配 |
+| 调整窗口、焦点和工作区 | Niri 的布局、规则和快捷键 | 为新合成器另写一套 |
+| 让中文输入、语音和截图保持顺手 | 先看习惯对照表，再查输入法、改键与桌面命令 | 保留操作，逐项测试新桌面的实现 |
+
+截至 2026-12-12，实机只有 Niri 的 Wayland 会话入口。图中虚线表示计划。锁屏时钟和人脸解锁尚未配置。
+
+## 早期装机存档
+
+下方保留 2026-12-05 的原始方案。当前输入法与语音已迁至 WowType 和 Spokenly。旧版 `install.sh` 会覆盖配置，不能用来切换桌面。最新状态见[实机手册](MY_LINUX_CONFIG.md)。
+
+<details>
+<summary>展开旧软件清单、快捷键和安装步骤</summary>
 
 ## 一、系统底座
 
@@ -134,3 +152,5 @@ chmod +x install.sh
 - 浏览器（Zen Browser）登录同步与扩展
 - 飞书 / Karing / Grok / Antigravity 账号登录
 - Rime 本地词库历史（`~/.local/share/fcitx5/rime/*.userdb`）
+
+</details>
