@@ -16,7 +16,7 @@
 | L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
 | L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
 
-例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。本次读取 `noctalia msg config-get lockscreen_widgets` 显示自定义组件关闭，保存的布局仅有登录框。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，目前仅确认设备枚举，未启用 Howdy。
+例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。本次读取 `noctalia msg config-get lockscreen_widgets` 显示自定义组件关闭，保存的布局仅有登录框。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，已确认红外摄像头能输出灰度视频，稳定后亮帧与近黑帧交替。只检查了出帧和亮度，未验证全黑环境补光与人脸识别。Noctalia 5.6.0 的认证助手使用共用的 `login` 服务，尚未接入 Howdy。
 
 ## 习惯对照表
 
@@ -139,3 +139,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 日期 | 主层及关联层 · 范围 | 习惯与实际改动 | 路径或章节 | 状态与验证 | 回退 |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | L0–L6 · 整机与会话 | 新增分层索引、桌面对照、切换步骤和维护规范 | 本手册、README、AGENTS.md、docs/linux-map.svg | 仅更新文档。核对会话入口、用户服务、锁屏组件和快捷键。未切换桌面 | 回退本次文档提交 |
+| 2026-12-12 | L0 → L2/L4 · 本机 | 红外视频预检 | `~/ai-dojo/caogao/check-acer-ir.py`，见分层索引 | 两轮短测确认出帧，未保存图像、录入人脸或改动认证 | 无系统改动，测试脚本可单独移除 |
