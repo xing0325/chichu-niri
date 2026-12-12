@@ -18,6 +18,12 @@
 
 例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。本次读取 `noctalia msg config-get lockscreen_widgets` 显示自定义组件关闭，保存的布局仅有登录框。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，已确认红外摄像头能输出灰度视频，稳定后亮帧与近黑帧交替。只检查了出帧和亮度，未验证全黑环境补光与人脸识别。Noctalia 5.6.0 的认证助手使用共用的 `login` 服务，尚未接入 Howdy。
 
+### 人脸解锁准备（L0 → L2 → L4）
+
+- 已安装 Howdy 3.0.2、CPU 版 python-dlib 20.1 和 OpenCV 5.1。以 AUR 配方在本机构建，未构建 CUDA 版，省略了与锁屏无关的 Polkit 服务覆盖文件。升级时复核这两项差异。
+- `/etc/howdy/config.ini` 通过 `/dev/v4l/by-path/` 指向本机红外节点，换设备后需重新确认。成功和失败快照均关闭。原配置在 `/etc/howdy/config.ini.bak-initial`。
+- 三个通用模型已通过加载检查。未将 Howdy 加入 PAM，现有密码入口保持原样。未来只对目标锁屏服务单独评估。个人生物特征和设备路径细节留在本机。
+
 ## 习惯对照表
 
 “共用”指同一份设置可以作为起点，“分别适配”指要保留操作结果并替换桌面相关的实现。Hyprland 整列均为计划，尚未安装会话入口或实测。详细键位见[日常键鼠操作](#日常键鼠操作)。
@@ -140,3 +146,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-12 | L0–L6 · 整机与会话 | 新增分层索引、桌面对照、切换步骤和维护规范 | 本手册、README、AGENTS.md、docs/linux-map.svg | 仅更新文档。核对会话入口、用户服务、锁屏组件和快捷键。未切换桌面 | 回退本次文档提交 |
 | 2026-12-12 | L0 → L2/L4 · 本机 | 红外视频预检 | `~/ai-dojo/caogao/check-acer-ir.py`，见分层索引 | 两轮短测确认出帧，未保存图像、录入人脸或改动认证 | 无系统改动，测试脚本可单独移除 |
+| 2026-12-12 | L2 → L0/L4 · 本机 | 安装 Howdy 并选择红外设备 | 见人脸解锁准备 | 已验证依赖和模型加载，未启用认证 | 恢复配置备份，按需卸载 Howdy |
