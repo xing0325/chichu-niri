@@ -16,13 +16,13 @@
 <text x="58" y="351" font-size="24" fill="#76e7c7">Niri</text>
 <text x="58" y="394" font-size="18" fill="#eef3fa">Noctalia</text>
 <text x="58" y="429" font-size="18" fill="#bccde0">原锁屏与 OLED 屏保</text>
-<text x="58" y="470" font-size="16" fill="#76e7c7">当前使用</text>
+<text x="58" y="470" font-size="16" fill="#76e7c7">原桌面</text>
 <path d="M413 283 V305 M413 500 V528" stroke="#92a9c5" fill="none" stroke-width="3"/>
 <rect x="294" y="308" width="238" height="192" rx="16" fill="#19293d" stroke="#85cdff" stroke-width="2"/>
 <text x="312" y="351" font-size="24" fill="#85cdff">Niri + DMS</text>
 <text x="312" y="394" font-size="18" fill="#eef3fa">Dux Modular Shell</text>
 <text x="312" y="429" font-size="18" fill="#bccde0">滚动平铺与 Spotlight</text>
-<text x="312" y="470" font-size="16" fill="#85cdff">隔离测试</text>
+<text x="312" y="470" font-size="16" fill="#85cdff">当前使用</text>
 <path d="M667 283 V305 M667 500 V528" stroke="#92a9c5" fill="none" stroke-width="3"/>
 <rect x="548" y="308" width="238" height="192" rx="16" fill="#19293d" stroke="#ffd18e" stroke-width="2"/>
 <text x="566" y="351" font-size="24" fill="#ffd18e">Hyprland</text>

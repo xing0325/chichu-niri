@@ -26,7 +26,7 @@
 
 ## 习惯对照表
 
-下表列的是目标操作和已写入的配置。原 Niri + Noctalia 在用，其他三列均待真实登录逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
+下表列的是目标操作和已写入的配置。当前已登录 Niri + DMS，各项习惯仍需逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
 
 | 习惯与验收动作 | 层与范围 | Niri + Noctalia | Niri + DMS | Hyprland + Omarchy | GNOME |
 | --- | --- | --- | --- | --- | --- |
@@ -40,6 +40,7 @@
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 雪山侧栏显示时间，OLED 脚本联动 | DMS 原生锁屏 | Hypridle 调 Omarchy，失败再调 Hyprlock | GNOME Shell 配合 GDM，待重启验证 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 | 共用 | 共用 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | Niri Portal | Hyprland Portal | GNOME Portal |
+| 登录后启动 Karing | L5 → L6，依赖 L4 | 原插件不变 | 托盘就绪后启动一次，待重登验证 | 未改 | 未改 |
 
 ## 切换桌面
 
@@ -47,8 +48,8 @@
 
 | 登录项 | 启动与配置 | 检查结果 |
 | --- | --- | --- |
-| Niri | `niri-session` 读取 `~/.config/niri/config.kdl`。Noctalia 提供锁屏和屏保 | 原会话保持运行，配置校验通过 |
-| Niri + DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。同目录 `dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
+| Niri | `niri-session` 读取 `~/.config/niri/config.kdl`。Noctalia 提供锁屏和屏保 | 原会话可选，配置校验通过 |
+| Niri + DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。同目录 `dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。已通过 SDDM 登录，DMS 运行中，Noctalia 未运行。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
 | Hyprland | `~/.config/hypr/hyprland.lua` 加载 Omarchy 外观与 Tokyo Night 主题，`~/.local/bin/hypr-desktop-start` 启动外壳和输入服务 | Hyprland 0.57.2 校验通过。隔离实例加载 Omarchy 背景、顶栏与 Dock，IPC 响应，全屏截图写入文件和剪贴板。未跑完整登录自启 |
 | GNOME | GNOME Shell 51.2 + Mutter，键位由 GSettings 管理，用户扩展位于 `~/.local/share/gnome-shell/extensions/` | 虚拟显示器测试中 xremap、desk-habits、Kimpanel、WowType 四个扩展均为活动状态。虚拟显示器中全屏截图已落盘，真实锁屏待重启测试 |
 
@@ -65,7 +66,7 @@
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日 04:22 写入 EFI 顺序后，04:29 复查为 Limine 第一、Windows Boot Manager 第二。本次引导也是 Limine。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
-| 桌面 | SDDM 启动本次会话，GDM 已设为下次启动入口。Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
+| 桌面 | SDDM 启动本次会话，GDM 已设为下次启动入口。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。原桌面使用 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 Noctalia、xremap、鼠标横滚和 Sunshine。`~/.config/noctalia/config.toml` 开启应用独立 systemd 单元，减少内存压力下游戏、桌面和其他应用被一起终止。 |
 | 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
@@ -99,6 +100,7 @@
 
 - **OLED 与合盖。** `~/.config/noctalia/config.toml` 调用 `~/.local/bin/oled-screensaver-ctl`，按 150 秒屏保、300 秒锁屏、330 秒关屏的次序处理闲置，电池模式下约 900 秒后可挂起。屏保样式在 `~/.config/niri-screensaver/`。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
+- **Karing 登录自启（2026-12-13，L5 → L6，仅 Niri + DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `CHICHU_DMS=1` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。首次登录启动待测。回退执行 `systemctl --user disable karing-dms.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
 
@@ -169,3 +171,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L4 ← L3 · Niri / Noctalia 内屏 | 锁屏左侧看时间、日期及输入密码 | 见分层索引，实验文件移入 `~/ai-dojo/caogao/noctalia-preview-rh8C/` | 合并配置校验、运行时读取及空工作区编辑器预览通过，未实测锁定与唤醒 | 从实验目录 `before` 恢复原锁屏组件段，移除新增的锁屏背景覆盖后执行 `noctalia msg config-reload` |
 | 2026-12-13 | L3/L4 → L2/L5/L6 · 四个登录选项 | 保留原 Niri，添加 DMS、Hyprland 配 Omarchy Shell、GNOME。按桌面分派快捷键、鼠标和空闲管理 | 见切换桌面 | 已安装并做隔离测试，真实登录、解锁和硬件待测，GNOME 锁屏依赖 GDM | 注销选 Niri，按需从 desks/backup 恢复 |
 | 2026-12-13 | L2 → L3/L4 · 整机 | 下次启动由 GDM 选择桌面，保留 SDDM | `/etc/systemd/system/display-manager.service` | 已核对服务链接，未重启或验证解锁 | 见切换桌面中回退登录管理器 |
+| 2026-12-13 | L5 → L6 · Niri + DMS | 已登录 DMS，新增 Karing 单次自启，保留 Noctalia 插件 | `~/.config/systemd/user/karing-dms.service` | 已启用并验证跳过已有实例，待重新登录验证启动 | `systemctl --user disable karing-dms.service` |
