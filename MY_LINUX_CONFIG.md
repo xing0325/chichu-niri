@@ -36,7 +36,7 @@
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | 换截图命令，逐测三种范围、剪贴板及 `~/stolenshots/` |
 | Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Noctalia、Nautilus | 重绑按键并核对启动器命令 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 按新布局映射方向，单独决定总览和往返 |
-| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 控制列 | 先保留原生横滚，另选工作区或窗口动作 |
+| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 先保留原生横滚，另选工作区或窗口动作 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 与 OLED 脚本 | 保持单一锁屏入口，测手动、超时、合盖和唤醒 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 分别测链接、快捷键和截图目录 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | 核对 Portal 后端、选屏与实际串流 |
@@ -72,7 +72,7 @@
 | `Super+O`、`Super+H/J/K/L`、`Super+1…9` | 打开总览、在窗口与列间移动焦点、切工作区。`Super+Tab` 返回上个工作区。 |
 | `Super+Alt+L` / `Super+Shift+P` | 锁屏 / 立即关屏。 |
 | MX Master 4 手势键 / 拇指键 | 打开 Niri 总览 / 打开 JuhRadial 径向轮盘。包含 SmartShift、触觉反馈和 DPI 档位。 |
-| `Super+\` | 切换鼠标横滚在「切 Niri 的列」和「应用原生横滚」之间的用法。纵向滚动继续传给应用。 |
+| `Super+\` | 切换鼠标横滚在「切 Niri 的列」和「应用原生横滚」之间的用法。切列时，`~/.local/bin/niri-hwheel-daemon` 的高精度横滚阈值为 270，切换间隔至少 0.26 秒。纵向滚动继续传给应用。 |
 
 ## 输入、语音与外设配置
 
@@ -109,7 +109,7 @@
 | 构建及图形支持 | `gtk4-layer-shell`、`python-cryptography`、`python-pyqt6`、`qt6-svg`、`rust` |
 
 - 12 月 11 日刷新了 `/etc/pacman.d/` 下 Arch 与 CachyOS 的普通、v3、v4 镜像列表，旁边有相应的备份和 `.pacnew`。文件时间还覆盖了 AppArmor、audit 与 Paru 的由软件包拥有的文件，这些仅按安装或升级痕迹记录，手工改动需另有证据。
-- 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次启动日志显示横滚服务抓取了 MX Master 4，起始状态为锁定切列。
+- 本机账户在磁盘上的 `input` 组。`/etc/modules-load.d/` 持久加载 `uinput`，`/etc/udev/rules.d/` 有 xremap、Spokenly 与鼠标滚轮使用的权限规则。本次重启日志显示横滚服务接管了 JuhRadial Virtual Mouse，起始状态为锁定切列。
 - 本次 `niri validate` 通过。xremap YAML 可解析，且核对了 CapsLock、右 Alt 和 Obsidian 修饰键规则。JuhRadial 的两个配置 JSON、抽查的 Bash 包装脚本与 Python 脚本通过语法检查。输入修复的用户反馈见下文，远端串流与快照恢复仍待实测。
 
 ## 右 Alt、终端与画板
@@ -153,3 +153,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-12 | L2 · 本机 | Howdy 独立比对 | `/usr/lib/howdy/compare.py` | 正脸匹配通过一次，未接入锁屏 | 无配置改动 |
 | 2026-12-13 | L3 · 本机 | 限制悬停引发的横向滚动 | `~/.config/niri/cfg/input.kdl` | `niri validate` 和热加载通过。Zen 左缘纯移动在旧配置下跳列，新配置下连测两次保持焦点。并排窗口悬停和主动左右切列通过。未实测物理点击和触控板手势 | 去掉 `max-scroll-amount="0%"`。原文件备份在 `~/.local/state/niri-backups/20261213-032049-focus/niri/cfg/input.kdl` |
 | 2026-12-13 | L5 ← L3/L6 · Niri | 《只狼》退出后手势键仍发快捷键，按顺序重启鼠标和横滚服务 | `~/.config/juhradial/{config,profiles}.json`，见鼠标恢复步骤 | 已核对默认配置加载、实体和虚拟鼠标接管。跟踪已启用但桌面标为 unknown，未验证实体按键及再次退游戏自动恢复 | 仅重启服务，保留原键位，无文件需回退 |
+| 2026-12-13 | L5 → L3 · Niri | 侧滚轮切列需稍多滚动，高精度阈值从 240 调到 270 | `~/.local/bin/niri-hwheel-daemon`（仓库未收录） | 模拟左右滚动 269 未触发、270 切列，原生模式透传通过。用户服务重启后已接管虚拟鼠标，实际手感待确认 | 从 `~/.local/state/niri-backups/20261213-043954-hwheel/` 恢复同名脚本，执行 `systemctl --user restart niri-hwheel` |
