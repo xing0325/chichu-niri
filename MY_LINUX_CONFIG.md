@@ -66,7 +66,7 @@
 | 项目 | 当前配置与路径 |
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
-| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，其余顺序不变。读回通过，跨重启待测，改序来源未知。 |
+| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。读回通过，跨重启待测，改序来源未知。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
 | 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
@@ -111,6 +111,8 @@
 若 Windows 再次排第一，从固件启动菜单选 Limine，进入 Linux 后运行 `~/.local/bin/limine-first`（仅本机）。它检查唯一启用的 Limine 和现有顺序，需要调整时显示原顺序，经系统认证写入并读回。不会常驻或锁定顺序。回退时用 `efibootmgr` 核对编号，再用 `sudo efibootmgr -o 原顺序` 恢复，或在固件中把 Windows 调回首位。
 
 12 月 13 日标准 BootOrder 以 Limine 开头，Insyde 的 PhysicalBootOrder 首项编号对应 Windows。未改厂商变量，不能确定上次改序原因。`/boot/limine.conf` 有 Windows 相关条目，未实测进入 Windows。
+
+**Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
 ## 待验证及仓库状态
 
@@ -183,3 +185,5 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L0 · 整机 | 恢复 Limine 优先，保留 Windows | 见恢复默认启动项 | 固件读回通过，脚本已测无需写入、模拟乱序和异常列表，未重启 | 按原顺序恢复，可移除本机脚本 |
 | 2026-12-13 | L2 → L3/L4/L5/L6 · 各会话 | GDM 已接管，DMS 的 Karing 登录自启通过 | 见切换桌面 | GNOME 和 Hyprland 均已登录，Codex、Karing 和挂起异常待查 | 注销选 Niri，登录管理器回退见正文 |
 | 2026-12-13 | L4 ↔ L2/L3/L5/L6 · Niri | DMS 成为主力，卸载 Noctalia，两个登录入口共用 DMS，移植 OLED 动画 | 见切换桌面、OLED 与合盖 | 两份配置校验通过，DMS、Karing 和动画服务运行，缩时测试看到动画窗口、特效进程及自动退出。新条件重登、完整闲置和解锁待测 | 见 Noctalia 退役及快照 63 |
+| 2026-12-13 | L0 · 整机 | 停用 Windows 固件直启，保留 Limine 第一和 Windows 菜单 | 见 Windows 直启开关 | 实机读回仅启用位改变，副本开关往返比对通过。未重启，未实测 Windows | `windows-boot on` |
+| 2026-12-13 | L4 · Niri + DMS | 复核 OLED 自动动画 | `~/.config/niri-screensaver/dms-idle.qml` | 实际 150 秒计时后确认屏保和特效进程运行，未测试密码解锁 | 停用 dms-screensaver.service |
