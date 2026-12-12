@@ -10,56 +10,57 @@
 | --- | --- | --- | --- |
 | L0 硬件与引导 | 固件选启动项，驱动连接设备 | Limine 双系统、双显卡、OLED 内屏、MX Master 4、红外摄像头 | EFI、`/boot`、`/etc/udev/rules.d/`。随机器保留 |
 | L1 系统 | CachyOS 提供内核、包管理、文件系统与系统服务 | Btrfs 子卷、Snapper、镜像、日志、合盖策略、Tailscale 和 UFW | `/etc/{fstab,snapper,pacman.d,systemd,ufw}`。各桌面共用 |
-| L2 登录与认证 | GDM 展示登录页并选择会话，PAM 负责认证流程 | 两个 Niri 入口共用 DMS，另有 Hyprland 和 GNOME | `/etc/gdm/custom.conf`、`/usr/share/wayland-sessions/`、`/etc/pam.d/`。登录和锁屏分别核对 |
-| L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、Hyprland 动态平铺、GNOME 的 Mutter | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件。Hyprland 单列配置 |
-| L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | DMS、Omarchy Shell、GNOME Shell 分会话加载 | `~/.config/dms/settings.json`。同一用户复用外壳时检查共享状态 |
+| L2 登录与认证 | GDM 展示登录页并选择会话，PAM 负责认证流程 | niri+DMS、GNOME 和 GNOME Classic。仅 DMS 锁屏接入 Howdy | `/etc/gdm/custom.conf`、`/usr/share/wayland-sessions/`、`/etc/pam.d/`。登录和锁屏分别核对 |
+| L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、GNOME 的 Mutter | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件 |
+| L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | DMS、GNOME Shell 分会话加载 | `~/.config/dms/settings.json`。同一用户复用外壳时检查共享状态 |
 | L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
 | L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
 
-例如锁屏属于 **L4**。Niri 的 `cfg/dms-keys.kdl` 将 Super+Alt+L 交给 `dms ipc call lock lock`。锁屏前的 OLED 动画独立运行，不能代替密码锁。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口。独立比对通过，尚未接入 PAM。
+例如锁屏属于 **L4**。Niri 的 `cfg/dms-keys.kdl` 将 Super+Alt+L 交给 `dms ipc call lock lock`。锁屏前的 OLED 动画独立运行，不能代替密码锁。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口。仅 DMS 使用专用 PAM 认证服务。
 
-### 人脸解锁准备（L0 → L2 → L4）
+### DMS 人脸解锁（L0 → L2 → L4）
 
 - 已安装 Howdy 3.0.2、CPU 版 python-dlib 20.1 和 OpenCV 5.1。以 AUR 配方在本机构建，未构建 CUDA 版，省略了与锁屏无关的 Polkit 服务覆盖文件。升级时复核这两项差异。
 - `/etc/howdy/config.ini` 通过 `/dev/v4l/by-path/` 指向本机红外节点，换设备后需重新确认。成功和失败快照均关闭。原配置在 `/etc/howdy/config.ini.bak-initial`。
-- 三个通用模型已通过加载检查。已完成本机录入并核验权限。原版比对程序已通过一次正脸测试，尚未验证实际锁屏唤醒。未将 Howdy 加入 PAM，现有密码入口保持原样。未来只对目标锁屏服务单独评估。个人生物特征和设备路径细节留在本机。
+- **使用**。Super+Alt+L 锁屏，唤醒后正视摄像头，在空密码框按一次回车，或点提交。DMS 2.1.2 在提交时启动验证。匹配失败可输入密码再提交，识别可能先等约 4 秒。避免连续提交空密码。Howdy 便利性高，[项目说明](https://github.com/boltgolt/howdy#a-note-on-security)提醒照片也可能误通过。开机 GDM、GNOME、sudo 和系统授权未接入人脸。
+- **实现与验证**。2026-12-13，`~/.config/dms/settings.json` 的 `lockPamPath` 指向 `/etc/pam.d/dms-face`。先检查登录限制与账号锁定，再用 `pam_howdy.so`，失败转系统密码。只给当前用户穿过模型目录及只读本人模板的 ACL，权限也适用于该账号运行的程序。未开放目录列表或写权限。DMS 配置校验及运行时读回通过，使用同一 Quickshell PamContext 验证正脸成功、超时出现密码提示。已用正常锁屏入口实测安全锁定、正脸通过、恢复桌面。未实测密码提交和合盖唤醒。
+- **回退**。在 DMS 锁屏设置将 PAM 来源恢复自动，确认 `dms ipc call settings get lockPamPath` 为空，移除专用服务文件，用管理员权限执行 `setfacl --restore=/root/pre-dms-only-20261213/howdy.acl` 复原模板权限。个人模板、设备详情和日志仅存本机。
 
 ## 习惯对照表
 
-下表列的是目标操作和已写入的配置。当前已登录 Niri + DMS，各项习惯仍需逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
+下表列的是目标操作和已写入的配置。当前已登录 niri+DMS，各项习惯仍需逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
 
-| 习惯与验收动作 | 层与范围 | Niri + DMS | Hyprland + Omarchy | GNOME |
-| --- | --- | --- | --- | --- |
-| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Hypr 后端，Alacritty 按内容分流 | GNOME 后端和扩展，终端原生 Alt+C/V |
-| 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 随启动脚本启动 | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
-| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，脚本启动 | F14，XDG 自启，回填待测 |
-| CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | grim + slurp + wl-copy | F15–F20 交给 desk-habits 扩展 |
-| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Alacritty、Omarchy 应用网格、Nautilus | Alacritty、活动总览、主目录 |
-| Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 方向焦点、数字、Tab 返回 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
-| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 窗口列表，原生横滚 | 搜索总览，原生横滚 |
-| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏 | Hypridle 调 Omarchy，失败再调 Hyprlock | GNOME Shell 配合 GDM，待实测 |
-| 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 | 共用 |
-| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | Hyprland Portal | GNOME Portal |
-| 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | 加载卡住，待查 | DMS 服务按条件跳过 |
+| 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
+| --- | --- | --- | --- |
+| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | GNOME 后端和扩展，终端原生 Alt+C/V |
+| 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
+| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，回填待测 |
+| CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
+| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Alacritty、活动总览、主目录 |
+| Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
+| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
+| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，回车触发人脸验证 | GNOME Shell 配合 GDM，待实测 |
+| 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
+| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine，端到端待测 | GNOME Portal |
+| 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | DMS 服务按条件跳过 |
 
 ## 切换桌面
 
-2026-12-13 GDM 已接管，保留 SDDM。保存工作后注销。点选用户，输入密码前点右下角齿轮，选下表中的名称再登录。锁屏解锁仍回原会话。主力选 **Niri + DMS**，普通 **Niri** 也指向同一配置。只安装了普通 Hyprland 启动所需组件，不选 uwsm-managed。GNOME Classic 共用 GNOME Shell，按 `/usr/share/gnome-shell/modes/classic.json` 启用应用菜单、位置菜单、底部窗口列表和浅色外观。GDM 登录页的 logo 设置指向 `/usr/share/icons/cachyos.svg`。
+2026-12-13 GDM 已接管，保留 SDDM。保存工作后注销。点选用户，输入密码前点右下角齿轮，选下表中的名称再登录。锁屏解锁仍回原会话。主力选 **niri+DMS**。GNOME Classic 共用 GNOME Shell，按 `/usr/share/gnome-shell/modes/classic.json` 启用应用菜单、位置菜单、底部窗口列表和浅色外观。GDM 登录页的 logo 设置指向 `/usr/share/icons/cachyos.svg`。
 
 | 登录项 | 启动与配置 | 检查结果 |
 | --- | --- | --- |
-| Niri | `niri-session` 读取 `~/.config/niri/config.kdl`，已链接到 `dms.kdl` | 配置校验通过，待重新登录 |
-| Niri + DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。`~/.config/niri/dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。已通过 GDM 登录，DMS 主力运行中。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
-| Hyprland | `~/.config/hypr/hyprland.lua` 加载 Omarchy 外观与 Tokyo Night 主题，`~/.local/bin/hypr-desktop-start` 启动外壳和输入服务 | Hyprland 0.57.2 校验通过。隔离实例加载 Omarchy 背景、顶栏与 Dock，IPC 响应，全屏截图写入文件和剪贴板。已实际登录，Karing 和挂起异常 |
+| niri+DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。`~/.config/niri/dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。入口文件 `/usr/share/wayland-sessions/niri-dms.desktop` 保持原标识，名称改为 niri+DMS。改名前已通过 GDM 登录，DMS 主力运行中。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
 | GNOME | GNOME Shell 51.2 + Mutter，键位由 GSettings 管理，用户扩展位于 `~/.local/share/gnome-shell/extensions/` | 虚拟显示器测试中 xremap、desk-habits、Kimpanel、WowType 四个扩展均为活动状态。虚拟显示器中全屏截图已落盘，已实际登录，Codex 超时，锁屏待测 |
 
-- **外壳隔离**。DMS 由 `niri.service.wants/dms.service` 启动，`~/.config/systemd/user/dms.service.d/desktop.conf` 要求 `XDG_CURRENT_DESKTOP=niri`。DMS 的 `~/.config/dms/settings.json` 关闭跨应用配色模板。Hyprland 采用 [Omarchy v4.6.1](https://github.com/basecamp/omarchy/releases/tag/v4.6.1) 的 Shell 和部分桌面配置，安装在 `~/.local/share/omarchy/`，没有运行发行版安装器。勿在此会话执行 Omarchy 整机更新、重置或引导管理。部分菜单依赖原发行版专用工具。本机 Quickshell 0.3.2 的构建 Qt 6.12.0 与运行时 6.12.1 存在补丁版本差异，两个外壳均已加载，稳定性待观察。
-- **输入与鼠标**。Niri 沿用 `xremap.service`。另两套使用 `desktop-remap@hypr.service` 或 `desktop-remap@gnome.service`，分别引用 `~/.config/xremap/{hypr,gnome}.yml`。GNOME 从 `~/.config/autostart/desktop-remap.desktop` 启动改键，XKB 选项 `fkeys:basic_13-24` 保留 F14–F20 功能键。JuhRadial 手势交给 `~/.local/bin/desktop-overview`，横滚切列服务只随 Niri 启动。没有修改鼠标固件。单独核对游戏配置、图片粘贴、右 Alt 上屏和输入法候选框。
-- **锁屏与电源**。DMS、Hypridle 配置为 300 秒锁定、330 秒关屏，电池模式 900 秒挂起。GNOME 空闲 300 秒关屏，接电不自动挂起。150 秒 OLED 屏保仅在 Niri + DMS。Omarchy 的本地锁屏组件使用已安装的 `hyprlock` PAM 服务，未手改系统 PAM 规则。GDM 包的密码入口在 `/usr/lib/pam.d/gdm-password`。必须分别测试真实锁屏、密码解锁和合盖唤醒。未验证前离开电脑请注销。
-- **12 月 13 日会话排查**。Hyprland 中 Karing 一直加载，上个 DMS 会话启动的 Karing 进程直到关机才停止。上次启动保留的日志有卸载分区记录，未见内核进入挂起。当前 Niri 下系统报告允许挂起，未实测。GNOME 中 Codex 登录出现 Workspace Timeout，DMS 专用 Karing 服务按条件跳过。两处应用故障原因待查。
+- **外壳隔离**。DMS 由 `niri.service.wants/dms.service` 启动，`~/.config/systemd/user/dms.service.d/desktop.conf` 要求 `XDG_CURRENT_DESKTOP=niri`。DMS 的 `~/.config/dms/settings.json` 关闭跨应用配色模板。Quickshell 构建与运行时 Qt 补丁版本不同，OLED 动画已实测。
+- **输入与鼠标**。Niri 沿用 `xremap.service`。GNOME 使用 `desktop-remap@gnome.service`，引用 `~/.config/xremap/gnome.yml`。GNOME 从 `~/.config/autostart/desktop-remap.desktop` 启动改键，XKB 选项 `fkeys:basic_13-24` 保留 F14–F20 功能键。JuhRadial 手势交给 `~/.local/bin/desktop-overview`，横滚切列服务只随 Niri 启动。没有修改鼠标固件。单独核对游戏配置、图片粘贴、右 Alt 上屏和输入法候选框。
+- **锁屏与电源**。DMS 配置为 300 秒锁定、330 秒关屏，电池模式 900 秒挂起。GNOME 空闲 300 秒关屏，接电不自动挂起。150 秒 OLED 屏保仅在 niri+DMS。GDM 包的密码入口在 `/usr/lib/pam.d/gdm-password`。必须分别测试真实锁屏、密码解锁和合盖唤醒。未验证前离开电脑请注销。
+- **精简入口（12 月 13 日）**。将 `/usr/share/wayland-sessions/niri.desktop` 改为 `niri.desktop.disabled`，`/etc/pacman.d/hooks/99-niri-dms-session.hook` 在安装或升级 Niri 后重复此操作，升级待测。GLib 解析仅有 niri+DMS、GNOME 和 GNOME Classic，待下次登录核对菜单。回退移除该钩子，恢复原文件名。登录项备份在 `/root/pre-dms-only-20261213/`。
+- **退役 Hyprland**。移除 hyprland、hyprland-guiutils、hypridle、hyprlock 和 xdg-desktop-portal-hyprland。Omarchy、Hyprland 配置、专属脚本和改键后端移到 `~/.local/state/dms-only-20261213/`，保留共用 Quickshell。回退可从 `~/ai-dojo/caogao/desks/pkgs/` 重装上述包并按相对路径恢复归档配置和脚本，重载用户单元。卸载前系统快照 65。GNOME 的 Codex 登录超时待查。
 - **复核与回退**。登录后运行 `echo "$XDG_CURRENT_DESKTOP"`、`systemctl --user is-active dms dms-screensaver` 和 `systemctl --user --failed`。检查输入、截图、锁屏、Portal 选屏及串流。配置备份在 `~/ai-dojo/caogao/desks/backup/`，按需恢复对应文件或 GNOME 键值。恢复原 GNOME 输入后端可执行 `systemctl --user unmask org.freedesktop.IBus.session.GNOME.service` 后注销。系统快照不覆盖独立的家目录。
-- **Noctalia 退役（12 月 13 日）**。已卸载 `noctalia`、`cachyos-niri-noctalia`，保留 `/etc/dconf/profile/user` 和 `/etc/dconf/db/local.d/00-cachyos.conf` 的共用主题配置，现由本机维护。原包、新用户模板和雪山锁屏配置见 `~/.local/state/pre-dms-20261213/` 的包及用户备份。回退时先停用动画服务，移开这两个 dconf 文件并备份，使用 pacman -U 安装备份包，移开 config.kdl 链接，按原相对路径恢复 Niri、外壳、用户单元和 OLED 脚本，重新加载并启用 noctalia.service，注销后选 Niri。卸载前系统快照 63，不含家目录。
-- **回退登录管理器**。在终端或用 Ctrl+Alt+F3 登录文本控制台，执行 `sudo systemctl enable --force sddm.service`，保存工作后重启。回到 SDDM 后选 Niri。GNOME 原生锁屏依赖 GDM。
+- **Noctalia 退役（12 月 13 日）**。已卸载 `noctalia`、`cachyos-niri-noctalia`，保留 `/etc/dconf/profile/user` 和 `/etc/dconf/db/local.d/00-cachyos.conf` 的共用主题配置，现由本机维护。原包、新用户模板和雪山锁屏配置见 `~/.local/state/pre-dms-20261213/` 的包及用户备份。回退时先停用动画服务，移开这两个 dconf 文件并备份，使用 pacman -U 安装备份包，移开 config.kdl 链接，按原相对路径恢复 Niri、外壳、用户单元和 OLED 脚本，重新加载并启用 noctalia.service，按精简入口说明恢复普通 Niri，注销后选 Niri。卸载前系统快照 63，不含家目录。
+- **回退登录管理器**。在终端或用 Ctrl+Alt+F3 登录文本控制台，执行 `sudo systemctl enable --force sddm.service`，保存工作后重启。回到 SDDM 后选 niri+DMS。GNOME 原生锁屏依赖 GDM。
 
 ## 系统与桌面
 
@@ -75,7 +76,7 @@
 
 ## 日常键鼠操作
 
-下表以 Niri + DMS 为基准。其他桌面的差异见习惯对照表。
+下表以 niri+DMS 为基准。其他桌面的差异见习惯对照表。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -102,7 +103,7 @@
 
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
-- **Karing 登录自启（2026-12-13，L5 → L6，仅 Niri + DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
+- **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
 
@@ -187,3 +188,5 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L4 ↔ L2/L3/L5/L6 · Niri | DMS 成为主力，卸载 Noctalia，两个登录入口共用 DMS，移植 OLED 动画 | 见切换桌面、OLED 与合盖 | 两份配置校验通过，DMS、Karing 和动画服务运行，缩时测试看到动画窗口、特效进程及自动退出。新条件重登、完整闲置和解锁待测 | 见 Noctalia 退役及快照 63 |
 | 2026-12-13 | L0 · 整机 | 停用 Windows 固件直启，保留 Limine 第一和 Windows 菜单 | 见 Windows 直启开关 | 实机读回仅启用位改变，副本开关往返比对通过。未重启，未实测 Windows | `windows-boot on` |
 | 2026-12-13 | L4 · Niri + DMS | 复核 OLED 自动动画 | `~/.config/niri-screensaver/dms-idle.qml` | 实际 150 秒计时后确认屏保和特效进程运行，未测试密码解锁 | 停用 dms-screensaver.service |
+| 2026-12-13 | L2 → L3/L4/L5 · 整机及当前用户 | 保留 niri+DMS 唯一 Niri 入口，移除 Hyprland，归档 Omarchy | 见切换桌面 | 三个会话文件解析通过，Niri 校验、DMS、Portal、Karing 和改键服务正常，未重登 | 恢复普通入口和归档，见精简入口与退役 Hyprland |
+| 2026-12-13 | L0 → L2 → L4 · 仅 niri+DMS 锁屏 | 启用 Howdy，保留密码 | 见 DMS 人脸解锁 | DMS 专用认证服务正脸成功，超时转密码提示，真实锁屏及人脸解锁通过 | 恢复自动 PAM 来源与模型权限 |

@@ -1,10 +1,10 @@
 # chichu-niri · 我的 Linux 桌面地图
 
-**CachyOS 上主力为 Niri + DMS，另有 Hyprland + Omarchy Shell 和 GNOME。** 我希望换桌面后，左 Alt 仍能复制粘贴，右 Alt 仍能按住说话，截图也仍然只在按下 Shift 时保存。
+**CachyOS 上主力为 niri+DMS，保留 GNOME。** 我希望换桌面后，左 Alt 仍能复制粘贴，右 Alt 仍能按住说话，截图也仍然只在按下 Shift 时保存。
 
 [按层查配置](MY_LINUX_CONFIG.md#分层索引) · [按习惯查实现](MY_LINUX_CONFIG.md#习惯对照表) · [切换桌面](MY_LINUX_CONFIG.md#切换桌面) · [维护规范](AGENTS.md) · [变更记录](MY_LINUX_CONFIG.md#变更记录)
 
-![系统从 Limine 引导到 CachyOS，经 GDM 选择三个桌面组合之一。下方列出希望共用的操作习惯。](docs/linux-map.svg)
+![系统从 Limine 引导到 CachyOS，经 GDM 选择 niri+DMS 或 GNOME。下方列出希望共用的操作习惯。](docs/linux-map.svg)
 
 ## 想改哪里
 
@@ -15,7 +15,7 @@
 | 调整窗口、焦点和工作区 | Niri 的布局、规则和快捷键 | 为新合成器另写一套 |
 | 让中文输入、语音和截图保持顺手 | 先看习惯对照表，再查输入法、改键与桌面命令 | 保留操作，逐项测试新桌面的实现 |
 
-2026-12-13 已通过 GDM 登录。点选用户，在齿轮菜单选 **Niri + DMS**（主力，普通 **Niri** 也指向 DMS）、**Hyprland** 或 **GNOME**。DMS 已验证 Karing 登录自启。Hyprland 中 Karing 加载和挂起异常，GNOME 中 Codex 登录超时。保留 SDDM 作回退。Noctalia 已卸载，原 OLED 动画已迁移，Howdy 仅通过独立比对。
+2026-12-13 主力入口为 **niri+DMS**，GDM 另有 **GNOME** 和 **GNOME Classic**。已撤下重复 Niri 入口，卸载 Hyprland 和 Noctalia，归档 Omarchy。DMS 已接入 Howdy，锁屏后看向镜头，在空密码框按回车。开机登录仍用密码。Karing 自启和 OLED 动画已验证。GNOME 中 Codex 登录超时待查。
 
 ## 早期装机存档
 
