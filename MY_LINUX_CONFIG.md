@@ -16,7 +16,7 @@
 | L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
 | L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
 
-例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。本次读取 `noctalia msg config-get lockscreen_widgets` 显示自定义组件关闭，保存的布局仅有登录框。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，已确认红外摄像头能输出灰度视频，稳定后亮帧与近黑帧交替。只检查了出帧和亮度，未验证全黑环境补光与人脸识别。Noctalia 5.6.0 的认证助手使用共用的 `login` 服务，尚未接入 Howdy。
+例如锁屏时钟属于 **L4**。按下 `Super+Alt+L` 时，L3 的 `cfg/keybinds.kdl` 调用 `noctalia msg session lock`。内屏现用雪山侧栏布局，左侧依次显示 24 小时时钟、英文星期和日期、紧凑密码框。布局和锁屏背景由 `~/.local/state/noctalia/settings.toml` 下的 `[lockscreen_widgets]` 和 `[lockscreen]` 覆盖。锁屏专用壁纸 `~/.local/share/noctalia/wallpapers/alpenglow.png` 来自 [Hyprlock Styles 的 Style-1](https://github.com/MrVivekRajan/Hyprlock-Styles/tree/main/Style-1)，桌面壁纸独立。可从 `noctalia msg lockscreen-widgets-edit` 进入编辑器。若开机登录页也要显示时间，另查 L2。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口，已确认红外摄像头能输出灰度视频，稳定后亮帧与近黑帧交替。正脸独立比对已通过，未验证全黑环境补光。Noctalia 5.6.0 的认证助手使用共用的 `login` 服务，尚未接入 Howdy。
 
 ### 人脸解锁准备（L0 → L2 → L4）
 
@@ -37,7 +37,7 @@
 | Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Noctalia、Nautilus | 重绑按键并核对启动器命令 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 按新布局映射方向，单独决定总览和往返 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 先保留原生横滚，另选工作区或窗口动作 |
-| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 与 OLED 脚本 | 保持单一锁屏入口，测手动、超时、合盖和唤醒 |
+| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 雪山侧栏显示时间，OLED 脚本联动 | 保持单一锁屏入口，测手动、超时、合盖和唤醒 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 分别测链接、快捷键和截图目录 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | 核对 Portal 后端、选屏与实际串流 |
 
@@ -154,3 +154,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L3 · 本机 | 限制悬停引发的横向滚动 | `~/.config/niri/cfg/input.kdl` | `niri validate` 和热加载通过。Zen 左缘纯移动在旧配置下跳列，新配置下连测两次保持焦点。并排窗口悬停和主动左右切列通过。未实测物理点击和触控板手势 | 去掉 `max-scroll-amount="0%"`。原文件备份在 `~/.local/state/niri-backups/20261213-032049-focus/niri/cfg/input.kdl` |
 | 2026-12-13 | L5 ← L3/L6 · Niri | 《只狼》退出后手势键仍发快捷键，按顺序重启鼠标和横滚服务 | `~/.config/juhradial/{config,profiles}.json`，见鼠标恢复步骤 | 已核对默认配置加载、实体和虚拟鼠标接管。跟踪已启用但桌面标为 unknown，未验证实体按键及再次退游戏自动恢复 | 仅重启服务，保留原键位，无文件需回退 |
 | 2026-12-13 | L5 → L3 · Niri | 侧滚轮切列需稍多滚动，高精度阈值从 240 调到 270 | `~/.local/bin/niri-hwheel-daemon`（仓库未收录） | 模拟左右滚动 269 未触发、270 切列，原生模式透传通过。用户服务重启后已接管虚拟鼠标，实际手感待确认 | 从 `~/.local/state/niri-backups/20261213-043954-hwheel/` 恢复同名脚本，执行 `systemctl --user restart niri-hwheel` |
+| 2026-12-13 | L4 ← L3 · Niri / Noctalia 内屏 | 锁屏左侧看时间、日期及输入密码 | 见分层索引，实验文件移入 `~/ai-dojo/caogao/noctalia-preview-rh8C/` | 合并配置校验、运行时读取及空工作区编辑器预览通过，未实测锁定与唤醒 | 从实验目录 `before` 恢复原锁屏组件段，移除新增的锁屏背景覆盖后执行 `noctalia msg config-reload` |
