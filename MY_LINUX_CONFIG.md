@@ -1,6 +1,10 @@
 # 我的 CachyOS 配置手册
 
-输入修复复核于 **2026-12-12 04:46（新加坡时间）**。CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
+**2026-12-13 新加坡时间更新** · [本次实测与收尾](LINUX_2026-12-13.md)
+
+主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。Windows 固件直启已停用，重启后仍需复核。
+
+CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
 ## 分层索引
 
@@ -55,7 +59,7 @@
 
 - **外壳隔离**。DMS 由 `niri.service.wants/dms.service` 启动，`~/.config/systemd/user/dms.service.d/desktop.conf` 要求 `XDG_CURRENT_DESKTOP=niri`。DMS 的 `~/.config/dms/settings.json` 关闭跨应用配色模板。Quickshell 构建与运行时 Qt 补丁版本不同，OLED 动画已实测。
 - **输入与鼠标**。Niri 沿用 `xremap.service`。GNOME 使用 `desktop-remap@gnome.service`，引用 `~/.config/xremap/gnome.yml`。GNOME 从 `~/.config/autostart/desktop-remap.desktop` 启动改键，XKB 选项 `fkeys:basic_13-24` 保留 F14–F20 功能键。JuhRadial 手势交给 `~/.local/bin/desktop-overview`，横滚切列服务只随 Niri 启动。没有修改鼠标固件。单独核对游戏配置、图片粘贴、右 Alt 上屏和输入法候选框。
-- **锁屏与电源**。DMS 配置为 300 秒锁定、330 秒关屏，电池模式 900 秒挂起。GNOME 空闲 300 秒关屏，接电不自动挂起。150 秒 OLED 屏保仅在 niri+DMS。GDM 包的密码入口在 `/usr/lib/pam.d/gdm-password`。必须分别测试真实锁屏、密码解锁和合盖唤醒。未验证前离开电脑请注销。
+- **锁屏与电源**。DMS 配置为 300 秒锁定、330 秒关屏，电池模式 900 秒挂起。GNOME 空闲 300 秒关屏，接电不自动挂起。150 秒 OLED 屏保仅在 niri+DMS。GDM 包的密码入口在 `/usr/lib/pam.d/gdm-password`。DMS 已实测手动锁屏和刷脸返回桌面。密码提交、合盖唤醒及 GNOME 锁屏待测。
 - **精简入口（12 月 13 日）**。将 `/usr/share/wayland-sessions/niri.desktop` 改为 `niri.desktop.disabled`，`/etc/pacman.d/hooks/99-niri-dms-session.hook` 在安装或升级 Niri 后重复此操作，升级待测。GLib 解析仅有 niri+DMS、GNOME 和 GNOME Classic，待下次登录核对菜单。回退移除该钩子，恢复原文件名。登录项备份在 `/root/pre-dms-only-20261213/`。
 - **退役 Hyprland**。移除 hyprland、hyprland-guiutils、hypridle、hyprlock 和 xdg-desktop-portal-hyprland。Omarchy、Hyprland 配置、专属脚本和改键后端移到 `~/.local/state/dms-only-20261213/`，保留共用 Quickshell。回退可从 `~/ai-dojo/caogao/desks/pkgs/` 重装上述包并按相对路径恢复归档配置和脚本，重载用户单元。卸载前系统快照 65。GNOME 的 Codex 登录超时待查。
 - **复核与回退**。登录后运行 `echo "$XDG_CURRENT_DESKTOP"`、`systemctl --user is-active dms dms-screensaver` 和 `systemctl --user --failed`。检查输入、截图、锁屏、Portal 选屏及串流。配置备份在 `~/ai-dojo/caogao/desks/backup/`，按需恢复对应文件或 GNOME 键值。恢复原 GNOME 输入后端可执行 `systemctl --user unmask org.freedesktop.IBus.session.GNOME.service` 后注销。系统快照不覆盖独立的家目录。
@@ -68,7 +72,7 @@
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。读回通过，跨重启待测，改序来源未知。 |
-| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
+| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。卸载 Noctalia 和 Hyprland 前后分别生成 `63/64` 和 `65/66`。独立家目录需另留备份。 |
 | 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
 | 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
@@ -115,6 +119,20 @@
 
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
+## 维护与清理
+
+2026-12-13 已清理约 786 MiB 临时文件。按清理前各文件占用估算，包含 `/tmp`，不等于磁盘净增可用空间。本机 `/tmp` 挂载为 tmpfs，内容随重启清空。注销不会自动清理家目录中的构建树。
+
+| 需要恢复的内容 | 本机保留位置 |
+| --- | --- |
+| 卸载前的桌面、输入配置与 Hyprland 五个安装包及签名 | `~/ai-dojo/caogao/desks/backup/`、`desks/pkgs/` |
+| Noctalia、雪山锁屏及更改前布局 | `~/.local/state/pre-dms-20261213/`，原布局另存为 `before-snow-lock.toml` |
+| Omarchy、Hyprland、改键脚本及 DMS 原设置 | `~/.local/state/dms-only-20261213/` |
+| Howdy 与 CPU 版 python-dlib 构建配方和成品包 | `~/.local/state/howdy-build-20261213/`，模型权限回退见 DMS 人脸解锁 |
+| Windows 启动项修改前副本 | `~/.local/state/windows-boot/`，相同副本去重，平时使用上面的开关命令 |
+
+每次实验结束，先核对运行入口、引用和回退需要，再清理本次生成的下载副本、构建树、测试会话、截图和日志。只处理来源明确的文件，保留个人资料和有效备份。清理后复查服务与配置。
+
 ## 待验证及仓库状态
 
 - `~/ai-dojo/caogao/alt-v-paste.patch` 草稿想按剪贴板内容调整 Alacritty 粘贴，并更换 Obsidian 的粘贴触发方式。当前规则仍以上面的 xremap 表为准。
@@ -122,9 +140,9 @@
 - `chichu-niri` 仓库的 `config/niri/cfg/input.kdl` 仍启用轻触点击且未限制悬停滚动。实机以本手册为准。仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
 - 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
-## 安装后软件与系统配置复核
+## 安装后软件与系统配置复核（12 月 12 日历史统计）
 
-以 12 月 5 日 01:11 首次用户会话时段作为统计切点，Pacman 日志记录 **229 项安装、11 项升级**。229 个新增包名在当前 `pacman -Q` 中均仍存在，其中 33 个目前标为显式安装。其余是安装时拉入的依赖或包组成员。AppImage、独立 CLI 和用户脚本来自单独的路径检查。
+以 12 月 5 日 01:11 首次用户会话时段作为统计切点，Pacman 日志记录 **229 项安装、11 项升级**。229 个新增包名在当时 `pacman -Q` 中均仍存在，其中 33 个当时标为显式安装。其余是安装时拉入的依赖或包组成员。AppImage、独立 CLI 和用户脚本来自单独的路径检查。
 
 | 类型 | 33 个显式安装包 |
 | --- | --- |
@@ -143,7 +161,7 @@ Spokenly 先前在登录时绕过包装器，日志显示注册 F14 后抓取输
 
 ## 安装历史可核实的范围（12 月 12 日 04:49）
 
-从 12 月 5 日 00:31 起读取整份 Pacman 日志，重放 1282 次安装、11 次升级、3 次移除和 2 次重装。最终得到的 1279 个包名和版本与当前 pacman -Q 逐项一致。当前账户能读到的 systemd 启动日志仅覆盖 12 月 11 日晚以来两次启动。Snapper 仅配置 root，家目录独立挂载为 @home，当前账户没有列出根快照的权限。手工修改后又还原的配置、包外脚本及早期会话操作只能按留存证据追溯。
+从 12 月 5 日 00:31 起读取整份 Pacman 日志，重放 1282 次安装、11 次升级、3 次移除和 2 次重装。最终得到的 1279 个包名和版本与当时 pacman -Q 逐项一致。当时账户能读到的 systemd 启动日志仅覆盖 12 月 11 日晚以来两次启动。Snapper 仅配置 root，家目录独立挂载为 @home，当前账户没有列出根快照的权限。手工修改后又还原的配置、包外脚本及早期会话操作只能按留存证据追溯。
 
 ## 12 月 12 日配置巡检
 
@@ -190,3 +208,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L4 · Niri + DMS | 复核 OLED 自动动画 | `~/.config/niri-screensaver/dms-idle.qml` | 实际 150 秒计时后确认屏保和特效进程运行，未测试密码解锁 | 停用 dms-screensaver.service |
 | 2026-12-13 | L2 → L3/L4/L5 · 整机及当前用户 | 保留 niri+DMS 唯一 Niri 入口，移除 Hyprland，归档 Omarchy | 见切换桌面 | 三个会话文件解析通过，Niri 校验、DMS、Portal、Karing 和改键服务正常，未重登 | 恢复普通入口和归档，见精简入口与退役 Hyprland |
 | 2026-12-13 | L0 → L2 → L4 · 仅 niri+DMS 锁屏 | 启用 Howdy，保留密码 | 见 DMS 人脸解锁 | DMS 专用认证服务正脸成功，超时转密码提示，真实锁屏及人脸解锁通过 | 恢复自动 PAM 来源与模型权限 |
+| 2026-12-13 | L0–L6 · 整机和用户桌面 | 汇总实测，清理构建、试验和预览文件，保留恢复材料 | 见维护与清理及本次实测与收尾 | 核对启动顺序、会话文件、Niri 配置、DMS 认证和用户服务。跨重启验证待做 | 备份见维护与清理，临时产物按需重建 |
