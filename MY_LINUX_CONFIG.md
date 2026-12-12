@@ -10,9 +10,9 @@
 | --- | --- | --- | --- |
 | L0 硬件与引导 | 固件选启动项，驱动连接设备 | Limine 双系统、双显卡、OLED 内屏、MX Master 4、红外摄像头 | EFI、`/boot`、`/etc/udev/rules.d/`。随机器保留 |
 | L1 系统 | CachyOS 提供内核、包管理、文件系统与系统服务 | Btrfs 子卷、Snapper、镜像、日志、合盖策略、Tailscale 和 UFW | `/etc/{fstab,snapper,pacman.d,systemd,ufw}`。各桌面共用 |
-| L2 登录与认证 | SDDM 展示登录页并选择会话，PAM 负责认证流程 | 目前仅有 `niri.desktop` 这个 Wayland 会话入口 | `/etc/sddm.conf`、`/usr/share/wayland-sessions/`、`/etc/pam.d/`。登录和锁屏分别核对 |
-| L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、自然滚动、窗口规则、工作区、截图与快捷键 | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件。Hyprland 单列配置 |
-| L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | Noctalia 管理剪贴板、锁屏和 OLED 屏保联动 | `~/.config/noctalia/config.toml`、`~/.local/state/noctalia/settings.toml`。同一用户复用外壳时检查共享状态 |
+| L2 登录与认证 | GDM 从下次开机展示登录页并选择会话，PAM 负责认证流程 | 保留 Niri，新增 Niri + DMS、Hyprland 和 GNOME | `/etc/gdm/custom.conf`、`/usr/share/wayland-sessions/`、`/etc/pam.d/`。登录和锁屏分别核对 |
+| L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、Hyprland 动态平铺、GNOME 的 Mutter | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件。Hyprland 单列配置 |
+| L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | Noctalia、DMS、Omarchy Shell、GNOME Shell 分会话加载 | `~/.config/noctalia/config.toml`、`~/.local/state/noctalia/settings.toml`。同一用户复用外壳时检查共享状态 |
 | L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
 | L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
 
@@ -26,27 +26,37 @@
 
 ## 习惯对照表
 
-“共用”指同一份设置可以作为起点，“分别适配”指要保留操作结果并替换桌面相关的实现。Hyprland 整列均为计划，尚未安装会话入口或实测。详细键位见[日常键鼠操作](#日常键鼠操作)。
+下表列的是目标操作和已写入的配置。原 Niri + Noctalia 在用，其他三列均待真实登录逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
 
-| 习惯与验收动作 | 层与范围 | Niri 当前实现 | Hyprland 迁移检查 |
-| --- | --- | --- | --- |
-| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | 换窗口识别后端，分别测文本、图片和画板 |
-| 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | 复用词库和皮肤，测浏览器与飞书候选框 |
-| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | 检查监听、悬浮层、回填与重复自启 |
-| CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | 换截图命令，逐测三种范围、剪贴板及 `~/stolenshots/` |
-| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Noctalia、Nautilus | 重绑按键并核对启动器命令 |
-| Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 按新布局映射方向，单独决定总览和往返 |
-| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 先保留原生横滚，另选工作区或窗口动作 |
-| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 雪山侧栏显示时间，OLED 脚本联动 | 保持单一锁屏入口，测手动、超时、合盖和唤醒 |
-| 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 分别测链接、快捷键和截图目录 |
-| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | 核对 Portal 后端、选屏与实际串流 |
+| 习惯与验收动作 | 层与范围 | Niri + Noctalia | Niri + DMS | Hyprland + Omarchy | GNOME |
+| --- | --- | --- | --- | --- | --- |
+| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | 原 xremap | Hypr 后端，Alacritty 按内容分流 | GNOME 后端和扩展，终端原生 Alt+C/V |
+| 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | 沿用 Fcitx5 | Fcitx5 随启动脚本启动 | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
+| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | 沿用 F14 | F14，脚本启动 | F14，XDG 自启，回填待测 |
+| CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | 沿用 Niri | grim + slurp + wl-copy | F15–F20 交给 desk-habits 扩展 |
+| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Noctalia、Nautilus | Alacritty、Spotlight、Nautilus | Alacritty、Omarchy 应用网格、Nautilus | Alacritty、活动总览、主目录 |
+| Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 沿用 Niri | 方向焦点、数字、Tab 返回 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
+| 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 沿用 Niri | 窗口列表，原生横滚 | 搜索总览，原生横滚 |
+| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | Noctalia 雪山侧栏显示时间，OLED 脚本联动 | DMS 原生锁屏 | Hypridle 调 Omarchy，失败再调 Hyprlock | GNOME Shell 配合 GDM，待重启验证 |
+| 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 | 共用 | 共用 |
+| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri Portal、Sunshine，端到端待测 | Niri Portal | Hyprland Portal | GNOME Portal |
 
 ## 切换桌面
 
-1. **切换前**，先备份要改的用户配置及外壳状态。根快照不覆盖独立的 `@home`。保留可用的 Niri 登录入口，检查 `ls /usr/share/wayland-sessions/` 是否已有目标会话。
-2. **区分共用与专属**。分别维护合成器配置。检查用户单元和自启项，尤其是 Noctalia、xremap、niri-hwheel。通用的 `graphical-session.target` 只表示图形会话，不能据此判断是 Niri。不要让两套改键、锁屏或空闲管理同时接管输入。
-3. **切入**。目标可用后保存工作并注销，在 SDDM 选择目标会话。登录后用 `echo "$XDG_CURRENT_DESKTOP"` 核实桌面，检查 `systemctl --user --failed`，再按表验收。先测终端、输入和手动解锁，再测自动锁屏。
-4. **切回**。注销后在 SDDM 重新选择 Niri。若改过共享设置，按备份恢复对应文件，复查 `niri validate`、输入、锁屏和屏保。记录哪些行为只在一个会话可用。
+2026-12-13 已设置 GDM 下次开机接管，保留 SDDM。首次保存工作后重启，以后只需注销。点选用户，输入密码前点右下角齿轮，选下表中的名称再登录。锁屏解锁仍回原会话。想切回原桌面就选 **Niri**。只安装了普通 Hyprland 启动所需组件，不选 uwsm-managed。GNOME Classic 是软件包附带的另一入口。
+
+| 登录项 | 启动与配置 | 检查结果 |
+| --- | --- | --- |
+| Niri | `niri-session` 读取 `~/.config/niri/config.kdl`。Noctalia 提供锁屏和屏保 | 原会话保持运行，配置校验通过 |
+| Niri + DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。同目录 `dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
+| Hyprland | `~/.config/hypr/hyprland.lua` 加载 Omarchy 外观与 Tokyo Night 主题，`~/.local/bin/hypr-desktop-start` 启动外壳和输入服务 | Hyprland 0.57.2 校验通过。隔离实例加载 Omarchy 背景、顶栏与 Dock，IPC 响应，全屏截图写入文件和剪贴板。未跑完整登录自启 |
+| GNOME | GNOME Shell 51.2 + Mutter，键位由 GSettings 管理，用户扩展位于 `~/.local/share/gnome-shell/extensions/` | 虚拟显示器测试中 xremap、desk-habits、Kimpanel、WowType 四个扩展均为活动状态。虚拟显示器中全屏截图已落盘，真实锁屏待重启测试 |
+
+- **外壳隔离**。Niri 的两个 Shell 由 `~/.config/systemd/user/{dms,noctalia}.service.d/desktop.conf` 互斥选择。DMS 的 `~/.config/dms/settings.json` 关闭跨应用配色模板。Hyprland 采用 [Omarchy v4.6.1](https://github.com/basecamp/omarchy/releases/tag/v4.6.1) 的 Shell 和部分桌面配置，安装在 `~/.local/share/omarchy/`，没有运行发行版安装器。勿在此会话执行 Omarchy 整机更新、重置或引导管理。部分菜单依赖原发行版专用工具。本机 Quickshell 0.3.2 的构建 Qt 6.12.0 与运行时 6.12.1 存在补丁版本差异，两个外壳均已加载，稳定性待观察。
+- **输入与鼠标**。Niri 沿用 `xremap.service`。另两套使用 `desktop-remap@hypr.service` 或 `desktop-remap@gnome.service`，分别引用 `~/.config/xremap/{hypr,gnome}.yml`。GNOME 从 `~/.config/autostart/desktop-remap.desktop` 启动改键，XKB 选项 `fkeys:basic_13-24` 保留 F14–F20 功能键。JuhRadial 手势交给 `~/.local/bin/desktop-overview`，横滚切列服务只随 Niri 启动。没有修改鼠标固件。单独核对游戏配置、图片粘贴、右 Alt 上屏和输入法候选框。
+- **锁屏与电源**。DMS、Hypridle 配置为 300 秒锁定、330 秒关屏，电池模式 900 秒挂起。GNOME 空闲 300 秒关屏，接电不自动挂起。150 秒 OLED 屏保仍仅在 Noctalia。Omarchy 的本地锁屏组件使用已安装的 `hyprlock` PAM 服务，未手改系统 PAM 规则。GDM 包的密码入口在 `/usr/lib/pam.d/gdm-password`。必须分别测试真实锁屏、密码解锁和合盖唤醒。未验证前离开电脑请注销。
+- **复核与回退**。登录后运行 `echo "$XDG_CURRENT_DESKTOP"`、`systemctl --user is-active noctalia dms` 和 `systemctl --user --failed`。检查输入、截图、锁屏、Portal 选屏及串流。配置备份在 `~/ai-dojo/caogao/desks/backup/`，按需恢复对应文件或 GNOME 键值。恢复原 GNOME 输入后端可执行 `systemctl --user unmask org.freedesktop.IBus.session.GNOME.service` 后注销。系统快照不覆盖独立的家目录。
+- **回退登录管理器**。在终端或用 Ctrl+Alt+F3 登录文本控制台，执行 `sudo systemctl enable --force sddm.service`，保存工作后重启。回到 SDDM 后选 Niri。GNOME 原生锁屏依赖 GDM。
 
 ## 系统与桌面
 
@@ -54,13 +64,15 @@
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 12 日 04:22 写入 EFI 顺序后，04:29 复查为 Limine 第一、Windows Boot Manager 第二。本次引导也是 Limine。 |
-| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。最近一笔安装日志记录快照 `49` 和 `50`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
-| 桌面 | SDDM 登录，Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
+| 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。本次启动 `limine-snapper-sync` 日志显示使用 Snapper 插件集成。 |
+| 桌面 | SDDM 启动本次会话，GDM 已设为下次启动入口。Niri `26.04` 和 Noctalia `5.6.0`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗、Noctalia 和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 Noctalia、xremap、鼠标横滚和 Sunshine。`~/.config/noctalia/config.toml` 开启应用独立 systemd 单元，减少内存压力下游戏、桌面和其他应用被一起终止。 |
 | 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
 
 ## 日常键鼠操作
+
+下表以 Niri + Noctalia 为基准。其他桌面的差异见习惯对照表。
 
 | 操作 | 功能 |
 | --- | --- |
@@ -155,3 +167,5 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L5 ← L3/L6 · Niri | 《只狼》退出后手势键仍发快捷键，按顺序重启鼠标和横滚服务 | `~/.config/juhradial/{config,profiles}.json`，见鼠标恢复步骤 | 已核对默认配置加载、实体和虚拟鼠标接管。跟踪已启用但桌面标为 unknown，未验证实体按键及再次退游戏自动恢复 | 仅重启服务，保留原键位，无文件需回退 |
 | 2026-12-13 | L5 → L3 · Niri | 侧滚轮切列需稍多滚动，高精度阈值从 240 调到 270 | `~/.local/bin/niri-hwheel-daemon`（仓库未收录） | 模拟左右滚动 269 未触发、270 切列，原生模式透传通过。用户服务重启后已接管虚拟鼠标，实际手感待确认 | 从 `~/.local/state/niri-backups/20261213-043954-hwheel/` 恢复同名脚本，执行 `systemctl --user restart niri-hwheel` |
 | 2026-12-13 | L4 ← L3 · Niri / Noctalia 内屏 | 锁屏左侧看时间、日期及输入密码 | 见分层索引，实验文件移入 `~/ai-dojo/caogao/noctalia-preview-rh8C/` | 合并配置校验、运行时读取及空工作区编辑器预览通过，未实测锁定与唤醒 | 从实验目录 `before` 恢复原锁屏组件段，移除新增的锁屏背景覆盖后执行 `noctalia msg config-reload` |
+| 2026-12-13 | L3/L4 → L2/L5/L6 · 四个登录选项 | 保留原 Niri，添加 DMS、Hyprland 配 Omarchy Shell、GNOME。按桌面分派快捷键、鼠标和空闲管理 | 见切换桌面 | 已安装并做隔离测试，真实登录、解锁和硬件待测，GNOME 锁屏依赖 GDM | 注销选 Niri，按需从 desks/backup 恢复 |
+| 2026-12-13 | L2 → L3/L4 · 整机 | 下次启动由 GDM 选择桌面，保留 SDDM | `/etc/systemd/system/display-manager.service` | 已核对服务链接，未重启或验证解锁 | 见切换桌面中回退登录管理器 |

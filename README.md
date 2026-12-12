@@ -1,21 +1,21 @@
 # chichu-niri · 我的 Linux 桌面地图
 
-**当前使用 CachyOS + Niri + Noctalia。** 我希望换桌面后，左 Alt 仍能复制粘贴，右 Alt 仍能按住说话，截图也仍然只在按下 Shift 时保存。
+**CachyOS 上保留原来的 Niri + Noctalia，新增 Niri + DMS、Hyprland + Omarchy Shell 和 GNOME。** 我希望换桌面后，左 Alt 仍能复制粘贴，右 Alt 仍能按住说话，截图也仍然只在按下 Shift 时保存。
 
 [按层查配置](MY_LINUX_CONFIG.md#分层索引) · [按习惯查实现](MY_LINUX_CONFIG.md#习惯对照表) · [切换桌面](MY_LINUX_CONFIG.md#切换桌面) · [维护规范](AGENTS.md) · [变更记录](MY_LINUX_CONFIG.md#变更记录)
 
-![系统从 Limine 引导到 CachyOS，经 SDDM 选择当前的 Niri 或未来的 Hyprland。下方列出两套桌面希望共用的操作习惯。](docs/linux-map.svg)
+![系统从 Limine 引导到 CachyOS，经 GDM 选择四个桌面组合之一。下方列出希望共用的操作习惯。](docs/linux-map.svg)
 
 ## 想改哪里
 
 | 我想改的体验 | 从哪里下手 | 换桌面时怎么办 |
 | --- | --- | --- |
-| 开机输入密码的页面 | SDDM 登录主题 | 同一个登录管理器可以继续用 |
+| 开机输入密码的页面 | GDM 登录界面 | 同一个登录管理器可以继续用 |
 | 唤醒后在密码框旁看时间 | Noctalia 锁屏组件 | 沿用外壳时检查布局，换锁屏程序时重配 |
 | 调整窗口、焦点和工作区 | Niri 的布局、规则和快捷键 | 为新合成器另写一套 |
 | 让中文输入、语音和截图保持顺手 | 先看习惯对照表，再查输入法、改键与桌面命令 | 保留操作，逐项测试新桌面的实现 |
 
-截至 2026-12-12，实机只有 Niri 的 Wayland 会话入口。图中虚线表示计划。锁屏时钟待配置。Howdy 已安装并指向红外摄像头，尚未启用人脸解锁。
+2026-12-13 实机已安装。首次重启后点选用户，在 GDM 齿轮菜单选 **Niri**（原桌面）、**Niri + DMS**、**Hyprland** 或 **GNOME**。新增组合通过部分隔离测试，尚未逐一实际登录。GDM 从下次开机生效，原 SDDM 保留作回退。Noctalia 锁屏已加时钟，Howdy 仅通过独立比对。
 
 ## 早期装机存档
 
