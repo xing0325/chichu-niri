@@ -80,7 +80,8 @@
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，剪贴板历史由 Noctalia 提供。
 - **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
 - **悬停聚焦。** `~/.config/niri/cfg/input.kdl` 使用 `focus-follows-mouse max-scroll-amount="0%"`。只有聚焦无需横向滚动时，鼠标移入才会切换平铺窗口。露出一部分但需滚动的列也要主动切换，可用 `Super+H/L` 或点击可见部分。`cfg/misc.kdl` 已有 `prefer-no-csd`，应用仍可能保留超出可见边框的缩放感应区。实测 Zen 左缘跳列符合这一机制，未直接测量其输入区域。
-- **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。《只狼》专用鼠标键位已经写入 `profiles.json`。
+- **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。本机 `profiles.json` 的 `steam_app_814380` 按前台窗口切换《只狼》键位，手势、前进、后退和拇指键分别发 J、K、L、U。仓库的同名配置尚无这一条。
+- **退出游戏后仍输出字母（L5 ← L3/L6，Niri）。** 桌面上手势键应打开总览，侧键前进、后退，拇指键打开轮盘。若游戏已退出但手势日志仍为 `kind=shortcut`，可先执行 `systemctl --user stop niri-hwheel`，再用 `systemctl --user restart juhradialmx-daemon`，等日志出现 `Device grabbed` 后执行 `systemctl --user start niri-hwheel`。单独重启鼠标服务可能遇到设备占用。用 `journalctl --user -u niri-hwheel -n 3` 核对已接到 `JuhRadial Virtual Mouse`。
 
 ## 电源、远程与应用
 
@@ -151,3 +152,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-12 | L2 · 本机 | Howdy 本地录入 | `/etc/howdy/models/` | 核实列表和仅管理员可读写的文件权限，未启用 PAM 人脸认证 | 通过 Howdy 的 list 和 remove 按编号移除 |
 | 2026-12-12 | L2 · 本机 | Howdy 独立比对 | `/usr/lib/howdy/compare.py` | 正脸匹配通过一次，未接入锁屏 | 无配置改动 |
 | 2026-12-13 | L3 · 本机 | 限制悬停引发的横向滚动 | `~/.config/niri/cfg/input.kdl` | `niri validate` 和热加载通过。Zen 左缘纯移动在旧配置下跳列，新配置下连测两次保持焦点。并排窗口悬停和主动左右切列通过。未实测物理点击和触控板手势 | 去掉 `max-scroll-amount="0%"`。原文件备份在 `~/.local/state/niri-backups/20261213-032049-focus/niri/cfg/input.kdl` |
+| 2026-12-13 | L5 ← L3/L6 · Niri | 《只狼》退出后手势键仍发快捷键，按顺序重启鼠标和横滚服务 | `~/.config/juhradial/{config,profiles}.json`，见鼠标恢复步骤 | 已核对默认配置加载、实体和虚拟鼠标接管。跟踪已启用但桌面标为 unknown，未验证实体按键及再次退游戏自动恢复 | 仅重启服务，保留原键位，无文件需回退 |
