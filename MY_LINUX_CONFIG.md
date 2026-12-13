@@ -111,6 +111,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
+- **Slack 和 Notion（2026-12-14，L4 → L6，当前用户各桌面共用）。** Slack 4.53.304 从官方 Linux x64 包提取到 `~/.local/opt/slack/`，已按 AUR 的 BLAKE2 校验值核对，升级需手动替换。Notion 用系统 `/usr/bin/electron43` 在沙箱中打开 `https://app.notion.com/`，本地启动代码在 `~/.local/opt/notion-web/`。入口分别是 `~/.local/bin/{slack,notion}` 和 `~/.local/share/applications/{slack,notion-web}.desktop`。`slack://` 关联已核对，默认浏览器仍为 Zen。未测账号登录、通知和 GNOME 会话。回退时退出应用，移除对应入口和安装目录，刷新桌面应用缓存，保留 `~/.config/Slack/` 和 `~/.config/Notion Web/`。
 
 ### 恢复默认启动项（L0，整机）
 
@@ -211,3 +212,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-13 | L0 → L2 → L4 · 仅 niri+DMS 锁屏 | 启用 Howdy，保留密码 | 见 DMS 人脸解锁 | DMS 专用认证服务正脸成功，超时转密码提示，真实锁屏及人脸解锁通过 | 恢复自动 PAM 来源与模型权限 |
 | 2026-12-13 | L0–L6 · 整机和用户桌面 | 汇总实测，清理构建、试验和预览文件，保留恢复材料 | 见维护与清理及本次实测与收尾 | 核对启动顺序、会话文件、Niri 配置、DMS 认证和用户服务。跨重启验证待做 | 备份见维护与清理，临时产物按需重建 |
 | 2026-12-13 | L0 → L2 → L4 · 仅 DMS 锁屏 | 补录日常坐姿，保留原模板和认证参数 | `/etc/howdy/models/`，见 DMS 人脸解锁 | 模板读回、只读权限与专用 PAM 验证通过，测试文件已清理 | 按编号移除新增条目 |
+| 2026-12-14 | L4 → L6 · 当前用户共用 | 安装 Slack Linux 版和 Notion 网页独立窗口 | 见电源、远程与应用 | 两个桌面入口校验通过，Niri 实测到登录页，账号未测 | 移除相应入口与程序，保留用户配置 |
