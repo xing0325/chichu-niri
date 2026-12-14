@@ -15,7 +15,7 @@
 <text x="60" y="351" font-size="24" fill="#85cdff">niri+DMS</text>
 <text x="60" y="394" font-size="18" fill="#eef3fa">Dux Modular Shell</text>
 <text x="60" y="429" font-size="18" fill="#bccde0">滚动平铺与 Spotlight</text>
-<text x="60" y="470" font-size="16" fill="#85cdff">主力 · OLED 动画 · 人脸或密码解锁</text>
+<text x="60" y="470" font-size="16" fill="#85cdff">主力 · OLED 动画 · 空框刷脸，填密码直接验密</text>
 <rect x="550" y="308" width="490" height="192" rx="16" fill="#19293d" stroke="#d2b2ff" stroke-width="2"/>
 <text x="570" y="351" font-size="24" fill="#d2b2ff">GNOME</text>
 <text x="570" y="394" font-size="18" fill="#eef3fa">Mutter + GNOME Shell</text>

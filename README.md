@@ -15,7 +15,7 @@
 | 调整窗口、焦点和工作区 | Niri 的布局、规则和快捷键 | 为新合成器另写一套 |
 | 让中文输入、语音和截图保持顺手 | 先看习惯对照表，再查输入法、改键与桌面命令 | 保留操作，逐项测试新桌面的实现 |
 
-2026-12-13 主力入口为 **niri+DMS**，GDM 另有 **GNOME** 和 **GNOME Classic**。已撤下重复 Niri 入口，卸载 Hyprland 和 Noctalia，归档 Omarchy。DMS 已接入 Howdy，锁屏后看向镜头，在空密码框按回车。开机登录仍用密码。Karing 自启和 OLED 动画已验证。GNOME 中 Codex 登录超时待查。
+2026-12-13 主力入口为 **niri+DMS**，GDM 另有 **GNOME** 和 **GNOME Classic**。已撤下重复 Niri 入口，卸载 Hyprland 和 Noctalia，归档 Omarchy。12 月 14 日更新了 DMS 锁屏操作。空框按回车用 Howdy 刷脸，输入密码后按回车只验密码。升级 DMS 后需复核本地界面补丁。开机登录仍用密码。Karing 自启和 OLED 动画已验证。GNOME 中 Codex 登录超时待查。
 
 ## 早期装机存档
 
