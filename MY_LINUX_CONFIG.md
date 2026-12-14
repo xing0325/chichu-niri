@@ -43,6 +43,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
 | Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Alacritty、活动总览、主目录 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
+| 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，回车触发人脸验证 | GNOME Shell 配合 GDM，待实测 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
@@ -74,7 +75,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。读回通过，跨重启待测，改序来源未知。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。卸载 Noctalia 和 Hyprland 前后分别生成 `63/64` 和 `65/66`。独立家目录需另留备份。 |
-| 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
+| 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
 | 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
@@ -140,7 +141,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 - `~/ai-dojo/caogao/alt-v-paste.patch` 草稿想按剪贴板内容调整 Alacritty 粘贴，并更换 Obsidian 的粘贴触发方式。当前规则仍以上面的 xremap 表为准。
 - `~/ai-dojo/caogao/wait-for-mx-master-4.conf` 草稿让鼠标服务开机最多等蓝牙 HID 设备 30 秒，当前用户单元没有启用这个覆盖配置。
-- `chichu-niri` 仓库的 `config/niri/cfg/input.kdl` 仍启用轻触点击且未限制悬停滚动。实机以本手册为准。仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
+- `chichu-niri` 仓库的 `config/niri/cfg/input.kdl` 仍启用轻触点击，未指定手指模式，也未限制悬停滚动。实机以本手册为准。仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
 - 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
 ## 安装后软件与系统配置复核（12 月 12 日历史统计）
@@ -216,3 +217,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-14 | L4 → L6 · 当前用户共用 | 安装 Slack Linux 版和 Notion 网页独立窗口 | 见电源、远程与应用 | 两个桌面入口校验通过，Niri 实测到登录页，账号未测 | 移除相应入口与程序，保留用户配置 |
 | 2026-12-14 | L1 → L4/L5 → L6 · 整机应用、用户服务 | Slack 和 Notion 改用 AUR 包，新增 Chromium 独立调试会话 | 见电源、远程与应用 | pacman 文件检查、桌面入口、本机 CDP 收发及停服通过，远端待测 | 旧入口见 app-rollback/20261214，停用并移除用户单元 |
 | 2026-12-14 | L4 → L6 · 当前用户 | 清理旧 Slack、Notion 网页壳、回退入口及临时缓存 | `~/.local/opt/{slack,notion-web}/`、`~/.local/share/app-rollback/20261214/`、`~/.config/Notion Web/` 下的缓存 | 旧程序已退出，系统版窗口、协议关联及三个应用包文件检查通过 | 旧入口已移除，保留用户资料，可用 paru 重装 |
+| 2026-12-14 | L0 → L3 · 当前用户 Niri | 触控板改为单指按左键、双指按右键、三指按中键。保留轻点关闭和自然滚动 | `~/.config/niri/cfg/input.kdl` 的 `touchpad` 增加 `click-method "clickfinger"` | libinput 确认设备支持，`niri validate` 通过，日志确认重新加载 `~/.config/niri/dms.kdl`。未实测物理按压 | 删除新增行恢复分区模式。原件在 `~/.local/state/niri-backups/20261214-clickfinger-OhqWYm/input.kdl` |
