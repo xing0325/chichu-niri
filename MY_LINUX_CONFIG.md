@@ -29,6 +29,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **使用**。Super+Alt+L 锁屏，唤醒后正视摄像头，在空密码框按一次回车，或点提交。DMS 2.1.2 在提交时启动验证。匹配失败可输入密码再提交，识别可能先等约 4 秒。避免连续提交空密码。Howdy 便利性高，[项目说明](https://github.com/boltgolt/howdy#a-note-on-security)提醒照片也可能误通过。开机 GDM、GNOME、sudo 和系统授权未接入人脸。
 - **实现与验证**。2026-12-13，`~/.config/dms/settings.json` 的 `lockPamPath` 指向 `/etc/pam.d/dms-face`。先检查登录限制与账号锁定，再用 `pam_howdy.so`，失败转系统密码。只给当前用户穿过模型目录及只读本人模板的 ACL，权限也适用于该账号运行的程序。未开放目录列表或写权限。DMS 配置校验及运行时读回通过，使用同一 Quickshell PamContext 验证正脸成功、超时出现密码提示。已用正常锁屏入口实测安全锁定、正脸通过、恢复桌面。未实测密码提交和合盖唤醒。
 - **日常坐姿补录（12 月 13 日）**。保留旧模板，新增一组日常坐姿特征。原图仅在内存中处理，未保存照片。红外视频源为 640×360，识别按原配置缩放到 320 像素高。对照时先按 Howdy 的流程增强灰度图局部对比度，再判断亮度。留出的同轮画面新旧方案均通过，新增后匹配距离下降，未验证跨光线成功率或耗时改善。未放宽认证门槛。补录后 DMS 专用 PAM 接口实测通过，未再次锁屏。需要撤销本次补录时，用 Howdy 的 list 核对新增条目编号，再用 remove 仅移除该条。
+- **暗光解锁（2026-12-14）**。L0 → L2 → L4，仅 DMS 锁屏使用。Howdy 根据整帧的暗区占比过滤画面。将 `/etc/howdy/config.ini` 中的 `dark_threshold` 从 60 调至 85，保留匹配标准 `certainty = 3.5`，继续关闭快照。两轮暗光测试中，原值会跳过全部画面，新值放行的画面均检出人脸。修改后通过 DMS 使用的 `dms-face` 接口完成一次身份匹配，未重新锁屏或验证其他光线。仅撤销这项调整时改回 60，修改前备份为 `/etc/howdy/config.ini.bak-20261214-dark60`。
 - **回退**。在 DMS 锁屏设置将 PAM 来源恢复自动，确认 `dms ipc call settings get lockPamPath` 为空，移除专用服务文件，用管理员权限执行 `setfacl --restore=/root/pre-dms-only-20261213/howdy.acl` 复原模板权限。个人模板、设备详情和日志仅存本机。
 
 ## 习惯对照表
@@ -218,3 +219,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-14 | L1 → L4/L5 → L6 · 整机应用、用户服务 | Slack 和 Notion 改用 AUR 包，新增 Chromium 独立调试会话 | 见电源、远程与应用 | pacman 文件检查、桌面入口、本机 CDP 收发及停服通过，远端待测 | 旧入口见 app-rollback/20261214，停用并移除用户单元 |
 | 2026-12-14 | L4 → L6 · 当前用户 | 清理旧 Slack、Notion 网页壳、回退入口及临时缓存 | `~/.local/opt/{slack,notion-web}/`、`~/.local/share/app-rollback/20261214/`、`~/.config/Notion Web/` 下的缓存 | 旧程序已退出，系统版窗口、协议关联及三个应用包文件检查通过 | 旧入口已移除，保留用户资料，可用 paru 重装 |
 | 2026-12-14 | L0 → L3 · 当前用户 Niri | 触控板改为单指按左键、双指按右键、三指按中键。保留轻点关闭和自然滚动 | `~/.config/niri/cfg/input.kdl` 的 `touchpad` 增加 `click-method "clickfinger"` | libinput 确认设备支持，`niri validate` 通过，日志确认重新加载 `~/.config/niri/dms.kdl`。未实测物理按压 | 删除新增行恢复分区模式。原件在 `~/.local/state/niri-backups/20261214-clickfinger-OhqWYm/input.kdl` |
+| 2026-12-14 | L0 → L2 → L4 · DMS 锁屏 | 暗区占比上限从 60% 调至 85%，人脸匹配标准不变 | `/etc/howdy/config.ini` | 核对仅修改 `dark_threshold`，Quickshell 调用 `dms-face` 认证成功，实际锁屏待复测 | 改回 60，备份见 DMS 人脸解锁 |
