@@ -30,8 +30,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **实现与验证**。2026-12-13，`~/.config/dms/settings.json` 的 `lockPamPath` 指向 `/etc/pam.d/dms-face`。先检查登录限制与账号锁定，再用 `pam_howdy.so`，失败转系统密码。只给当前用户穿过模型目录及只读本人模板的 ACL，权限也适用于该账号运行的程序。未开放目录列表或写权限。DMS 配置校验及运行时读回通过，使用同一 Quickshell PamContext 验证正脸成功、超时出现密码提示。已用正常锁屏入口实测安全锁定、正脸通过、恢复桌面。未实测密码提交和合盖唤醒。
 - **日常坐姿补录（12 月 13 日）**。保留旧模板，新增一组日常坐姿特征。原图仅在内存中处理，未保存照片。红外视频源为 640×360，识别按原配置缩放到 320 像素高。对照时先按 Howdy 的流程增强灰度图局部对比度，再判断亮度。留出的同轮画面新旧方案均通过，新增后匹配距离下降，未验证跨光线成功率或耗时改善。未放宽认证门槛。补录后 DMS 专用 PAM 接口实测通过，未再次锁屏。需要撤销本次补录时，用 Howdy 的 list 核对新增条目编号，再用 remove 仅移除该条。
 - **暗光解锁（2026-12-14）**。L0 → L2 → L4，仅 DMS 锁屏使用。Howdy 根据整帧的暗区占比过滤画面。将 `/etc/howdy/config.ini` 中的 `dark_threshold` 从 60 调至 85，保留匹配标准 `certainty = 3.5`，继续关闭快照。两轮暗光测试中，原值会跳过全部画面，新值放行的画面均检出人脸。修改后通过 DMS 使用的 `dms-face` 接口完成一次身份匹配，未重新锁屏或验证其他光线。仅撤销这项调整时改回 60，修改前备份为 `/etc/howdy/config.ini.bak-20261214-dark60`。
-- **按提交内容分流（2026-12-14，L4 → L2，刷脸关联 L0）**。仅当前用户的 niri+DMS。原版 DMS 每次提交均启动同一认证服务。用户服务覆盖文件 `~/.config/systemd/user/dms.service.d/lock-routing.conf` 通过 `~/.local/lib/dms-lock/start` 启动 DMS 2.1.2 的本地界面副本。仅修改 `ui/Modules/Lock/Pam.qml`，差异保存在同目录树根的 `routing.patch`。选中 `/etc/pam.d/dms-face` 时，每次开始认证先判断输入长度。非空（含空格）走 `/etc/pam.d/system-local-login`，空框沿用人脸服务。系统登录规则未改。
-- **验证与升级**。隔离运行修改后的锁屏组件，非空测试进入系统密码提示后中止，空框通过 Howdy。重启用户服务后进程路径、加载日志和锁屏状态查询正常。未提交真实密码或实测改动后的整屏锁定。启动脚本用 `version.sha256` 核对 DMS 程序，升级后若文件变化，下次启动会回到原版界面，输入密码也可能启动摄像头。需对新版复核补丁。仅撤销分流时，在解锁状态移走上述覆盖文件，运行 `systemctl --user daemon-reload` 和 `systemctl --user restart dms`。
+- **按提交内容分流（2026-12-14，L4 → L2，刷脸关联 L0）**。仅当前用户的 niri+DMS。原版 DMS 每次提交均启动同一认证服务。用户服务覆盖文件 `~/.config/systemd/user/dms.service.d/lock-routing.conf` 通过 `~/.local/lib/dms-lock/start` 启动 DMS 2.1.2 的本地界面副本。认证分流仅修改 `ui/Modules/Lock/Pam.qml`，差异保存在同目录树根的 `routing.patch`。选中 `/etc/pam.d/dms-face` 时，每次开始认证先判断输入长度。非空（含空格）走 `/etc/pam.d/system-local-login`，空框沿用人脸服务。系统登录规则未改。
+- **验证与升级**。隔离运行修改后的锁屏组件，非空测试进入系统密码提示后中止，空框通过 Howdy。重启用户服务后进程路径、加载日志和锁屏状态查询正常。未提交真实密码或实测改动后的整屏锁定。启动脚本用 `version.sha256` 核对 DMS 程序，升级后若文件变化，下次启动会回到原版界面，输入密码也可能启动摄像头。需对新版复核补丁。同时撤销分流和锁后关屏补丁时，在解锁状态移走上述覆盖文件，运行 `systemctl --user daemon-reload` 和 `systemctl --user restart dms`。
 - **回退**。在 DMS 锁屏设置将 PAM 来源恢复自动，确认 `dms ipc call settings get lockPamPath` 为空，移除专用服务文件，用管理员权限执行 `setfacl --restore=/root/pre-dms-only-20261213/howdy.acl` 复原模板权限。个人模板、设备详情和日志仅存本机。
 
 ## 习惯对照表
@@ -48,7 +48,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
-| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
+| Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine，端到端待测 | GNOME Portal |
 | 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | DMS 服务按条件跳过 |
@@ -110,6 +110,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 电源、远程与应用
 
+- **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
 - **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
@@ -223,3 +224,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-14 | L0 → L3 · 当前用户 Niri | 触控板改为单指按左键、双指按右键、三指按中键。保留轻点关闭和自然滚动 | `~/.config/niri/cfg/input.kdl` 的 `touchpad` 增加 `click-method "clickfinger"` | libinput 确认设备支持，`niri validate` 通过，日志确认重新加载 `~/.config/niri/dms.kdl`。未实测物理按压 | 删除新增行恢复分区模式。原件在 `~/.local/state/niri-backups/20261214-clickfinger-OhqWYm/input.kdl` |
 | 2026-12-14 | L0 → L2 → L4 · DMS 锁屏 | 暗区占比上限从 60% 调至 85%，人脸匹配标准不变 | `/etc/howdy/config.ini` | 核对仅修改 `dark_threshold`，Quickshell 调用 `dms-face` 认证成功，实际锁屏待复测 | 改回 60，备份见 DMS 人脸解锁 |
 | 2026-12-14 | L4 → L2，关联 L0 · niri+DMS | 空框刷脸，填写密码直接验密 | `~/.local/lib/dms-lock/` 与用户服务 `lock-routing.conf` | 组件测试人脸成功、密码提示正常，服务加载通过。真实密码和整屏流程待测 | 移走覆盖文件并重载、重启用户服务，见 DMS 人脸解锁 |
+| 2026-12-16 | L4 → L3 · 当前用户 niri+DMS | 锁后 30 秒无输入关屏，忽略应用防熄屏请求 | `~/.local/lib/dms-lock/ui/Services/IdleService.qml` | DMS 热重载成功。模拟防熄屏时新计时器触发，旧计时器未触发。未实测游戏中整屏锁定、面板断电及唤醒 | `~/.local/lib/dms-lock/IdleService.qml.before-20261216`，见锁屏后关屏 |
