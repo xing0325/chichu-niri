@@ -113,6 +113,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 ## 电源、远程与应用
 
 - **掠夺者风扇与性能档位（L1 → L0，整机）**。2026-12-16 在 PHN16S-71 上临时重载内核驱动 `acer_wmi` 并传入 `predator_v4=1`。`/sys/class/hwmon/hwmon*/fan{1,2}_input` 两次均读到约 1760–1770 转/分。`/sys/firmware/acpi/platform_profile_choices` 列出五档，但读取同目录的 `platform_profile` 返回 `Operation not supported`。未切档、未调速。已卸载并按默认参数重载，`/sys/module/acer_wmi/parameters/predator_v4` 恢复为 `N`，未写开机配置。桌面性能模式可确认作用于 Intel CPU，整机档位未知。
+- **ASense 只读验证（L1 → L0，整机）**。2026-12-16 临时加载 ASense 0.4.0 的 `asense_rgb` 模块，两次读取 `/sys/bus/wmi/devices/*/asense_diagnostics/`，`diagnostic_cpu_mode` 与 `diagnostic_gpu_mode` 均为 `2`（自动），`profile_raw` 为 `02`（整机档位未知）。未切档、未调速。模块已卸载，未安装或自启。内核保留本次加载未签名模块的标记至重启。
 
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
@@ -231,3 +232,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-16 | L4 → L3 · 当前用户 niri+DMS | 锁后 30 秒无输入关屏，忽略应用防熄屏请求 | `~/.local/lib/dms-lock/ui/Services/IdleService.qml` | DMS 热重载成功。模拟防熄屏时新计时器触发，旧计时器未触发。未实测游戏中整屏锁定、面板断电及唤醒 | `~/.local/lib/dms-lock/IdleService.qml.before-20261216`，见锁屏后关屏 |
 | 2026-12-16 | L3 → L0，关联 L4 · niri+DMS | Fn+F5/F6 控制 Intel 内屏 | `~/.config/niri/cfg/dms-keys.kdl` | 校验、热加载通过。游戏运行时执行绑定命令，内屏读数 92→112→92，DMS 同步，未实按功能键 | 从 `~/.local/state/niri-backups/20261216-brightness/dms-keys.kdl` 恢复两条亮度绑定 |
 | 2026-12-16 | L1 → L0 · 整机 | 临时测试 Acer 风扇与整机档位 | 见电源、远程与应用 | 双风扇转速可读，当前档位读取失败，未测试切换 | 已按默认参数重载 `acer_wmi`，无线网络正常 |
+| 2026-12-16 | L1 → L0 · 整机 | ASense 只读查询 | 见电源、远程与应用 | 两路风扇自动，整机档位未识别 | 已卸载临时模块并清理构建文件，原性能偏好保持不变 |
