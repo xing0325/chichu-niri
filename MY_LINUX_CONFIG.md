@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-**2026-12-13 新加坡时间更新** · [本次实测与收尾](LINUX_2026-12-13.md)
+**2026-12-16 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
 主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启已停用，重启后仍需复核。
 
@@ -48,6 +48,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
+| 查看双风扇和切换自动、全速 | L4 → L6 → L1 → L0，系统服务共用 | 顶栏风扇或 Super+S → 风扇，面板和状态同步已验证 | 同一账号可用 ASense 和 chichu-fan，GNOME 会话未测，无专用插件 |
 | Fn + F5 / F6 调暗、调亮内屏 | L3 → L0，L4 显示亮度 | Niri 指定 intel_backlight，每次 5%，锁屏时也可用 | 未测 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
@@ -112,9 +113,21 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 电源、远程与应用
 
+### 风扇控制
+
+**2026-12-16 当前状态 · L1 → L0 整机，L6 当前用户共用，L4 仅 niri+DMS**。双风扇默认按固件自动策略运行。顶栏显示较高转速（RPM，每分钟转数），点击或用 Super+S → 风扇可看两路温度、转速及模式，右键顶栏图标打开中文 ASense。全速会持续，结束后点自动或运行 `chichu-fan auto`。风扇按钮不改变桌面电源偏好。ASense 显示的“均衡”不能确认整机档位，内核读取当前档位仍返回不支持。
+
+- **系统层**。本地构建的 [ASense 0.4.0](https://github.com/fladirm/asense/tree/3860157ce1f2b7a5148dd7d0966d68470dba2e82) 由 pacman 管理。DKMS 在内核更新时重编第三方驱动，主内核和 LTS 均已安装 `asense_rgb`，WMI 设备别名匹配。内核自带 `acer_wmi` 通过 `/etc/modprobe.d/acer-wmi-predator.conf` 加载 `predator_v4=1`，实机读回 Y。`asense.socket` 已启用，通过仅指定用户可用的 `/run/asense-control.sock` 按需启动 `asense.service`。本地软件包升级需另行维护。
+- **用户入口**。`~/.config/asense/ui-locale` 选简体中文。`~/.local/bin/chichu-fan` 和 `~/.config/dms/plugins/ChichuFan` 链接至 `~/ai-dojo/chichu-fan/` 下的脚本和插件目录。脚本支持 `status`、`auto`、`max`、`toggle`、`watch`、`gui`。DMS 通过 `~/.config/dms/plugin_settings.json` 启用 chichuFan，`~/.config/dms/settings.json` 放置顶栏及控制中心组件。两个入口共享监控，约 4 秒刷新转速。项目源文件在本机，公开仓库只记录用法。
+- **验证与回退**。niri+DMS 实测中文窗口、顶栏弹窗、控制中心详情、命令切换全速和回到自动，DMS 同步显示全速。未实按面板调速按钮，重启、睡眠恢复和 LTS 启动待验。先切回自动，移除两处组件，将运行中应用恢复至 7 列，再禁用插件。原设置和本地安装包在 `~/.local/state/chichu-fan/20261216/`。完整撤销见 `~/ai-dojo/chichu-fan/README.md`，卸载 asense 后移走上面的驱动参数文件并重启。
+
+**以下三项为安装前的临时验证记录。**
+
 - **掠夺者风扇与性能档位（L1 → L0，整机）**。2026-12-16 在 PHN16S-71 上临时重载内核驱动 `acer_wmi` 并传入 `predator_v4=1`。`/sys/class/hwmon/hwmon*/fan{1,2}_input` 两次均读到约 1760–1770 转/分。`/sys/firmware/acpi/platform_profile_choices` 列出五档，但读取同目录的 `platform_profile` 返回 `Operation not supported`。未切档、未调速。已卸载并按默认参数重载，`/sys/module/acer_wmi/parameters/predator_v4` 恢复为 `N`，未写开机配置。桌面性能模式可确认作用于 Intel CPU，整机档位未知。
 - **ASense 只读验证（L1 → L0，整机）**。2026-12-16 临时加载 ASense 0.4.0 的 `asense_rgb` 模块，两次读取 `/sys/bus/wmi/devices/*/asense_diagnostics/`，`diagnostic_cpu_mode` 与 `diagnostic_gpu_mode` 均为 `2`（自动），`profile_raw` 为 `02`（整机档位未知）。未切档、未调速。模块已卸载，未安装或自启。内核保留本次加载未签名模块的标记至重启。
 - **风扇调速实测（L1 → L0，整机）**。2026-12-16 临时组合使用 `acer_wmi predator_v4=1` 和 ASense 0.4.0 的 `asense_rgb`。通过 `/sys/bus/wmi/devices/*/gaming_fan/{cpu,gpu}_mode` 从自动（2）切至最大（0）约 8 秒，两路转速从 1804、1767 升至 3704、3401 转/分，未测物理上限。两路写回 2 并复读确认，9 秒后降至 3125、2937 转/分。整机原始档位始终为 `02`。已卸载临时模块并按默认参数重载 Acer 驱动，未配置常驻控制。
+
+### 其他电源、远程与应用设置
 
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
@@ -235,3 +248,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-16 | L1 → L0 · 整机 | 临时测试 Acer 风扇与整机档位 | 见电源、远程与应用 | 双风扇转速可读，当前档位读取失败，未测试切换 | 已按默认参数重载 `acer_wmi`，无线网络正常 |
 | 2026-12-16 | L1 → L0 · 整机 | ASense 只读查询 | 见电源、远程与应用 | 两路风扇自动，整机档位未识别 | 已卸载临时模块并清理构建文件，原性能偏好保持不变 |
 | 2026-12-16 | L1 → L0 · 整机 | 临时测试双风扇最大模式 | 见电源、远程与应用 | 两路均提速，恢复自动后均降速，未切整机档位 | 已恢复自动并卸载临时模块，Acer 驱动恢复默认 |
+| 2026-12-16 | L4 → L6 → L1 → L0 · 当前用户与整机 | 安装 ASense，加入共用命令、DMS 顶栏与控制中心 | 见风扇控制 | 双内核驱动已安装，当前会话验证转速、两处面板和命令切换，已回自动。重启待验 | 先恢复自动，禁用插件，原配置见 `~/.local/state/chichu-fan/20261216/` |
