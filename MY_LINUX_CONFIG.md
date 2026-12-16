@@ -48,6 +48,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
+| Fn + F5 / F6 调暗、调亮内屏 | L3 → L0，L4 显示亮度 | Niri 指定 intel_backlight，每次 5%，锁屏时也可用 | 未测 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine，端到端待测 | GNOME Portal |
@@ -95,6 +96,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 按住右 `Alt` | 经 xremap 映射为 `F14`，供 Spokenly 按住说话，松开转写，轻点有 120 ms 误触过滤。 |
 | `Super+Enter` / `Super+Space` / `Super+E` | 打开 Alacritty / DMS Spotlight 启动器 / Nautilus。 |
 | `Super+O`、`Super+H/J/K/L`、`Super+1…9` | 打开总览、在窗口与列间移动焦点、切工作区。`Super+Tab` 返回上个工作区。 |
+| `Fn+F5` / `Fn+F6` | 2026-12-16，当前用户 niri+DMS。内屏 eDP-1 接 Intel，默认 brightnessctl 选到未接内屏的 nvidia_0。`~/.config/niri/cfg/dms-keys.kdl` 的两个亮度键显式用 `brightnessctl -d intel_backlight set`，分别传 `5%-` 和 `+5%`。若切换独显直连需复核设备。仓库旧键位文件不代表实机。 |
 | `Super+Alt+L` / `Super+Shift+P` | 锁屏 / 立即关屏。 |
 | MX Master 4 手势键 / 拇指键 | 打开 Niri 总览 / 打开 JuhRadial 径向轮盘。包含 SmartShift、触觉反馈和 DPI 档位。 |
 | `Super+\` | 切换鼠标横滚在「切 Niri 的列」和「应用原生横滚」之间的用法。切列时，`~/.local/bin/niri-hwheel-daemon` 的高精度横滚阈值为 270，切换间隔至少 0.26 秒。纵向滚动继续传给应用。 |
@@ -225,3 +227,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-14 | L0 → L2 → L4 · DMS 锁屏 | 暗区占比上限从 60% 调至 85%，人脸匹配标准不变 | `/etc/howdy/config.ini` | 核对仅修改 `dark_threshold`，Quickshell 调用 `dms-face` 认证成功，实际锁屏待复测 | 改回 60，备份见 DMS 人脸解锁 |
 | 2026-12-14 | L4 → L2，关联 L0 · niri+DMS | 空框刷脸，填写密码直接验密 | `~/.local/lib/dms-lock/` 与用户服务 `lock-routing.conf` | 组件测试人脸成功、密码提示正常，服务加载通过。真实密码和整屏流程待测 | 移走覆盖文件并重载、重启用户服务，见 DMS 人脸解锁 |
 | 2026-12-16 | L4 → L3 · 当前用户 niri+DMS | 锁后 30 秒无输入关屏，忽略应用防熄屏请求 | `~/.local/lib/dms-lock/ui/Services/IdleService.qml` | DMS 热重载成功。模拟防熄屏时新计时器触发，旧计时器未触发。未实测游戏中整屏锁定、面板断电及唤醒 | `~/.local/lib/dms-lock/IdleService.qml.before-20261216`，见锁屏后关屏 |
+| 2026-12-16 | L3 → L0，关联 L4 · niri+DMS | Fn+F5/F6 控制 Intel 内屏 | `~/.config/niri/cfg/dms-keys.kdl` | 校验、热加载通过。游戏运行时执行绑定命令，内屏读数 92→112→92，DMS 同步，未实按功能键 | 从 `~/.local/state/niri-backups/20261216-brightness/dms-keys.kdl` 恢复两条亮度绑定 |
