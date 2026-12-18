@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-**2026-12-17 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
+**2026-12-18 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
 主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启已停用，重启后仍需复核。
 
@@ -52,7 +52,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Fn + F5 / F6 调暗、调亮内屏 | L3 → L0，L4 显示亮度 | Niri 指定 intel_backlight，每次 5%，锁屏时也可用 | 未测 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
-| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine，端到端待测 | GNOME Portal |
+| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine。系统整屏采集见下，会议端到端待测 | GNOME Portal，腾讯会议待测 |
 | 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | DMS 服务按条件跳过 |
 
 ## 切换桌面
@@ -135,6 +135,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **《极地煎蛋》鼠标（2026-12-17，L6 ← L5，仅 Steam Linux 原生版）。** 从 Steam 启动《Arctic Eggs》（2763670），重开游戏加载本地补丁。实机 `~/.local/share/Steam/steamapps/common/ArcticEggs/game.pck` 内的 `res://autoloads/game_input.gd` 分别为视角和锅累计位移，按画面帧和物理步各读取一次。暂停或焦点切换清空余量，忽略长度达 256 游戏坐标单位的单次移动，极快甩鼠也可能被过滤。保留滚轮调锅、存档和桌面鼠标设置。游戏包未入库。Steam 更新或验证文件可能覆盖补丁。回退可在退出游戏后验证文件完整性，同版本也可用 `~/.local/state/arctic-eggs/20261217/game.pck` 覆盖还原。
+- **腾讯会议（2026-12-18，L6 ← L5/L3，整机安装，仅在 Niri 验证）。** 用 pacman 安装 AUR 构建包 `wemeet-bin` 3.26.10.401-6。启动器搜「腾讯会议」或 `WemeetApp`，会议链接也由 `/usr/share/applications/wemeetapp.desktop` 接管。默认入口 `/usr/bin/wemeet` 通过 XWayland 运行并设置 `WEMEET_XWAYLAND=1`。已验证菜单入口打开窗口、默认麦克风有信号、彩色摄像头输出 1080p 画面。登录窗默认浮动，普通拖动据反馈无效，可按 Super 加鼠标左键拖动。已通过 Niri 命令验证移动并复位，手势待实测。独立测试通过 Niri 和 PipeWire 收到内屏 2560×1600 画面。系统共享选择框已弹出，等待选屏超时。腾讯会议内音视频和参会者接收效果待测。卸载用 `sudo pacman -R wemeet-bin`，保留 `~/.local/share/wemeetapp/`。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
 - **Slack 和 Notion（2026-12-14，L1 → L4 → L6，整机安装）。** 用 pacman 安装 AUR 构建包 `slack-desktop` 4.53.304-1 和 `notion-app-electron` 7.45.2-1，后者从 Notion 官方签名 Linux 包提取，依赖 `electron45-bin`。日后用 `paru -Syu` 一并检查更新。命令为 `/usr/bin/slack`、`/usr/bin/notion-app`，菜单入口在 `/usr/share/applications/{slack,notion}.desktop`。仓库同名 `notion` 是窗口管理器。Niri 已验证 Notion 窗口、Slack 独立测试登录页和两项协议关联，未测新包登录和 GNOME。旧版已退出，清除用户目录下的旧程序、回退入口和 Notion 网页版临时缓存，保留账号和本地资料。实测 Slack 由系统菜单入口重启，Notion 桌面版仍在运行。需要恢复程序时用 paru 重新安装对应包。
 - **Claude 用 Chromium（2026-12-14，L1 → L5 → L6，整机安装、当前用户按需启动）。** CachyOS 的 `chromium` 159.0.8154.58-1.1 来自 cachyos-extra-v3，默认浏览器仍为 Zen。通过已有 Tailscale SSH 会话运行 `systemctl --user start claude-chromium`，由 `~/.config/systemd/user/claude-chromium.service` 调用 `/usr/bin/chromium`，无窗口运行，独立资料在 `~/.local/share/claude-chromium/`。调试接口只监听本机回环地址，通过 SSH 本地转发访问。未设自启，已验证本机 CDP 版本查询、停止后端口关闭，远端未联测。用完执行 `systemctl --user stop claude-chromium`。回退时停止并移除单元，执行 `systemctl --user daemon-reload`，按需用 pacman 卸载程序，保留资料。
@@ -251,3 +252,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-16 | L1 → L0 · 整机 | 临时测试双风扇最大模式 | 见电源、远程与应用 | 两路均提速，恢复自动后均降速，未切整机档位 | 已恢复自动并卸载临时模块，Acer 驱动恢复默认 |
 | 2026-12-16 | L4 → L6 → L1 → L0 · 当前用户与整机 | 安装 ASense，加入共用命令、DMS 顶栏与控制中心 | 见风扇控制 | 双内核驱动已安装，当前会话验证转速、两处面板和命令切换，已回自动。重启待验 | 先恢复自动，禁用插件，原配置见 `~/.local/state/chichu-fan/20261216/` |
 | 2026-12-17 | L6 ← L5 · Arctic Eggs 原生版 | 修正锅随帧率漏读或重复读鼠标位移，过滤异常大跳 | 见《极地煎蛋》鼠标 | 已应用。原生程序无窗口启动通过，模拟 30、60、240 帧及同帧多事件，锅与视角累计一致，单次 400 单位跳变被过滤。Steam 重开后实操待验 | 退出后验证游戏文件或恢复上述原包 |
+| 2026-12-18 | L6 ← L5/L3 · 整机安装，Niri 验证 | 安装 AUR 腾讯会议，使用默认启动入口 | `/usr/bin/wemeet`，见腾讯会议 | 窗口、系统麦克风、摄像头及本地整屏采集和窗口移动命令通过，选屏超时，会议内待验 | `sudo pacman -R wemeet-bin` |
