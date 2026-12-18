@@ -51,6 +51,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 查看双风扇和切换自动、全速 | L4 → L6 → L1 → L0，系统服务共用 | 顶栏风扇或 Super+S → 风扇，面板和状态同步已验证 | 同一账号可用 ASense 和 chichu-fan，GNOME 会话未测，无专用插件 |
 | Fn + F5 / F6 调暗、调亮内屏 | L3 → L0，L4 显示亮度 | Niri 指定 intel_backlight，每次 5%，锁屏时也可用 | 未测 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
+| Codex 浏览器与桌面操作 | L6 → L5/L3，当前用户 | 独立 Chromium 优先，登录态用 Zen，桌面用嵌套 Niri 和原生 IPC，见下文 | 浏览器配置共用，未实测。Niri IPC 不适用，未启用 Portal 控制 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine。系统整屏采集见下，会议端到端待测 | GNOME Portal，腾讯会议待测 |
 | 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | DMS 服务按条件跳过 |
@@ -151,6 +152,19 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 12 月 13 日标准 BootOrder 以 Limine 开头，Insyde 的 PhysicalBootOrder 首项编号对应 Windows。未改厂商变量，不能确定上次改序原因。`/boot/limine.conf` 有 Windows 相关条目，未实测进入 Windows。
 
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
+
+### Codex 浏览器与桌面操作（2026-12-19，主层 L6，关联 L5/L3）
+
+当前用户安装，实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
+
+- **策略**。`~/.codex/AGENTS.md` 要求按可信 API、CLI、DOM 或 AT-SPI、最小截图与本地 OCR、坐标点击的顺序选择。先用独立环境。发送消息、支付、交易和删除数据须先说明对象、范围与影响，等本人逐次确认。这是操作规则，无法从系统层拦截所有操作。
+- **独立网页**。工具目录 `node/` 是独立 Node 24.24.0，`pw/` 用 npm 安装 [@playwright/cli](https://github.com/microsoft/playwright-cli) 0.1.27。将上游技能放在 `~/.codex/skills/playwright-cli/` 并加本机说明。`~/.local/bin/playwright-cli` 读取工具目录 `playwright.json`，使用已有 `/usr/bin/chromium`。在私有临时目录运行 `playwright-cli -s=demo open about:blank`、同会话 `snapshot --raw`，最后 `playwright-cli -s=demo close`。已确认无界面、内存资料、输入、点击、结果回读与关闭。
+- **Zen 登录态**。将 [Kitsune v0.9.2](https://github.com/junyeong-nero/kitsune/releases/tag/v0.9.2) 的 Python 包和 packages/kitsune-browser-mcp 安装到工具目录 `kitsune-env/` 虚拟环境。Zen 从文件安装同版本签名 XPI，核对发布摘要和源码 signed 构建，脚本一致，清单仅末尾换行差异。扩展可自动更新，权限包括所有站点、Cookie、网络请求拦截、剪贴板、下载与浏览数据，历史和书签为可选项。只在任务需要时使用。桥接只监听本机回环，HTTP 检查 Host 与令牌，WebSocket 检查扩展来源，不能防范同账号程序或保证只有该扩展接入。实测普通未认证请求返回 401，错误 Host 返回 403。
+- **使用与限制**。`~/.local/bin/kitsune` 关闭脚本模式与站点助手，用户标签只读，锁定敏感操作询问，设置空闲 300 秒退出。Codex 只列出 15 个获准工具。用 `browser_tabs` 新开后台标签，`browser_snapshot` 定位后点击，原标签须交接。Zen 1.25b 实测扩展连接、本地两标签共享测试状态、DOM 点击和另一连接只读限制，未验证实际账号。检查连接用工具目录内 `kitsune-env/bin/kitsune-bridge status | jq '{status,extension_connected,extension_version}'`。
+- **桌面**。校验 [wayland-mcp v0.6.0](https://github.com/alex-oleshkevich/wayland-mcp/releases/tag/v0.6.0) 发布包 SHA-256 后安装到 `~/.local/bin/wayland-mcp`。先运行 `wayland-mcp doctor`。复用已有 wl-clipboard 和 ydotool，实测走原生 Wayland，无新增输入设备权限。OCR 首次按需下载模型到 `~/.cache/ocrs/`。主桌面截图成功，保留原有辅助功能关闭状态。未配置触控、无窗口沙盒或 GNOME 输入。
+- **隔离与验证**。Codex 用工具目录 `wayland-guard` 包装标准输入输出，提供 43 个工具。使用 `~/.codex/skills/desktop-use/`，同连接依次 `sandbox_start`、`target_select`、`doctor` 核对目标、`app_launch`，最后 `sandbox_stop`。直接调用原程序默认指向主桌面，实测沙盒子程序还可能继承宿主 Niri 控制地址。包装器要求先选目标，并将子程序的 `NIRI_SOCKET` 指向沙盒自身，缺失时拒绝启动。嵌套 Niri 有可见窗口，隔离显示、会话总线和剪贴板，仍共享文件与网络。已实测拒绝未选目标的输入、沙盒 GTK 文本输入与退格、AT-SPI 控件查找、设值回读和点击、截图、英文识别定位、鼠标点击、剪贴板与停止清理。OCR 会错字，中文未验。
+- **原生窗口管理**。`~/.codex/skills/niri-ipc/` 通过 Niri 自带的进程通信接口操作。主桌面用 `niri msg -j windows` 和 `niri msg -j workspaces` 查询。沙盒内核对私有地址后实测按窗口 ID 聚焦、工作区切换、跨区移动、浮动切换与调宽，读取宽度为 520。未改快捷键或登录会话。
+- **卸载与回退**。先停止自建会话，在 Zen 附加组件中移除 Kitsune，工具目录内运行 `kitsune-env/bin/kitsune-bridge stop`。执行 `codex mcp remove kitsune` 和 `codex mcp remove wayland-mcp`，退出相关会话后移走上述三个技能、三个 `~/.local/bin/` 入口和工具目录。仅撤销 `~/.codex/AGENTS.md` 对应段落，保留其他规则、用户资料、`~/.kitsune/` 及共用依赖。OCR 缓存确认无其他引用后再处理。
 
 ## 维护与清理
 
@@ -260,3 +274,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-18 | L1 → L0，关联 L6/L4 · 整机 | 双风扇临时标定及面板方案 | 见风扇控制及本机 chichu-fan 项目 | 插电联动与交叉测试完成，电池及往返复测部分完成，方案未部署 | 已恢复双路自动，保留原 DMS 配置 |
 | 2026-12-18 | L6 · 当前用户 | 腾讯会议菜单与链接启用版本限定的夜间配色 | `~/.local/bin/wemeet-dark`，见腾讯会议深色外观 | 隔离登录页和设置主体通过，设置顶栏仍亮，会议内待验 | 完全退出后用 `/usr/bin/wemeet` |
 | 2026-12-19 | L6 ← L4 · 当前用户 | 安装 Telegram Desktop 7.5.3，菜单搜 Telegram | `~/.local/opt/Telegram/Telegram` | Niri 启动及菜单唤起通过，登录与收发待测 | 退出后移除程序目录及对应菜单文件，保留用户数据 |
+| 2026-12-19 | L6 → L5/L3 · 当前用户，Niri 实测 | 配置独立 Chromium、Zen 桥接、嵌套桌面及 Niri IPC | 见 Codex 浏览器与桌面操作 | 三技能、两个 MCP、跨标签测试状态、控件和窗口管理通过，实际账号与 GNOME 未验 | 按章节卸载，保留用户数据 |
