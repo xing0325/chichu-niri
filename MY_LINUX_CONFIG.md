@@ -121,6 +121,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **用户入口**。`~/.config/asense/ui-locale` 选简体中文。`~/.local/bin/chichu-fan` 和 `~/.config/dms/plugins/ChichuFan` 链接至 `~/ai-dojo/chichu-fan/` 下的脚本和插件目录。脚本支持 `status`、`auto`、`max`、`toggle`、`watch`、`gui`。DMS 通过 `~/.config/dms/plugin_settings.json` 启用 chichuFan，`~/.config/dms/settings.json` 放置顶栏及控制中心组件。两个入口共享监控，约 4 秒刷新转速。项目源文件在本机，公开仓库只记录用法。
 - **验证与回退**。niri+DMS 实测中文窗口、顶栏弹窗、控制中心详情、命令切换全速和回到自动，DMS 同步显示全速。未实按面板调速按钮，重启、睡眠恢复和 LTS 启动待验。先切回自动，移除两处组件，将运行中应用恢复至 7 列，再禁用插件。原设置和本地安装包在 `~/.local/state/chichu-fan/20261216/`。完整撤销见 `~/ai-dojo/chichu-fan/README.md`，卸载 asense 后移走上面的驱动参数文件并重启。
 
+**2026-12-18 标定 · L1 → L0 整机，关联 L6 和 L4**。用 ASense 临时测试风扇，插电桌面低负载首轮自动约 1650 RPM，手动 20% 约 2260 RPM，100% 和全速约 4800–4900 RPM。交叉设定确认两路能独立调整，百分比不能直接换算固定转速。电池测试只完成自动及 40%、30%，接电后已重新分组。插电复测在 CPU 升至 80°C 时按测试规则退出。实测结束已回读双路自动，未切整机档位。数据、方法与待实施方案在本机 `~/ai-dojo/chichu-fan/docs/2026-12-18/方案.md`。DMS 入口仍为自动和全速，未部署新预设，异常时可运行 `chichu-fan auto`。
+
 **以下三项为安装前的临时验证记录。**
 
 - **掠夺者风扇与性能档位（L1 → L0，整机）**。2026-12-16 在 PHN16S-71 上临时重载内核驱动 `acer_wmi` 并传入 `predator_v4=1`。`/sys/class/hwmon/hwmon*/fan{1,2}_input` 两次均读到约 1760–1770 转/分。`/sys/firmware/acpi/platform_profile_choices` 列出五档，但读取同目录的 `platform_profile` 返回 `Operation not supported`。未切档、未调速。已卸载并按默认参数重载，`/sys/module/acer_wmi/parameters/predator_v4` 恢复为 `N`，未写开机配置。桌面性能模式可确认作用于 Intel CPU，整机档位未知。
@@ -253,3 +255,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-16 | L4 → L6 → L1 → L0 · 当前用户与整机 | 安装 ASense，加入共用命令、DMS 顶栏与控制中心 | 见风扇控制 | 双内核驱动已安装，当前会话验证转速、两处面板和命令切换，已回自动。重启待验 | 先恢复自动，禁用插件，原配置见 `~/.local/state/chichu-fan/20261216/` |
 | 2026-12-17 | L6 ← L5 · Arctic Eggs 原生版 | 修正锅随帧率漏读或重复读鼠标位移，过滤异常大跳 | 见《极地煎蛋》鼠标 | 已应用。原生程序无窗口启动通过，模拟 30、60、240 帧及同帧多事件，锅与视角累计一致，单次 400 单位跳变被过滤。Steam 重开后实操待验 | 退出后验证游戏文件或恢复上述原包 |
 | 2026-12-18 | L6 ← L5/L3 · 整机安装，Niri 验证 | 安装 AUR 腾讯会议，使用默认启动入口 | `/usr/bin/wemeet`，见腾讯会议 | 窗口、系统麦克风、摄像头及本地整屏采集和窗口移动命令通过，选屏超时，会议内待验 | `sudo pacman -R wemeet-bin` |
+| 2026-12-18 | L1 → L0，关联 L6/L4 · 整机 | 双风扇临时标定及面板方案 | 见风扇控制及本机 chichu-fan 项目 | 插电联动与交叉测试完成，电池及往返复测部分完成，方案未部署 | 已恢复双路自动，保留原 DMS 配置 |
