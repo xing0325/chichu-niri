@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-**2026-12-18 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
+**2026-12-19 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
 主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启已停用，重启后仍需复核。
 
@@ -137,6 +137,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **《极地煎蛋》鼠标（2026-12-17，L6 ← L5，仅 Steam Linux 原生版）。** 从 Steam 启动《Arctic Eggs》（2763670），重开游戏加载本地补丁。实机 `~/.local/share/Steam/steamapps/common/ArcticEggs/game.pck` 内的 `res://autoloads/game_input.gd` 分别为视角和锅累计位移，按画面帧和物理步各读取一次。暂停或焦点切换清空余量，忽略长度达 256 游戏坐标单位的单次移动，极快甩鼠也可能被过滤。保留滚轮调锅、存档和桌面鼠标设置。游戏包未入库。Steam 更新或验证文件可能覆盖补丁。回退可在退出游戏后验证文件完整性，同版本也可用 `~/.local/state/arctic-eggs/20261217/game.pck` 覆盖还原。
+- **Telegram Desktop（2026-12-19，L6 ← L4，当前用户各桌面共用）。** 从 Telegram 官网安装 Linux x64 稳定版 7.5.3，程序为 `~/.local/opt/Telegram/Telegram`，同目录含更新器。启动器搜「Telegram」，入口由应用生成在 `~/.local/share/applications/org.telegram.desktop._*.desktop`。在 Niri 验证了启动版本、窗口及菜单入口唤起，未测试登录、消息收发或 GNOME。卸载时先完全退出，移除 `~/.local/opt/Telegram/` 和指向该程序的菜单文件，保留 `~/.local/share/TelegramDesktop/` 用户数据。
 - **腾讯会议（2026-12-18，L6 ← L5/L3，整机安装，仅在 Niri 验证）。** 用 pacman 安装 AUR 构建包 `wemeet-bin` 3.26.10.401-6。启动器搜「腾讯会议」或 `WemeetApp`，会议链接也由 `/usr/share/applications/wemeetapp.desktop` 接管。默认入口 `/usr/bin/wemeet` 通过 XWayland 运行并设置 `WEMEET_XWAYLAND=1`。已验证菜单入口打开窗口、默认麦克风有信号、彩色摄像头输出 1080p 画面。登录窗默认浮动，普通拖动据反馈无效，可按 Super 加鼠标左键拖动。已通过 Niri 命令验证移动并复位，手势待实测。独立测试通过 Niri 和 PipeWire 收到内屏 2560×1600 画面。系统共享选择框已弹出，等待选屏超时。腾讯会议内音视频和参会者接收效果待测。卸载用 `sudo pacman -R wemeet-bin`，保留 `~/.local/share/wemeetapp/`。
 - **腾讯会议深色外观（2026-12-18，L6，当前用户）。** 完全退出后，从应用菜单或会议链接重开。用户入口 `~/.local/share/applications/wemeetapp.desktop` 调用 `~/.local/bin/wemeet-dark`，仅对 `wemeet-bin 3.26.10.401-6` 预加载 `~/.local/lib/wemeet-dark/theme.so`，让客户端选择内置夜间配色。源码同目录 `theme.cc`，非官方适配，包版本变化后自动使用原版。隔离环境中已通过该脚本验证深色登录页，协议弹窗和设置主体也已验证，设置顶栏仍白底、标题对比度低。桌面入口解析通过，已登录主页与会中效果待验。临时回退可完全退出再运行 `/usr/bin/wemeet`，长期回退可移走用户级 desktop 文件并刷新应用菜单。
 - **办公与开发。** 另装飞书、Obsidian、TradingView、Grok Bot 和 Antigravity CLI。`~/.local/bin/` 提供 `gh`、Codex 入口以及本机辅助脚本。英文家目录由 `~/.config/user-dirs.dirs` 管理，工作目录在 `~/ai-dojo/`，其中 BPMmeditate 有桌面入口，`quant-terminal` 有独立项目目录。Obsidian 库路径为 `~/Obnirian/`。
@@ -258,3 +259,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-18 | L6 ← L5/L3 · 整机安装，Niri 验证 | 安装 AUR 腾讯会议，使用默认启动入口 | `/usr/bin/wemeet`，见腾讯会议 | 窗口、系统麦克风、摄像头及本地整屏采集和窗口移动命令通过，选屏超时，会议内待验 | `sudo pacman -R wemeet-bin` |
 | 2026-12-18 | L1 → L0，关联 L6/L4 · 整机 | 双风扇临时标定及面板方案 | 见风扇控制及本机 chichu-fan 项目 | 插电联动与交叉测试完成，电池及往返复测部分完成，方案未部署 | 已恢复双路自动，保留原 DMS 配置 |
 | 2026-12-18 | L6 · 当前用户 | 腾讯会议菜单与链接启用版本限定的夜间配色 | `~/.local/bin/wemeet-dark`，见腾讯会议深色外观 | 隔离登录页和设置主体通过，设置顶栏仍亮，会议内待验 | 完全退出后用 `/usr/bin/wemeet` |
+| 2026-12-19 | L6 ← L4 · 当前用户 | 安装 Telegram Desktop 7.5.3，菜单搜 Telegram | `~/.local/opt/Telegram/Telegram` | Niri 启动及菜单唤起通过，登录与收发待测 | 退出后移除程序目录及对应菜单文件，保留用户数据 |
