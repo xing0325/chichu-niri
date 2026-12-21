@@ -2,7 +2,7 @@
 
 **2026-12-19 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
-主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启已停用，重启后仍需复核。
+主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启仍停用，本次从 Limine 启动。Windows 在固件顺序中排第一。
 
 CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
@@ -79,7 +79,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 项目 | 当前配置与路径 |
 | --- | --- |
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
-| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。读回通过，跨重启待测，改序来源未知。 |
+| 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。12 月 22 日复核，Windows 再次排第一但仍停用，本次从 Limine 启动，改序来源未知。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。卸载 Noctalia 和 Hyprland 前后分别生成 `63/64` 和 `65/66`。独立家目录需另留备份。 |
 | 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
@@ -160,6 +160,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 若 Windows 再次排第一，从固件启动菜单选 Limine，进入 Linux 后运行 `~/.local/bin/limine-first`（仅本机）。它检查唯一启用的 Limine 和现有顺序，需要调整时显示原顺序，经系统认证写入并读回。不会常驻或锁定顺序。回退时用 `efibootmgr` 核对编号，再用 `sudo efibootmgr -o 原顺序` 恢复，或在固件中把 Windows 调回首位。
 
 12 月 13 日标准 BootOrder 以 Limine 开头，Insyde 的 PhysicalBootOrder 首项编号对应 Windows。未改厂商变量，不能确定上次改序原因。`/boot/limine.conf` 有 Windows 相关条目，未实测进入 Windows。
+
+**临时进入 Windows（12 月 22 日复核）**。开机时在 Limine 的 5 秒倒计时内用方向键选中 Other systems and bootloaders 下的 Windows Boot Manager，按回车。已核对 `/boot/limine.conf` 中的分区标识与 Windows EFI 分区一致，且 `/EFI/Microsoft/Boot/bootmgfw.efi` 存在。尚未实测 Windows 登录。当前固件顺序中 Windows 排在 Limine 前面，重新启用直启可能改变默认启动系统。
 
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
@@ -288,3 +290,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-21 | L6 ← L1/L4 · 整机 | 安装 CachyOS 版 OBS Studio，菜单搜 OBS Studio | `/usr/bin/obs`，见电源、远程与应用 | 版本与包文件已核对，图形界面和录制待测 | `sudo pacman -R obs-studio`，保留用户数据 |
 | 2026-12-21 | L6 ← L1 · 整机 | GitHub CLI 从用户独立版迁移到 Pacman | `/usr/bin/gh` | Fish 入口、包文件与 GitHub 查询通过 | 见 GitHub CLI 章节的用户版备份 |
 | 2026-12-21 | L6 ← L1/L4 · 整机与当前用户 | 配置 Kitty 中的 Yazi 素材入口与 mpv 播放，安装创作工具 | 见视频创作章节 | 预览、合成 4K HEVC、编解码、CUDA 与 OptiX 渲染通过，实拍和录屏待测 | 按章节撤回配置并按需卸载新增包 |
+| 2026-12-22 | L0 · 整机 | 复核双系统启动顺序与临时进入 Windows 的路径 | `/boot/limine.conf`，见恢复默认启动项 | 本次从 Limine 启动，Windows 排第一但直启仍停用，引导文件和菜单目标吻合，Windows 启动待测 | 只读核对，无需回退 |
