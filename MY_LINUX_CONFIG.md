@@ -164,6 +164,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 **临时进入 Windows（12 月 22 日复核）**。开机时在 Limine 的 5 秒倒计时内用方向键选中 Other systems and bootloaders 下的 Windows Boot Manager，按回车。已核对 `/boot/limine.conf` 中的分区标识与 Windows EFI 分区一致，且 `/EFI/Microsoft/Boot/bootmgfw.efi` 存在。尚未实测 Windows 登录。当前固件顺序中 Windows 排在 Limine 前面，重新启用直启可能改变默认启动系统。
 
+**Windows 重装备用介质（2026-12-22，L0 · 整机）**。原 TPU301 已制成 FAT32 安装盘，卷标 `WIN11_ZH`。开机用 F12 临时选 USB 的 UEFI 入口，SanDisk 留作 CachyOS 救援盘。仅当内置盘布局与本机对照卡 `~/ai-dojo/caogao/Windows-CachyOS.pdf` 一致时，才格式化第 3 分区 Acer（290.3 GiB）。保留其他分区。安装程序看不到内置盘时可加载 U 盘 `Drivers/VMD`，无线驱动在 `Drivers/WiFi`。若重装后直接进 Windows，用 F12 选 Limine，再按本节恢复顺序。找不到 Limine 时先用救援盘检查引导。
+
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
 ### Codex 浏览器与桌面操作（2026-12-19，主层 L6，关联 L5/L3）
@@ -293,3 +295,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-21 | L6 ← L1/L4 · 整机与当前用户 | 配置 Kitty 中的 Yazi 素材入口与 mpv 播放，安装创作工具 | 见视频创作章节 | 预览、合成 4K HEVC、编解码、CUDA 与 OptiX 渲染通过，实拍和录屏待测 | 按章节撤回配置并按需卸载新增包 |
 | 2026-12-22 | L0 · 整机 | 复核双系统启动顺序与临时进入 Windows 的路径 | `/boot/limine.conf`，见恢复默认启动项 | 本次从 Limine 启动，Windows 排第一但直启仍停用，引导文件和菜单目标吻合，Windows 启动待测 | 只读核对，无需回退 |
 | 2026-12-22 | L6 ← L5 · 当前用户 Spokenly | 断开设备后停止重复监听，保留右 Alt 语音入口 | `~/.local/lib/libspokenly-evdev-passive.so` | 新旧库对照及 Niri 虚拟热插拔通过，实际听写待测 | `~/.local/state/spokenly-fix-20261222/`，见语音章节 |
+| 2026-12-22 | L0 · 整机 | 制作 Windows 11 简体中文安装盘，保留 CachyOS 救援盘 | 见 Windows 重装备用介质 | 官方 ISO 校验、写入范围全量回读、只读挂载及 EFI 和驱动文件检查通过，未实测启动或重装 | 拔下安装盘沿用原引导，未改内置分区或固件顺序 |
