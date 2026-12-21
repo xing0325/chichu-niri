@@ -48,6 +48,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
+| 键盘保持低亮静态蓝 | L1 → L0，整机 | 共用 ASense，切换会话未测 | 已下发，见[键盘背光](#键盘背光) |
 | 查看双风扇和切换自动、全速 | L4 → L6 → L1 → L0，系统服务共用 | 顶栏风扇或 Super+S → 风扇，面板和状态同步已验证 | 同一账号可用 ASense 和 chichu-fan，GNOME 会话未测，无专用插件 |
 | Fn + F5 / F6 调暗、调亮内屏 | L3 → L0，L4 显示亮度 | Niri 指定 intel_backlight，每次 5%，锁屏时也可用 | 未测 |
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
@@ -116,6 +117,10 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **退出游戏后仍输出字母（L5 ← L3/L6，Niri）。** 桌面上手势键应打开总览，侧键前进、后退，拇指键打开轮盘。若游戏已退出但手势日志仍为 `kind=shortcut`，可先执行 `systemctl --user stop niri-hwheel`，再用 `systemctl --user restart juhradialmx-daemon`，等日志出现 `Device grabbed` 后执行 `systemctl --user start niri-hwheel`。单独重启鼠标服务可能遇到设备占用。用 `journalctl --user -u niri-hwheel -n 3` 核对已接到 `JuhRadial Virtual Mouse`。
 
 ## 电源、远程与应用
+
+### 键盘背光
+
+**2026-12-22 · L1 → L0，整机共用**。内置键盘 9 区统一用静态蓝 `#286AFF`，亮度 15%，顶盖灯和原有熄灯策略不变。通过 `/run/asense-control.sock` 向 ASense 发送全局颜色，服务使用 `/var/lib/asense/enek5130.json` 缓存灯效。GNOME 下服务确认已下发，控制器不支持回读。实际观感、重启及唤醒后恢复待验。可在 ASense 中重新选择动态灯效，原参数未知。
 
 ### 风扇控制
 
@@ -310,3 +315,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 → L5/L4 · 当前用户 | 四个配置和工具目录归入 `~/ai-dojo/awsome-chichu-CachyOS/` | 见维护与清理、风扇控制和 Codex 浏览器与桌面操作 | 已读两路风扇、核对插件链接、测试独立 Chromium 空白页及 43 个桌面工具的列举。Kitsune 状态命令可用，桥接停止，未实测 Zen 连接和 DMS 界面 | 见本机目录 |
 | 2026-12-22 | L6 → L0 · 当前用户文件 | 移除 video-studuo 链接和 Windows 11 本地 ISO | 见视频环境、Windows 重装备用介质 | 视频项目锁文件和 53 个 Python 包检查通过，Manim 可启动，镜像已移除，保留校验文件 | 可重建别名，镜像需重新下载 |
 | 2026-12-22 | L4 ← L6 · 当前用户 GNOME | 深浅色共用灰红壁纸，未改 DMS | 见系统与桌面 | 已核对 PNG 和两项设置的回读值，未目视检查 | 恢复该节两张 Adwaita 背景 |
+| 2026-12-22 | L1 → L0 · 整机 | 键盘改为 15% 静态幽蓝 | 见键盘背光 | ASense 确认下发，硬件无法回读 | 在 ASense 重新选择动态灯效 |
