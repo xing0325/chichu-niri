@@ -1,8 +1,8 @@
 # 我的 CachyOS 配置手册
 
-**2026-12-19 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
+**2026-12-22 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
-主力桌面为 **niri+DMS**，通过 GDM 登录。Super+Alt+L 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启仍停用，本次从 Limine 启动。Windows 在固件顺序中排第一。
+主力桌面改为 **GNOME**，通过 GDM 登录，保留 **niri+DMS**。GNOME 用 Super+Alt+L 锁屏，解锁待测。仅在 DMS 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启仍停用，本次从 Limine 启动。Windows 在固件顺序中排第一。
 
 CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配置、软件包记录和本次启动日志分别用来核对设置、安装与启动行为。
 
@@ -42,7 +42,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | --- | --- | --- | --- |
 | 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | GNOME 后端和扩展，终端原生 Alt+C/V |
 | 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
-| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，回填待测 |
+| 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
 | Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Alacritty、活动总览、主目录 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
@@ -54,16 +54,16 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Codex 浏览器与桌面操作 | L6 → L5/L3，当前用户 | 独立 Chromium 优先，登录态用 Zen，桌面用嵌套 Niri 和原生 IPC，见下文 | 浏览器配置共用，未实测。Niri IPC 不适用，未启用 Portal 控制 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
 | 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine。系统整屏采集见下，会议端到端待测 | GNOME Portal，腾讯会议待测 |
-| 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | DMS 服务按条件跳过 |
+| 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | 独立 karing-gnome.service 已启用，已有实例跳过，冷启动待测 |
 
 ## 切换桌面
 
-2026-12-13 GDM 已接管，保留 SDDM。保存工作后注销。点选用户，输入密码前点右下角齿轮，选下表中的名称再登录。锁屏解锁仍回原会话。主力选 **niri+DMS**。GNOME Classic 共用 GNOME Shell，按 `/usr/share/gnome-shell/modes/classic.json` 启用应用菜单、位置菜单、底部窗口列表和浅色外观。GDM 登录页的 logo 设置指向 `/usr/share/icons/cachyos.svg`。
+2026-12-13 GDM 已接管，保留 SDDM。保存工作后注销。点选用户，输入密码前点右下角齿轮，选下表中的名称再登录。锁屏解锁仍回原会话。现在主用 **GNOME**。GNOME Classic 共用 GNOME Shell，按 `/usr/share/gnome-shell/modes/classic.json` 启用应用菜单、位置菜单、底部窗口列表和浅色外观。GDM 登录页的 logo 设置指向 `/usr/share/icons/cachyos.svg`。
 
 | 登录项 | 启动与配置 | 检查结果 |
 | --- | --- | --- |
-| niri+DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。`~/.config/niri/dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。入口文件 `/usr/share/wayland-sessions/niri-dms.desktop` 保持原标识，名称改为 niri+DMS。改名前已通过 GDM 登录，DMS 主力运行中。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
-| GNOME | GNOME Shell 51.2 + Mutter，键位由 GSettings 管理，用户扩展位于 `~/.local/share/gnome-shell/extensions/` | 虚拟显示器测试中 xremap、desk-habits、Kimpanel、WowType 四个扩展均为活动状态。虚拟显示器中全屏截图已落盘，已实际登录，Codex 超时，锁屏待测 |
+| niri+DMS | `/usr/local/bin/niri-dms-session` 设置 `NIRI_CONFIG` 和 `CHICHU_DMS=1`。`~/.config/niri/dms.kdl` 引用 `cfg/dms-keys.kdl`，其他布局与输入文件共用 | Dux Modular Shell 2.1.2。入口文件 `/usr/share/wayland-sessions/niri-dms.desktop` 保持原标识，名称改为 niri+DMS。改名前已通过 GDM 登录，现保留作切换入口。配置校验通过，隔离 Niri 里 Spotlight 响应，锁屏状态可读 |
+| GNOME | GNOME Shell 51.2 + Mutter，键位由 GSettings 管理，用户扩展位于 `~/.local/share/gnome-shell/extensions/` | 12 月 22 日真实会话中 xremap、desk-habits、Kimpanel、WowType 四个扩展活动，GNOME Portal 和改键服务运行。此前虚拟显示器全屏截图已落盘，Codex 登录超时待复核，锁屏待测 |
 
 - **外壳隔离**。DMS 由 `niri.service.wants/dms.service` 启动，`~/.config/systemd/user/dms.service.d/desktop.conf` 要求 `XDG_CURRENT_DESKTOP=niri`。DMS 的 `~/.config/dms/settings.json` 关闭跨应用配色模板。Quickshell 构建与运行时 Qt 补丁版本不同，OLED 动画已实测。
 - **输入与鼠标**。Niri 沿用 `xremap.service`。GNOME 使用 `desktop-remap@gnome.service`，引用 `~/.config/xremap/gnome.yml`。GNOME 从 `~/.config/autostart/desktop-remap.desktop` 启动改键，XKB 选项 `fkeys:basic_13-24` 保留 F14–F20 功能键。JuhRadial 手势交给 `~/.local/bin/desktop-overview`，横滚切列服务只随 Niri 启动。没有修改鼠标固件。单独核对游戏配置、图片粘贴、右 Alt 上屏和输入法候选框。
@@ -108,6 +108,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，DMS 提供 `dms ipc call clipboard toggle` 剪贴板面板。
 - **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
+- **GNOME 语音（2026-12-22，L5 → L6）。** `~/.config/autostart/Spokenly.desktop` 自启时因 Mutter 缺少 wlr-layer-shell 退出。`~/.local/bin/spokenly` 现仅在 GNOME 用 XWayland 兼容层，经原自启单元启动成功。`~/.local/opt/spokenly/bin/wtype` 在 GNOME 用 xremap 的 WMClass 查询窗口类别，再调用 ydotool。已模拟验证终端 Ctrl+Shift+V、普通应用 Ctrl+V、无焦点和自身跳过。未录音或实际粘贴。Niri 保留 Wayland 和原粘贴逻辑。退出应用后从 `~/.local/state/gnome-adapt-20261222/` 恢复同名文件可回退。
 - **Spokenly 断开设备后空转（2026-12-22，L6 ← L5，当前用户，仅经包装器启动的 Spokenly）。** 本机 `~/.local/lib/spokenly-evdev-passive.c` 编译为同目录 `libspokenly-evdev-passive.so`。输入设备断开返回 ENODEV 时，从进程的 epoll 事件监听集合移除该设备，避免重复唤醒。文件描述符仍由应用持有，重启可释放。Niri 下通过 `app-Spokenly@autostart.service` 重启验证，四次虚拟设备断开后 CPU 采样低于 1%，xremap 仍在监听，F14 注册成功。未实测语音上屏。源文件和库仅在本机更新。回退时退出 Spokenly，将 `~/.local/state/spokenly-fix-20261222/` 内原版源文件与库复制回 `~/.local/lib/`，再从应用菜单启动。
 - **悬停聚焦。** `~/.config/niri/cfg/input.kdl` 使用 `focus-follows-mouse max-scroll-amount="0%"`。只有聚焦无需横向滚动时，鼠标移入才会切换平铺窗口。露出一部分但需滚动的列也要主动切换，可用 `Super+H/L` 或点击可见部分。`cfg/misc.kdl` 已有 `prefer-no-csd`，应用仍可能保留超出可见边框的缩放感应区。实测 Zen 左缘跳列符合这一机制，未直接测量其输入区域。
 - **鼠标。** `~/.config/juhradial/config.json` 和 `profiles.json` 管理 MX Master 4。`juhradialmx-daemon.service` 先处理设备，`niri-hwheel.service` 再调用 `~/.local/bin/niri-hwheel-daemon` 转发滚轮事件。`/etc/udev/rules.d/` 和 `/etc/modules-load.d/` 有虚拟输入设备的权限和加载配置。本机 `profiles.json` 的 `steam_app_814380` 按前台窗口切换《只狼》键位，手势、前进、后退和拇指键分别发 J、K、L、U。仓库的同名配置尚无这一条。
@@ -136,7 +137,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
-- **Karing 登录自启（2026-12-13，L5 → L6，仅 niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
+- **Karing 登录自启（2026-12-13，L5 → L6，niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
+- **GNOME 登录自启（2026-12-22，L4 → L5 → L6）。** 普通 GNOME 通过 `gnome-session.target` 拉起 `~/.config/systemd/user/karing-gnome.service`，仅匹配 `XDG_CURRENT_DESKTOP=GNOME`。同用户已有 karing 时跳过，否则执行一次 `/usr/bin/karing`，退出不重启。服务校验和防重复测试通过，未重登。回退用 `systemctl --user disable karing-gnome.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
 - **《极地煎蛋》鼠标（2026-12-17，L6 ← L5，仅 Steam Linux 原生版）。** 从 Steam 启动《Arctic Eggs》（2763670），重开游戏加载本地补丁。实机 `~/.local/share/Steam/steamapps/common/ArcticEggs/game.pck` 内的 `res://autoloads/game_input.gd` 分别为视角和锅累计位移，按画面帧和物理步各读取一次。暂停或焦点切换清空余量，忽略长度达 256 游戏坐标单位的单次移动，极快甩鼠也可能被过滤。保留滚轮调锅、存档和桌面鼠标设置。游戏包未入库。Steam 更新或验证文件可能覆盖补丁。回退可在退出游戏后验证文件完整性，同版本也可用 `~/.local/state/arctic-eggs/20261217/game.pck` 覆盖还原。
 - **GitHub CLI（2026-12-21，L6 ← L1，整机）。** 从 Arch 官方归档安装签名验证通过的 `github-cli` 2.106.1-1，后续随 Pacman 更新。Fish 的 `gh` 指向 `/usr/bin/gh`，已验证版本和 GitHub 仓库查询。回退时将 `~/.local/state/caogao-migration/2026-12-21/gh` 复制回 `~/.local/bin/gh`。
@@ -182,6 +184,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **卸载与回退**。先停止自建会话，在 Zen 附加组件中移除 Kitsune，工具目录内运行 `kitsune-env/bin/kitsune-bridge stop`。执行 `codex mcp remove kitsune` 和 `codex mcp remove wayland-mcp`，退出相关会话后移走上述三个技能、三个 `~/.local/bin/` 入口和工具目录。仅撤销 `~/.codex/AGENTS.md` 对应段落，保留其他规则、用户资料、`~/.kitsune/` 及共用依赖。OCR 缓存确认无其他引用后再处理。
 
 ## 维护与清理
+
+2026-12-22 盘点（L6，整机）。hyprcursor、hyprtoolkit、hyprwire 三个 Hyprland 遗留库共约 3 MiB，Pacman 无反向依赖，Niri 和 DMS 依赖树均未引用。保留 Handy、雾凇拼音、SDDM、Niri 与 DMS 作为切换或回退选项。
 
 2026-12-13 已清理约 786 MiB 临时文件。按清理前各文件占用估算，包含 `/tmp`，不等于磁盘净增可用空间。本机 `/tmp` 挂载为 tmpfs，内容随重启清空。注销不会自动清理家目录中的构建树。
 
@@ -296,3 +300,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L0 · 整机 | 复核双系统启动顺序与临时进入 Windows 的路径 | `/boot/limine.conf`，见恢复默认启动项 | 本次从 Limine 启动，Windows 排第一但直启仍停用，引导文件和菜单目标吻合，Windows 启动待测 | 只读核对，无需回退 |
 | 2026-12-22 | L6 ← L5 · 当前用户 Spokenly | 断开设备后停止重复监听，保留右 Alt 语音入口 | `~/.local/lib/libspokenly-evdev-passive.so` | 新旧库对照及 Niri 虚拟热插拔通过，实际听写待测 | `~/.local/state/spokenly-fix-20261222/`，见语音章节 |
 | 2026-12-22 | L0 · 整机 | 制作 Windows 11 简体中文安装盘，保留 CachyOS 救援盘 | 见 Windows 重装备用介质 | 官方 ISO 校验、写入范围全量回读、只读挂载及 EFI 和驱动文件检查通过，未实测启动或重装 | 拔下安装盘沿用原引导，未改内置分区或固件顺序 |
+| 2026-12-22 | L4 → L5/L6，关联 L2/L3 · 当前用户 GNOME | 主用 GNOME，保留 niri+DMS，新增 Karing 自启和 Spokenly 兼容分支 | 见切换桌面、GNOME 登录自启和 GNOME 语音，本地记录在 `~/ai-dojo/awsome-chichu-gnome/README.md` | 真实会话四扩展活动，Karing 跳过已有实例，Spokenly 运行，Niri DMS 配置校验通过。重登及语音实测待验 | 禁用 karing-gnome，恢复上述两份脚本，GDM 可选 niri+DMS |
