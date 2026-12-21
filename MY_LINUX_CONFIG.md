@@ -105,7 +105,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 输入、语音与外设配置
 
-- **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。雾凇拼音和 Handy 软件包留作历史方案。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
+- **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。已卸载雾凇拼音、Fcitx5 的 Rime 插件及旧语音工具 Handy，保留个人数据。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，DMS 提供 `dms ipc call clipboard toggle` 剪贴板面板。
 - **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
 - **GNOME 语音（2026-12-22，L5 → L6）。** `~/.config/autostart/Spokenly.desktop` 自启时因 Mutter 缺少 wlr-layer-shell 退出。`~/.local/bin/spokenly` 现仅在 GNOME 用 XWayland 兼容层，经原自启单元启动成功。`~/.local/opt/spokenly/bin/wtype` 在 GNOME 用 xremap 的 WMClass 查询窗口类别，再调用 ydotool。已模拟验证终端 Ctrl+Shift+V、普通应用 Ctrl+V、无焦点和自身跳过。未录音或实际粘贴。Niri 保留 Wayland 和原粘贴逻辑。退出应用后从 `~/.local/state/gnome-adapt-20261222/` 恢复同名文件可回退。
@@ -185,7 +185,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 维护与清理
 
-2026-12-22 盘点（L6，整机）。hyprcursor、hyprtoolkit、hyprwire 三个 Hyprland 遗留库共约 3 MiB，Pacman 无反向依赖，Niri 和 DMS 依赖树均未引用。保留 Handy、雾凇拼音、SDDM、Niri 与 DMS 作为切换或回退选项。
+2026-12-22（L6 → L5，整机）。用 Pacman 仅卸载 `handy-bin`、`fcitx5-rime`、`rime-ice-git`、`hyprcursor`、`hyprtoolkit`、`hyprwire`，包体合计 208.28 MiB。未递归清理依赖，保留个人数据、构建缓存和 SDDM。卸载前后根分区 Snapper 快照分别为 85 和 86。需要恢复时可用 paru 按包名重装。Handy 和雾凇拼音安装包还在 `~/.cache/paru/clone/` 的对应子目录。
 
 2026-12-13 已清理约 786 MiB 临时文件。按清理前各文件占用估算，包含 `/tmp`，不等于磁盘净增可用空间。本机 `/tmp` 挂载为 tmpfs，内容随重启清空。注销不会自动清理家目录中的构建树。
 
@@ -301,3 +301,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 ← L5 · 当前用户 Spokenly | 断开设备后停止重复监听，保留右 Alt 语音入口 | `~/.local/lib/libspokenly-evdev-passive.so` | 新旧库对照及 Niri 虚拟热插拔通过，实际听写待测 | `~/.local/state/spokenly-fix-20261222/`，见语音章节 |
 | 2026-12-22 | L0 · 整机 | 制作 Windows 11 简体中文安装盘，保留 CachyOS 救援盘 | 见 Windows 重装备用介质 | 官方 ISO 校验、写入范围全量回读、只读挂载及 EFI 和驱动文件检查通过，未实测启动或重装 | 拔下安装盘沿用原引导，未改内置分区或固件顺序 |
 | 2026-12-22 | L4 → L5/L6，关联 L2/L3 · 当前用户 GNOME | 主用 GNOME，保留 niri+DMS，新增 Karing 自启和 Spokenly 兼容分支 | 见切换桌面、GNOME 登录自启和 GNOME 语音，本地记录在 `~/ai-dojo/awsome-chichu-gnome/README.md` | 真实会话四扩展活动，Karing 跳过已有实例，Spokenly 运行，Niri DMS 配置校验通过。重登及语音实测待验 | 禁用 karing-gnome，恢复上述两份脚本，GDM 可选 niri+DMS |
+| 2026-12-22 | L6 → L5 · 整机，两桌面共用 | 卸载 Handy、雾凇拼音、Fcitx5 Rime 插件和三个 Hyprland 遗留库 | 见维护与清理 | 六包已移除，Pacman 数据库和 Niri DMS 配置校验通过，GNOME 改键与 Spokenly 服务运行，当前输入法 WowType。未重登 Niri | 按包名重装，卸载前根分区快照 85 |
