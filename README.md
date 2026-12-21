@@ -12,7 +12,7 @@
 
 | 我想改的体验 | 从哪里下手 | 换桌面时怎么办 |
 | --- | --- | --- |
-| Super+Enter 与终端外观 | [双桌面终端](MY_LINUX_CONFIG.md#双桌面终端) | GNOME 用《猜火车》主题 Kitty，Niri 用 Nord 主题 Alacritty，共用 Fish |
+| Super+Enter 与终端外观 | [双桌面终端](MY_LINUX_CONFIG.md#双桌面终端) | GNOME 用 [Choose Life](MY_LINUX_CONFIG.md#choose-life) 图库和专属 Kitty 配色，Niri 用 Nord 主题 Alacritty，共用 Fish |
 | 开机输入密码的页面 | GDM 登录界面 | 同一个登录管理器可以继续用 |
 | 查看风扇转速、切换自动和全速 | [DMS 顶栏或 Super+S → 风扇](MY_LINUX_CONFIG.md#风扇控制) | 同一账号共用 ASense 和 chichu-fan，GNOME 待验 |
 | 修改闲置动画和锁屏 | Niri 的 OLED 动画服务与 DMS 锁屏 | 其他桌面独立管理空闲时间 |
