@@ -36,7 +36,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 习惯对照表
 
-下表列的是目标操作和已写入的配置。当前已登录 niri+DMS，各项习惯仍需逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
+下表列的是目标操作和已写入的配置。当前已登录 GNOME，各项习惯仍需逐项验收。隔离测试范围见下节。详细键位见[日常键鼠操作](#日常键鼠操作)。
 
 | 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
 | --- | --- | --- | --- |
@@ -81,7 +81,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 系统与显卡 | CachyOS，当前内核 `7.3.7-2-cachyos`，另装 `6.18.66-2` LTS。Intel 核显连接 2560×1600、240 Hz 内屏，另有 RTX 5060 Laptop 供游戏、语音推理和串流使用。16 GB 内存，约 15 GB zram 交换空间。 |
 | 引导与分区 | Limine 与 Windows 双系统。CachyOS 用独立 `/boot`，`/etc/fstab` 中 Btrfs 的 `@` 挂载为 `/`，`@home` 挂载为 `/home`，日志、缓存等也有独立子卷。12 月 13 日从 Limine 启动后发现 Windows Boot Manager 再次排第一。已用 `/usr/bin/efibootmgr -o` 恢复 Limine 第一、Windows 第二，随后停用 Windows 固件直启，其余顺序不变。12 月 22 日复核，Windows 再次排第一但仍停用，本次从 Limine 启动，改序来源未知。 |
 | 系统快照 | `/etc/snapper/configs/root` 管理 `/` 快照，定时创建关闭，Pacman 安装前后钩子仍生成快照。桌面包、附加依赖和 GDM 安装后分别生成快照 `58`、`60` 和 `62`。卸载 Noctalia 和 Hyprland 前后分别生成 `63/64` 和 `65/66`。独立家目录需另留备份。 |
-| 桌面 | GDM 已启动本次会话。当前为 Niri `26.04` + DMS，读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
+| 桌面 | GDM 已启动本次会话。当前为 GNOME。切回 Niri `26.04` + DMS 时读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
+| GNOME 壁纸 | 2026-12-22，L4 ← L6。当前用户的浅色和深色模式均使用 `~/Pictures/Wallpapers/trainspotting-grey-red.png`，保持缩放填充。回退时将 `org.gnome.desktop.background` 的 `picture-uri` 和 `picture-uri-dark` 分别设回 `file:///usr/share/backgrounds/gnome/adwaita-l.jxl` 和 `file:///usr/share/backgrounds/gnome/adwaita-d.jxl`。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
 | 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
@@ -308,3 +309,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 → L5 · 整机，两桌面共用 | 卸载 Handy、雾凇拼音、Fcitx5 Rime 插件和三个 Hyprland 遗留库 | 见维护与清理 | 六包已移除，Pacman 数据库和 Niri DMS 配置校验通过，GNOME 改键与 Spokenly 服务运行，当前输入法 WowType。未重登 Niri | 按包名重装，卸载前根分区快照 85 |
 | 2026-12-22 | L6 → L5/L4 · 当前用户 | 四个配置和工具目录归入 `~/ai-dojo/awsome-chichu-CachyOS/` | 见维护与清理、风扇控制和 Codex 浏览器与桌面操作 | 已读两路风扇、核对插件链接、测试独立 Chromium 空白页及 43 个桌面工具的列举。Kitsune 状态命令可用，桥接停止，未实测 Zen 连接和 DMS 界面 | 见本机目录 |
 | 2026-12-22 | L6 → L0 · 当前用户文件 | 移除 video-studuo 链接和 Windows 11 本地 ISO | 见视频环境、Windows 重装备用介质 | 视频项目锁文件和 53 个 Python 包检查通过，Manim 可启动，镜像已移除，保留校验文件 | 可重建别名，镜像需重新下载 |
+| 2026-12-22 | L4 ← L6 · 当前用户 GNOME | 深浅色共用灰红壁纸，未改 DMS | 见系统与桌面 | 已核对 PNG 和两项设置的回读值，未目视检查 | 恢复该节两张 Adwaita 背景 |
