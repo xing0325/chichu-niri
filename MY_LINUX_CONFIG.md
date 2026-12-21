@@ -18,7 +18,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | L3 合成器 | Wayland 是显示协议，合成器管理屏幕、窗口、焦点与输入 | Niri 滚动平铺、GNOME 的 Mutter | `~/.config/niri/config.kdl` 引入 `cfg/` 下八个文件 |
 | L4 桌面外壳 | 提供面板、启动器、通知、锁屏与空闲管理 | DMS、GNOME Shell 分会话加载 | `~/.config/dms/settings.json`。同一用户复用外壳时检查共享状态 |
 | L5 会话服务与输入 | 用户服务连接设备、应用和桌面接口 | Fcitx5、WowType、xremap、JuhRadial、横滚脚本、PipeWire、Portal、Sunshine | `~/.config/systemd/user/`、`~/.config/autostart/`、`~/.config/xremap/`。按后端和启动条件拆分 |
-| L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
+| L6 应用与数据 | 应用自身的偏好、文件关联和用户目录 | Kitty、Alacritty、Fish、Zen、Spokenly、飞书、Obsidian、Steam、Karing、开发工具及英文目录 | `~/.config/mimeapps.list`、`~/.config/user-dirs.dirs`、应用配置和 `~/.local/bin/`。默认共用，桌面特例另记 |
 
 例如锁屏属于 **L4**。Niri 的 `cfg/dms-keys.kdl` 将 Super+Alt+L 交给 `dms ipc call lock lock`。锁屏前的 OLED 动画独立运行，不能代替密码锁。人脸解锁涉及 L0 红外设备、L2 认证和 L4 锁屏入口。仅 DMS 使用专用 PAM 认证服务。
 
@@ -40,11 +40,11 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 | 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
 | --- | --- | --- | --- |
-| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | GNOME 后端和扩展，终端原生 Alt+C/V |
+| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Kitty 由 xremap 转 Ctrl+Shift+C/V，并保留原生 Alt+C/V |
 | 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
 | 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
-| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Alacritty、活动总览、主目录 |
+| Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Kitty、活动总览、主目录 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
@@ -85,8 +85,14 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 桌面 | GDM 已启动本次会话。当前为 GNOME。切回 Niri `26.04` + DMS 时读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | GNOME 壁纸 | 2026-12-22，L4 ← L6。当前用户的浅色和深色模式均使用 `~/Pictures/Wallpapers/trainspotting-grey-red.png`，保持缩放填充。回退时将 `org.gnome.desktop.background` 的 `picture-uri` 和 `picture-uri-dark` 分别设回 `file:///usr/share/backgrounds/gnome/adwaita-l.jxl` 和 `file:///usr/share/backgrounds/gnome/adwaita-d.jxl`。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
-| 终端与默认应用 | Alacritty + Fish，登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
+| 终端与默认应用 | GNOME 用 Kitty，Niri 用 Alacritty，共用 Fish。登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
+
+### 双桌面终端
+
+- **启动（2026-12-22，L4 → L5 → L6，当前用户）。** GNOME 的 GSettings 自定义键 `/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/desk-terminal/` 绑定 Super+Enter，命令为 `/usr/bin/kitty`。Niri 的 `~/.config/niri/cfg/dms-keys.kdl` 仍直接启动 Alacritty。已用 Pacman 安装 `xdg-terminal-exec`，支持该入口的应用按 `~/.config/gnome-xdg-terminals.list` 和 `~/.config/niri-xdg-terminals.list` 分别选 kitty.desktop 和 Alacritty.desktop。Nautilus 本地目录右键可用「脚本 → 在此打开终端」，对应 `~/.local/share/nautilus/scripts/在此打开终端`。指定程序的独立入口如 Yazi 继续用 Kitty。
+- **外观（L6，两桌面）。** `~/.config/alacritty/alacritty.toml` 是配色、字体、字号、不透明度和初始行列数的来源。保留 Nord、80% 不透明度、100×30 和下划线光标，字体改为 MesloLGS Nerd Font Mono 12。Kitty 的 `~/.config/kitty/kitty.conf` 启动时通过同目录 `from-alacritty.py` 读取这些值。修改后新开 Kitty 进程即可生效。Kitty 单独使用 9 点内边距和顶部多标签栏。共用 Fish 提示符，`~/.config/fastfetch/config.jsonc` 调用同目录 `desktop-logo`，复用原红牛图案并按会话切换文字。
+- **验证和回退。** 两个桌面标识分别选中正确的终端，在隔离 Mutter 中启动两者并运行 Fish。已对比全部 16 个 ANSI 色值和两种图案文字。GNOME 键位已回读，Niri 配置校验通过，文件管理器菜单待实测。回退时将 GNOME 自定义键命令恢复为 `alacritty`，从 `~/.local/state/terminal-20261222/` 恢复 Alacritty 与 Fastfetch 原文件，移走新增的 Kitty 配置、图案脚本、两份终端选择文件和 Nautilus 脚本。按需卸载 xdg-terminal-exec。
 
 ## 日常键鼠操作
 
@@ -316,3 +322,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 → L0 · 当前用户文件 | 移除 video-studuo 链接和 Windows 11 本地 ISO | 见视频环境、Windows 重装备用介质 | 视频项目锁文件和 53 个 Python 包检查通过，Manim 可启动，镜像已移除，保留校验文件 | 可重建别名，镜像需重新下载 |
 | 2026-12-22 | L4 ← L6 · 当前用户 GNOME | 深浅色共用灰红壁纸，未改 DMS | 见系统与桌面 | 已核对 PNG 和两项设置的回读值，未目视检查 | 恢复该节两张 Adwaita 背景 |
 | 2026-12-22 | L1 → L0 · 整机 | 键盘改为 15% 静态幽蓝 | 见键盘背光 | ASense 确认下发，硬件无法回读 | 在 ASense 重新选择动态灯效 |
+| 2026-12-22 | L4 → L5 → L6 · GNOME 和 Niri | Super+Enter 分别启动 Kitty 和 Alacritty，统一 Nord 配色、字形和红牛图案 | 见双桌面终端 | 两种桌面选择、隔离启动、Fish 和 16 色比对通过。快捷键已读回，未模拟物理按键 | 见双桌面终端和 `~/.local/state/terminal-20261222/` |

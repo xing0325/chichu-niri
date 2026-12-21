@@ -6,6 +6,7 @@
 
 | 操作 | GNOME 实现 | 验证进度 |
 | --- | --- | --- |
+| Super + Enter 打开终端 | GNOME 直接启动 Kitty，Niri 保留 Alacritty。共用 Nord、Fish 和红牛图案 | GNOME 键位已回读，隔离启动通过 |
 | 登录后打开 Karing | L4 → L5 → L6，GNOME 会话拉起用户服务，已有进程就跳过，手动退出后不重启 | 已验证跳过已有实例，待下次登录检查冷启动 |
 | CapsLock 切中英、左 Alt 复制粘贴 | L5，desktop-remap@gnome.service、xremap 扩展和 Fcitx5 | 服务运行，当前输入法是 WowType，Kimpanel 和主题扩展活动 |
 | 右 Alt 按住说话 | L5 → L6，F14 交给 Spokenly，GNOME 用 XWayland 兼容层 | 启动成功，模拟验证粘贴分流，待实测识别与回填 |
