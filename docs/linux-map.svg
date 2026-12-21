@@ -5,7 +5,7 @@
 <rect x="40" y="82" width="1000" height="86" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
 <text x="64" y="118" font-size="23" font-weight="700" fill="#76e7c7">01   系统底座</text>
 <text x="266" y="118" font-size="23" font-weight="400" fill="#eef3fa">Limine   →   CachyOS   ·   内核与驱动   ·   Btrfs / Snapper</text>
-<text x="266" y="149" font-size="19" font-weight="400" fill="#bccde0">共用设备与家目录，ASense 提供风扇控制服务</text>
+<text x="266" y="149" font-size="19" font-weight="400" fill="#bccde0">共用配置与工具目录   ~/ai-dojo/awsome-chichu-CachyOS/</text>
 <path d="M540 168 V191 m-7 -7 l7 7 7 -7" fill="none" stroke="#92a9c5" stroke-width="3"/>
 <rect x="40" y="195" width="1000" height="68" rx="16" fill="#273954" stroke="none" stroke-width="2" stroke-dasharray="none"/>
 <text x="64" y="237" font-size="23" font-weight="700" fill="#76e7c7">02   会话选择</text>

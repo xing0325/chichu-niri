@@ -6,6 +6,8 @@
 
 ![系统从 Limine 引导到 CachyOS，经 GDM 选择 niri+DMS 或 GNOME。下方列出希望共用的操作习惯。](docs/linux-map.svg)
 
+本机配置总目录为 `~/ai-dojo/awsome-chichu-CachyOS/`。本仓库位于其中的 `chichu-niri/`。同级还有 `chichu-gnome/`、`chichu-fan/` 和 `desktop-tools/`，详见[目录与回退](MY_LINUX_CONFIG.md#维护与清理)。
+
 ## 想改哪里
 
 | 我想改的体验 | 从哪里下手 | 换桌面时怎么办 |

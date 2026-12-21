@@ -121,10 +121,10 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 **2026-12-16 当前状态 · L1 → L0 整机，L6 当前用户共用，L4 仅 niri+DMS**。双风扇默认按固件自动策略运行。顶栏显示较高转速（RPM，每分钟转数），点击或用 Super+S → 风扇可看两路温度、转速及模式，右键顶栏图标打开中文 ASense。全速会持续，结束后点自动或运行 `chichu-fan auto`。风扇按钮不改变桌面电源偏好。ASense 显示的“均衡”不能确认整机档位，内核读取当前档位仍返回不支持。
 
 - **系统层**。本地构建的 [ASense 0.4.0](https://github.com/fladirm/asense/tree/3860157ce1f2b7a5148dd7d0966d68470dba2e82) 由 pacman 管理。DKMS 在内核更新时重编第三方驱动，主内核和 LTS 均已安装 `asense_rgb`，WMI 设备别名匹配。内核自带 `acer_wmi` 通过 `/etc/modprobe.d/acer-wmi-predator.conf` 加载 `predator_v4=1`，实机读回 Y。`asense.socket` 已启用，通过仅指定用户可用的 `/run/asense-control.sock` 按需启动 `asense.service`。本地软件包升级需另行维护。
-- **用户入口**。`~/.config/asense/ui-locale` 选简体中文。`~/.local/bin/chichu-fan` 和 `~/.config/dms/plugins/ChichuFan` 链接至 `~/ai-dojo/chichu-fan/` 下的脚本和插件目录。脚本支持 `status`、`auto`、`max`、`toggle`、`watch`、`gui`。DMS 通过 `~/.config/dms/plugin_settings.json` 启用 chichuFan，`~/.config/dms/settings.json` 放置顶栏及控制中心组件。两个入口共享监控，约 4 秒刷新转速。项目源文件在本机，公开仓库只记录用法。
-- **验证与回退**。niri+DMS 实测中文窗口、顶栏弹窗、控制中心详情、命令切换全速和回到自动，DMS 同步显示全速。未实按面板调速按钮，重启、睡眠恢复和 LTS 启动待验。先切回自动，移除两处组件，将运行中应用恢复至 7 列，再禁用插件。原设置和本地安装包在 `~/.local/state/chichu-fan/20261216/`。完整撤销见 `~/ai-dojo/chichu-fan/README.md`，卸载 asense 后移走上面的驱动参数文件并重启。
+- **用户入口**。`~/.config/asense/ui-locale` 选简体中文。`~/.local/bin/chichu-fan` 和 `~/.config/dms/plugins/ChichuFan` 链接至 `~/ai-dojo/awsome-chichu-CachyOS/chichu-fan/` 下的脚本和插件目录。脚本支持 `status`、`auto`、`max`、`toggle`、`watch`、`gui`。DMS 通过 `~/.config/dms/plugin_settings.json` 启用 chichuFan，`~/.config/dms/settings.json` 放置顶栏及控制中心组件。两个入口共享监控，约 4 秒刷新转速。项目源文件在本机，公开仓库只记录用法。
+- **验证与回退**。niri+DMS 实测中文窗口、顶栏弹窗、控制中心详情、命令切换全速和回到自动，DMS 同步显示全速。未实按面板调速按钮，重启、睡眠恢复和 LTS 启动待验。先切回自动，移除两处组件，将运行中应用恢复至 7 列，再禁用插件。原设置和本地安装包在 `~/.local/state/chichu-fan/20261216/`。完整撤销见 `~/ai-dojo/awsome-chichu-CachyOS/chichu-fan/README.md`，卸载 asense 后移走上面的驱动参数文件并重启。
 
-**2026-12-18 标定 · L1 → L0 整机，关联 L6 和 L4**。用 ASense 临时测试风扇，插电桌面低负载首轮自动约 1650 RPM，手动 20% 约 2260 RPM，100% 和全速约 4800–4900 RPM。交叉设定确认两路能独立调整，百分比不能直接换算固定转速。电池测试只完成自动及 40%、30%，接电后已重新分组。插电复测在 CPU 升至 80°C 时按测试规则退出。实测结束已回读双路自动，未切整机档位。数据、方法与待实施方案在本机 `~/ai-dojo/chichu-fan/docs/2026-12-18/方案.md`。DMS 入口仍为自动和全速，未部署新预设，异常时可运行 `chichu-fan auto`。
+**2026-12-18 标定 · L1 → L0 整机，关联 L6 和 L4**。用 ASense 临时测试风扇，插电桌面低负载首轮自动约 1650 RPM，手动 20% 约 2260 RPM，100% 和全速约 4800–4900 RPM。交叉设定确认两路能独立调整，百分比不能直接换算固定转速。电池测试只完成自动及 40%、30%，接电后已重新分组。插电复测在 CPU 升至 80°C 时按测试规则退出。实测结束已回读双路自动，未切整机档位。数据、方法与待实施方案在本机 `~/ai-dojo/awsome-chichu-CachyOS/chichu-fan/docs/2026-12-18/方案.md`。DMS 入口仍为自动和全速，未部署新预设，异常时可运行 `chichu-fan auto`。
 
 **以下三项为安装前的临时验证记录。**
 
@@ -166,13 +166,13 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 **临时进入 Windows（12 月 22 日复核）**。开机时在 Limine 的 5 秒倒计时内用方向键选中 Other systems and bootloaders 下的 Windows Boot Manager，按回车。已核对 `/boot/limine.conf` 中的分区标识与 Windows EFI 分区一致，且 `/EFI/Microsoft/Boot/bootmgfw.efi` 存在。尚未实测 Windows 登录。当前固件顺序中 Windows 排在 Limine 前面，重新启用直启可能改变默认启动系统。
 
-**Windows 重装备用介质（2026-12-22，L0 · 整机）**。原 TPU301 已制成 FAT32 安装盘，卷标 `WIN11_ZH`。开机用 F12 临时选 USB 的 UEFI 入口，SanDisk 留作 CachyOS 救援盘。仅当内置盘布局与本机对照卡 `~/ai-dojo/caogao/Windows-CachyOS.pdf` 一致时，才格式化第 3 分区 Acer（290.3 GiB）。保留其他分区。安装程序看不到内置盘时可加载 U 盘 `Drivers/VMD`，无线驱动在 `Drivers/WiFi`。若重装后直接进 Windows，用 F12 选 Limine，再按本节恢复顺序。找不到 Limine 时先用救援盘检查引导。
+**Windows 重装备用介质（2026-12-22，L0 · 整机）**。原 TPU301 已制成 FAT32 安装盘，卷标 `WIN11_ZH`。开机用 F12 临时选 USB 的 UEFI 入口，SanDisk 留作 CachyOS 救援盘。仅当内置盘布局与本机对照卡 `~/ai-dojo/caogao/Windows-CachyOS.pdf` 一致时，才格式化第 3 分区 Acer（290.3 GiB）。保留其他分区。安装程序看不到内置盘时可加载 U 盘 `Drivers/VMD`，无线驱动在 `Drivers/WiFi`。若重装后直接进 Windows，用 F12 选 Limine，再按本节恢复顺序。找不到 Limine 时先用救援盘检查引导。本地 8.5 GiB 安装镜像已删除，保留安装 U 盘和 `~/ai-dojo/caogao/win-media/SHA256SUMS`。如需镜像须重新下载并核对版本和校验值。
 
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
 ### Codex 浏览器与桌面操作（2026-12-19，主层 L6，关联 L5/L3）
 
-当前用户安装，实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
+当前用户安装，实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/awsome-chichu-CachyOS/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
 
 - **策略**。`~/.codex/AGENTS.md` 要求按可信 API、CLI、DOM 或 AT-SPI、最小截图与本地 OCR、坐标点击的顺序选择。先用独立环境。发送消息、支付、交易和删除数据须先说明对象、范围与影响，等本人逐次确认。这是操作规则，无法从系统层拦截所有操作。
 - **独立网页**。工具目录 `node/` 是独立 Node 24.24.0，`pw/` 用 npm 安装 [@playwright/cli](https://github.com/microsoft/playwright-cli) 0.1.27。将上游技能放在 `~/.codex/skills/playwright-cli/` 并加本机说明。`~/.local/bin/playwright-cli` 读取工具目录 `playwright.json`，使用已有 `/usr/bin/chromium`。在私有临时目录运行 `playwright-cli -s=demo open about:blank`、同会话 `snapshot --raw`，最后 `playwright-cli -s=demo close`。已确认无界面、内存资料、输入、点击、结果回读与关闭。
@@ -184,6 +184,10 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **卸载与回退**。先停止自建会话，在 Zen 附加组件中移除 Kitsune，工具目录内运行 `kitsune-env/bin/kitsune-bridge stop`。执行 `codex mcp remove kitsune` 和 `codex mcp remove wayland-mcp`，退出相关会话后移走上述三个技能、三个 `~/.local/bin/` 入口和工具目录。仅撤销 `~/.codex/AGENTS.md` 对应段落，保留其他规则、用户资料、`~/.kitsune/` 及共用依赖。OCR 缓存确认无其他引用后再处理。
 
 ## 维护与清理
+
+**本机目录（2026-12-22，L6 → L5/L4，当前用户）。** `~/ai-dojo/awsome-chichu-CachyOS/` 的 README 列出四个入口。chichu-niri 仍单独管理 Git，chichu-gnome 保存 GNOME 记录和自启单元副本，chichu-fan 与 desktop-tools 直接提供运行入口。已更新风扇链接、浏览器命令、Kitsune 虚拟环境、Codex 配置及技能路径。回退时把四个目录移回上一级，将 chichu-gnome 改回 awsome-chichu-gnome，同步恢复上述路径及草稿区的维护链接。
+
+**视频环境（L6，当前用户）。** `~/ai-dojo/video-studio/` 已修正项目名、锁文件、Python 链接、解释器配置和虚拟环境脚本。已移除旧别名 video-studuo。旧脚本若还依赖该别名，可在 ai-dojo 下用 `ln -s video-studio video-studuo` 临时恢复。
 
 2026-12-22（L6 → L5，整机）。用 Pacman 仅卸载 `handy-bin`、`fcitx5-rime`、`rime-ice-git`、`hyprcursor`、`hyprtoolkit`、`hyprwire`，包体合计 208.28 MiB。未递归清理依赖，保留个人数据、构建缓存和 SDDM。卸载前后根分区 Snapper 快照分别为 85 和 86。需要恢复时可用 paru 按包名重装。Handy 和雾凇拼音安装包还在 `~/.cache/paru/clone/` 的对应子目录。
 
@@ -300,5 +304,7 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L0 · 整机 | 复核双系统启动顺序与临时进入 Windows 的路径 | `/boot/limine.conf`，见恢复默认启动项 | 本次从 Limine 启动，Windows 排第一但直启仍停用，引导文件和菜单目标吻合，Windows 启动待测 | 只读核对，无需回退 |
 | 2026-12-22 | L6 ← L5 · 当前用户 Spokenly | 断开设备后停止重复监听，保留右 Alt 语音入口 | `~/.local/lib/libspokenly-evdev-passive.so` | 新旧库对照及 Niri 虚拟热插拔通过，实际听写待测 | `~/.local/state/spokenly-fix-20261222/`，见语音章节 |
 | 2026-12-22 | L0 · 整机 | 制作 Windows 11 简体中文安装盘，保留 CachyOS 救援盘 | 见 Windows 重装备用介质 | 官方 ISO 校验、写入范围全量回读、只读挂载及 EFI 和驱动文件检查通过，未实测启动或重装 | 拔下安装盘沿用原引导，未改内置分区或固件顺序 |
-| 2026-12-22 | L4 → L5/L6，关联 L2/L3 · 当前用户 GNOME | 主用 GNOME，保留 niri+DMS，新增 Karing 自启和 Spokenly 兼容分支 | 见切换桌面、GNOME 登录自启和 GNOME 语音，本地记录在 `~/ai-dojo/awsome-chichu-gnome/README.md` | 真实会话四扩展活动，Karing 跳过已有实例，Spokenly 运行，Niri DMS 配置校验通过。重登及语音实测待验 | 禁用 karing-gnome，恢复上述两份脚本，GDM 可选 niri+DMS |
+| 2026-12-22 | L4 → L5/L6，关联 L2/L3 · 当前用户 GNOME | 主用 GNOME，保留 niri+DMS，新增 Karing 自启和 Spokenly 兼容分支 | 见切换桌面、GNOME 登录自启和 GNOME 语音，本地记录在 `~/ai-dojo/awsome-chichu-CachyOS/chichu-gnome/README.md` | 真实会话四扩展活动，Karing 跳过已有实例，Spokenly 运行，Niri DMS 配置校验通过。重登及语音实测待验 | 禁用 karing-gnome，恢复上述两份脚本，GDM 可选 niri+DMS |
 | 2026-12-22 | L6 → L5 · 整机，两桌面共用 | 卸载 Handy、雾凇拼音、Fcitx5 Rime 插件和三个 Hyprland 遗留库 | 见维护与清理 | 六包已移除，Pacman 数据库和 Niri DMS 配置校验通过，GNOME 改键与 Spokenly 服务运行，当前输入法 WowType。未重登 Niri | 按包名重装，卸载前根分区快照 85 |
+| 2026-12-22 | L6 → L5/L4 · 当前用户 | 四个配置和工具目录归入 `~/ai-dojo/awsome-chichu-CachyOS/` | 见维护与清理、风扇控制和 Codex 浏览器与桌面操作 | 已读两路风扇、核对插件链接、测试独立 Chromium 空白页及 43 个桌面工具的列举。Kitsune 状态命令可用，桥接停止，未实测 Zen 连接和 DMS 界面 | 见本机目录 |
+| 2026-12-22 | L6 → L0 · 当前用户文件 | 移除 video-studuo 链接和 Windows 11 本地 ISO | 见视频环境、Windows 重装备用介质 | 视频项目锁文件和 53 个 Python 包检查通过，Manim 可启动，镜像已移除，保留校验文件 | 可重建别名，镜像需重新下载 |
