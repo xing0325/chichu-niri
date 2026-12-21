@@ -85,14 +85,15 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 桌面 | GDM 已启动本次会话。当前为 GNOME。切回 Niri `26.04` + DMS 时读取 `~/.config/niri/dms.kdl`。`~/.config/niri/config.kdl` 引入 `cfg/` 的八个文件。`input.kdl` 启用自然滚动、Num Lock、焦点跟随鼠标以及工作区往返，`tap` 被注释，触控板按下才点击，按手指数区分左右键和中键。`layout.kdl` 设置 16 像素间距，`rules.kdl` 管理窗口圆角、Steam 浮窗和屏保。 |
 | GNOME 壁纸 | 2026-12-22，L4 ← L6。当前用户的浅色和深色模式均使用 `~/Pictures/Wallpapers/trainspotting-grey-red.png`，保持缩放填充。回退时将 `org.gnome.desktop.background` 的 `picture-uri` 和 `picture-uri-dark` 分别设回 `file:///usr/share/backgrounds/gnome/adwaita-l.jxl` 和 `file:///usr/share/backgrounds/gnome/adwaita-d.jxl`。 |
 | 会话服务 | `~/.config/systemd/user/` 管理 DMS、OLED 动画、xremap、鼠标横滚和 Sunshine。旧 Noctalia 启动器的应用分组设置已随外壳归档。 |
-| 终端与默认应用 | GNOME 用 Kitty，Niri 用 Alacritty，共用 Fish。登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Fastfetch 外观在 `~/.config/fastfetch/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
+| 终端与默认应用 | GNOME 用 Kitty，Niri 用 Alacritty，共用 Fish。登录 shell 是 `/bin/fish`，`~/.config/fish/config.fish` 载入 CachyOS 配置，Alacritty 欢迎页在 `~/.config/fastfetch/`，Kitty 欢迎页在 `~/.config/kitty/`。`~/.config/fontconfig/fonts.conf` 为等宽字体优先补齐简体中文和 Emoji。Zen 是系统默认浏览器（`~/.config/mimeapps.list`），`Super+B` 仍单独打开 Firefox。文件管理器用 Nautilus。 |
 | 音频与桌面接口 | 本次启动日志有 PipeWire、PipeWire Pulse、WirePlumber 和 XDG Desktop Portal。`/usr/share/xdg-desktop-portal/niri-portals.conf` 指定 Niri 会话使用的后端。Fcitx5 软件包提供 XWayland 登录脚本和桌面自启项。 |
 
 ### 双桌面终端
 
 - **启动（2026-12-22，L4 → L5 → L6，当前用户）。** GNOME 的 GSettings 自定义键 `/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/desk-terminal/` 绑定 Super+Enter，命令为 `/usr/bin/kitty`。Niri 的 `~/.config/niri/cfg/dms-keys.kdl` 仍直接启动 Alacritty。已用 Pacman 安装 `xdg-terminal-exec`，支持该入口的应用按 `~/.config/gnome-xdg-terminals.list` 和 `~/.config/niri-xdg-terminals.list` 分别选 kitty.desktop 和 Alacritty.desktop。Nautilus 本地目录右键可用「脚本 → 在此打开终端」，对应 `~/.local/share/nautilus/scripts/在此打开终端`。指定程序的独立入口如 Yazi 继续用 Kitty。
-- **外观（L6，两桌面）。** `~/.config/alacritty/alacritty.toml` 是配色、字体、字号、不透明度和初始行列数的来源。保留 Nord、80% 不透明度、100×30 和下划线光标，字体改为 MesloLGS Nerd Font Mono 12。Kitty 的 `~/.config/kitty/kitty.conf` 启动时通过同目录 `from-alacritty.py` 读取这些值。修改后新开 Kitty 进程即可生效。Kitty 单独使用 9 点内边距和顶部多标签栏。共用 Fish 提示符，`~/.config/fastfetch/config.jsonc` 调用同目录 `desktop-logo`，复用原红牛图案并按会话切换文字。
-- **验证和回退。** 两个桌面标识分别选中正确的终端，在隔离 Mutter 中启动两者并运行 Fish。已对比全部 16 个 ANSI 色值和两种图案文字。GNOME 键位已回读，Niri 配置校验通过，文件管理器菜单待实测。回退时将 GNOME 自定义键命令恢复为 `alacritty`，从 `~/.local/state/terminal-20261222/` 恢复 Alacritty 与 Fastfetch 原文件，移走新增的 Kitty 配置、图案脚本、两份终端选择文件和 Nautilus 脚本。按需卸载 xdg-terminal-exec。
+- **共用设置（L6，当前用户）。** 两个终端都用 Fish。Kitty 的 `~/.config/kitty/from-alacritty.py` 只从 `~/.config/alacritty/alacritty.toml` 读取字体、字号和窗口尺寸，当前为 MesloLGS Nerd Font Mono 12、100×30。Alacritty 保留 Nord、80% 不透明度和红牛图案。其 `~/.config/fastfetch/config.jsonc` 继续由同目录 desktop-logo 分派桌面文字。
+- **Kitty 专属外观（L6，按应用）。** `~/.config/kitty/kitty.conf` 加载同目录 trainspotting.conf，使用《猜火车》橙黑配色、暖白正文、橙色选区和编号标签。背景不透明，内边距 12 点。`~/.config/fish/config.fish` 只在 Kitty 的交互式 Fish 中加载 `~/.config/kitty/choose-life.fish`，调整 Pure 提示符，用 kitten icat 显示 choose-life.png，再由 Fastfetch 读取 credits.jsonc。横幅源为同目录 choose-life.svg。小于 55 列或 18 行时用文字代替。新开窗口或标签页显示，不覆盖正常命令输出。
+- **验证和回退。** 两个桌面标识分别选中正确的终端，隔离 Mutter 下 Kitty 的图像命令和欢迎函数均返回成功，Alacritty 仍调用原欢迎函数。GNOME 键位已回读，Niri 配置校验通过，文件管理器菜单待实测。恢复 Kitty 的 Nord 方案可从 `~/.local/state/terminal-20261222/before-trainspotting/` 恢复 kitty.conf、from-alacritty.py 和 Fish 的 config.fish。恢复更早的单终端配置可将 GNOME 自定义键命令改回 alacritty，从上一级备份目录恢复 Alacritty 与 Fastfetch 原文件，移走新增的 Kitty 配置、图案脚本、两份终端选择文件和 Nautilus 脚本。按需卸载 xdg-terminal-exec。
 
 ## 日常键鼠操作
 
@@ -323,3 +324,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L4 ← L6 · 当前用户 GNOME | 深浅色共用灰红壁纸，未改 DMS | 见系统与桌面 | 已核对 PNG 和两项设置的回读值，未目视检查 | 恢复该节两张 Adwaita 背景 |
 | 2026-12-22 | L1 → L0 · 整机 | 键盘改为 15% 静态幽蓝 | 见键盘背光 | ASense 确认下发，硬件无法回读 | 在 ASense 重新选择动态灯效 |
 | 2026-12-22 | L4 → L5 → L6 · GNOME 和 Niri | Super+Enter 分别启动 Kitty 和 Alacritty，统一 Nord 配色、字形和红牛图案 | 见双桌面终端 | 两种桌面选择、隔离启动、Fish 和 16 色比对通过。快捷键已读回，未模拟物理按键 | 见双桌面终端和 `~/.local/state/terminal-20261222/` |
+| 2026-12-22 | L6 · Kitty 专属，两个桌面可用 | 《猜火车》启动横幅、橙黑配色和 Fish 提示符，Alacritty 保留 Nord 和红牛 | 见双桌面终端 | 隔离启动验证 Kitty 图像命令及两种欢迎函数，已向原 Kitty 发送配置重载信号 | 见 before-trainspotting 备份 |

@@ -13,12 +13,12 @@
 <path d="M540 263 V283 M285 283 H795 M285 283 V305 M795 283 V305 M285 500 V528 H795 V500 M540 528 V550" fill="none" stroke="#92a9c5" stroke-width="3"/>
 <rect x="40" y="308" width="490" height="192" rx="16" fill="#19293d" stroke="#85cdff" stroke-width="2"/>
 <text x="60" y="351" font-size="24" fill="#85cdff">niri+DMS</text>
-<text x="60" y="394" font-size="18" fill="#eef3fa">Dux Modular Shell · Super+Enter → Alacritty</text>
+<text x="60" y="394" font-size="18" fill="#eef3fa">DMS · Super+Enter → Alacritty / Nord</text>
 <text x="60" y="429" font-size="18" fill="#bccde0">滚动平铺与 Spotlight · 顶栏和控制中心可调风扇</text>
 <text x="60" y="470" font-size="16" fill="#85cdff">保留 · OLED 动画 · 空框刷脸，填密码直接验密</text>
 <rect x="550" y="308" width="490" height="192" rx="16" fill="#19293d" stroke="#d2b2ff" stroke-width="2"/>
 <text x="570" y="351" font-size="24" fill="#d2b2ff">GNOME</text>
-<text x="570" y="394" font-size="18" fill="#eef3fa">Mutter + GNOME Shell · Super+Enter → Kitty</text>
+<text x="570" y="394" font-size="18" fill="#eef3fa">Mutter · Super+Enter → Kitty / 猜火车</text>
 <text x="570" y="429" font-size="18" fill="#bccde0">原生锁屏依赖 GDM</text>
 <text x="570" y="470" font-size="16" fill="#d2b2ff">主用 · Karing 自启已配置 · 语音回填待测</text>
 <rect x="40" y="550" width="1000" height="174" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
