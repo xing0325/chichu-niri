@@ -19,13 +19,13 @@
 <rect x="550" y="308" width="490" height="192" rx="16" fill="#19293d" stroke="#d2b2ff" stroke-width="2"/>
 <text x="570" y="351" font-size="24" fill="#d2b2ff">GNOME</text>
 <text x="570" y="394" font-size="18" fill="#eef3fa">Mutter · Super+Enter → Kitty / ASCII</text>
-<text x="570" y="429" font-size="18" fill="#bccde0">原生锁屏依赖 GDM</text>
+<text x="570" y="429" font-size="18" fill="#bccde0">原生锁屏依赖 GDM · 13 背景待重登</text>
 <text x="570" y="470" font-size="16" fill="#d2b2ff">主用 · Karing 自启已配置 · 语音回填待测</text>
 <rect x="40" y="550" width="1000" height="174" rx="16" fill="#203048" stroke="none" stroke-width="2" stroke-dasharray="none"/>
 <text x="64" y="591" font-size="23" font-weight="700" fill="#76e7c7">03   共同习惯</text>
 <text x="266" y="591" font-size="22" font-weight="400" fill="#eef3fa">保留操作和结果，各桌面分别实现与验收</text>
 <text x="65" y="649" font-size="21" font-weight="700" fill="#76e7c7">左 Alt + C / V</text>
-<text x="65" y="688" font-size="20" font-weight="400" fill="#bccde0">复制与粘贴</text>
+<text x="65" y="688" font-size="20" font-weight="400" fill="#bccde0">复制与图文粘贴</text>
 <text x="312" y="649" font-size="21" font-weight="700" fill="#76e7c7">右 Alt</text>
 <text x="312" y="688" font-size="20" font-weight="400" fill="#bccde0">按住说话</text>
 <text x="559" y="649" font-size="21" font-weight="700" fill="#76e7c7">Caps + S / W / F</text>

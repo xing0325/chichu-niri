@@ -40,7 +40,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 | 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
 | --- | --- | --- | --- |
-| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Kitty 由 xremap 转 Ctrl+Shift+C/V，并保留原生 Alt+C/V |
+| 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Kitty 左 Alt+C 转 Ctrl+Shift+C，左 Alt+V 图片转 Ctrl+V，文本转 Ctrl+Shift+V。隔离测试通过，实键待测 |
 | 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
 | 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
@@ -93,14 +93,16 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 2026-12-22，主层 L4，关联 L3/L5/L6，仅普通 GNOME。项目在 `~/ai-dojo/choose-life/`。按 Super 搜 Choose Life，入口为 `~/.local/share/applications/choose-life.desktop`。00 铁路原图为默认，07 台球桌保留。01–13 全部为局部留色电影剧照，撤下摆拍海报，只手动切换。两套配色分别为褪色橙与暗红，默认橙。GNOME 背景的 `picture-uri` 和 `picture-uri-dark` 已回读。DMS 从自己的 SessionData 选图。共享 GTK、字体和应用默认配置未改。
 
-- **输入法。** GNOME 专属扩展目录里的 `orange.css`、`red.css` 调整 Kimpanel 候选栏、WowType 网格和语音条底色。语音波形和麦克风仍由 WowType 自绘。隔离会话用模拟候选词实看两种高亮，未测试语音、展开面板和当前主会话输入。Fcitx5 共用皮肤未改。
+- **输入法。** `~/.local/share/gnome-shell/extensions/kimpanel@kde.org/user.css` 为当前会话提供褪色橙，原 stylesheet.css 未改。Kimpanel 已重新启用，WowType 活动。重登后 GNOME 专属扩展目录里的 `orange.css`、`red.css` 调整 Kimpanel 候选栏、WowType 网格和语音条底色。语音波形和麦克风仍由 WowType 自绘。隔离会话用模拟候选词实看两种高亮，未测试语音、展开面板和当前主会话输入。Fcitx5 共用皮肤未改。
+- **锁屏（L4 ← L3）。** 桌面仍是 00。扩展 v2 的 `lock.js` 在普通 GNOME 的 unlock-dialog 模式只装饰原生背景，使用 `~/ai-dojo/choose-life/wallpapers/selective-color/13-television.jpg`，模糊半径由 90 调为 16（随 Shell 缩放），亮度由 0.65 调为 0.74。时钟、通知、验证和 GDM 登录页保持原样。隔离 Shell 原生解锁界面实例中实看背景及移除效果，主会话待重登，未实际锁定或解锁。
 - **外壳。** `~/.local/share/gnome-shell/extensions/choose-life@local/` 通过 CSS 调整原生顶栏、工作区指示器、总览和快捷设置的颜色。实机已加入 enabled-extensions，当前 Shell 仍只有原四个扩展活动。下次正常登录后用 `gnome-extensions info choose-life@local` 核对 ACTIVE。沿用原有动画和 9 个固定工作区，动态工作区原为关闭。
 - **验证。** 内屏 2560×1600，约 133%。独立 GNOME Shell 51.2 会话中扩展 ACTIVE，实看两种配色、空桌面、总览、快捷设置、Nautilus、Kitty 和图库。隔离设置库重复应用和回滚一致。Niri 和 DMS 配置摘要未变，Niri 校验通过。未重登、未测锁屏、物理外屏和真实 Niri 会话。
-- **回退。** 在 GNOME 运行 `~/ai-dojo/choose-life/choose-life rollback` 恢复项目接管的背景、终端命令与 GNOME 终端选择，移出扩展和两个启动器，保留项目及其 backups 目录。重新应用用同一路径加 `apply`。
+- **回退。** 在 GNOME 运行 `~/ai-dojo/choose-life/choose-life rollback` 恢复项目接管的背景、终端命令与 GNOME 终端选择，移出扩展和两个启动器，还原未另行修改的 GNOME 改键文件并移出项目的 Kimpanel 样式。保留项目及其 backups 目录。重新应用用同一路径加 `apply`。
 
 ### 双桌面终端
 
 - **启动（2026-12-22，L4 → L5 → L6，当前用户）。** GNOME 的 GSettings 自定义键 `/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/desk-terminal/` 绑定 Super+Enter，命令为 `~/ai-dojo/choose-life/scripts/terminal`（实际存绝对路径）。它给 Kitty 追加独立配色和 Fish 欢迎函数，使用项目 `profiles/greeting.fish`、`profiles/choose.txt` 的双色 ASCII「Choose life.」和 Fastfetch，不显示图片。窄窗口只用普通字样。应用菜单选 Kitty — Choose Life。直接运行 kitty 仍使用下述默认外观。Niri 的 `~/.config/niri/cfg/dms-keys.kdl` 仍直接启动 Alacritty。已用 Pacman 安装 `xdg-terminal-exec`，支持该入口的应用按 `~/.config/gnome-xdg-terminals.list` 和 `~/.config/niri-xdg-terminals.list` 分别选 choose-life-kitty.desktop 和 Alacritty.desktop。Nautilus 本地目录右键可用「脚本 → 在此打开终端」，对应 `~/.local/share/nautilus/scripts/在此打开终端`。指定程序的独立入口如 Yazi 继续用 Kitty。
+- **GNOME 终端（2026-12-22，L6 ← L5/L4）。** Choose Life 的 `profiles/{orange,red}.conf` 使用 #151515、70% 不透明度、background_blur 6。Mutter 支持背景模糊，实际半径由合成器决定。仅新开的专属窗口生效。GNOME 全部 Kitty 窗口由 `~/.config/xremap/gnome.yml` 把左 Alt+V 交给 `~/ai-dojo/choose-life/scripts/kitty-paste`，按键时只查格式和窗口类。图片经 ydotool 发送 Ctrl+V，文本发送 Ctrl+Shift+V，保留 Ctrl+C 中断。图片需要前台程序支持。实机服务已热重载。独立 GNOME 会话用测试图和文字验证分流，模拟键盘替代 ydotool，物理键待测。原件见项目 `backups/lock/gnome.yml`。
 - **共用设置（L6，当前用户）。** 两个终端都用 Fish。Kitty 的 `~/.config/kitty/from-alacritty.py` 只从 `~/.config/alacritty/alacritty.toml` 读取字体、字号和窗口尺寸，当前为 MesloLGS Nerd Font Mono 12、100×30。Alacritty 保留 Nord、80% 不透明度和红牛图案。其 `~/.config/fastfetch/config.jsonc` 继续由同目录 desktop-logo 分派桌面文字。
 - **Kitty 专属外观（L6，按应用）。** `~/.config/kitty/kitty.conf` 加载同目录 trainspotting.conf，使用《猜火车》橙黑配色、暖白正文、橙色选区和编号标签。背景不透明，内边距 12 点。`~/.config/fish/config.fish` 只在 Kitty 的交互式 Fish 中加载 `~/.config/kitty/choose-life.fish`，调整 Pure 提示符，用 kitten icat 显示 choose-life.png，再由 Fastfetch 读取 credits.jsonc。横幅源为同目录 choose-life.svg。小于 55 列或 18 行时用文字代替。新开窗口或标签页显示，不覆盖正常命令输出。
 - **验证和回退。** 两个桌面标识分别选中正确的终端，隔离 Mutter 下 Kitty 的图像命令和欢迎函数均返回成功，Alacritty 仍调用原欢迎函数。GNOME 键位已回读，Niri 配置校验通过，文件管理器菜单待实测。恢复 Kitty 的 Nord 方案可从 `~/.local/state/terminal-20261222/before-trainspotting/` 恢复 kitty.conf、from-alacritty.py 和 Fish 的 config.fish。恢复更早的单终端配置可将 GNOME 自定义键命令改回 alacritty，从上一级备份目录恢复 Alacritty 与 Fastfetch 原文件，移走新增的 Kitty 配置、图案脚本、两份终端选择文件和 Nautilus 脚本。按需卸载 xdg-terminal-exec。
@@ -337,3 +339,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 · Kitty 专属，两个桌面可用 | 《猜火车》启动横幅、橙黑配色和 Fish 提示符，Alacritty 保留 Nord 和红牛 | 见双桌面终端 | 隔离启动验证 Kitty 图像命令及两种欢迎函数，已向原 Kitty 发送配置重载信号 | 见 before-trainspotting 备份 |
 | 2026-12-22 | L4 ← L3/L5/L6 · 普通 GNOME | Choose Life 图库、双配色 Shell 和 Super+Enter 的 Kitty 专属配色 | 见 [Choose Life](#choose-life) | 实机回读壁纸和终端命令，独立会话验证扩展与应用。主会话扩展待重登，Niri 仅静态验证 | `~/ai-dojo/choose-life/choose-life rollback` |
 | 2026-12-22 | L4 → L5/L6 · 普通 GNOME | 00 铁路常驻、9 张新剧照、输入法双配色、Kitty ASCII 欢迎页 | 见 [Choose Life](#choose-life) 和 [双桌面终端](#双桌面终端) | 壁纸和双桌面终端选择已回读，隔离会话验证候选框、字符画及回滚。主会话配色待重登 | 项目 rollback，旧图库和配置在项目 `backups/stills/` |
+| 2026-12-22 | L4 → L5/L6 · 普通 GNOME | 13 锁屏、候选框褪色橙、Kitty 半透明与左 Alt+V 图文分流 | 见 [Choose Life](#choose-life) 和 [双桌面终端](#双桌面终端) | 实机 Kimpanel 活动，xremap 已重载。独立会话验视觉、图文分流和回滚。锁屏待重登，实键待测 | 项目 rollback，改动前原件在 backups/lock |
