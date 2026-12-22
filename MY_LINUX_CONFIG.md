@@ -40,6 +40,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 | 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
 | --- | --- | --- | --- |
+| Codex 默认在独立桌面操作 | L6 → L5/L4/L3 · 当前用户 | Niri IPC 和原版工具，嵌套会话已测 | Shell 概览可用，窗口扩展隔离实测，主会话待启用。Portal 待验 |
 | 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Kitty 左 Alt+C 转 Ctrl+Shift+C，左 Alt+V 图片转 Ctrl+V，文本转 Ctrl+Shift+V。隔离测试通过，实键待测 |
 | 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
 | 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
@@ -195,17 +196,20 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 **Windows 直启开关（L0，整机）**。12 月 13 日已停用 Windows Boot Manager 的 UEFI 自动启动标志，保留原条目、Windows 文件和 Limine 菜单。本机 `~/.local/bin/windows-boot status` 查看状态，`windows-boot on` 恢复直启，`windows-boot off` 再停用。变更需系统认证，变量备份留在 `~/.local/state/windows-boot/`。恢复直启不会调整顺序。需要 Windows 连续重启更新时可先恢复直启并手选 Windows。更新或固件重置后复查，条目可能被重新启用或重建。
 
-### Codex 浏览器与桌面操作（2026-12-19，主层 L6，关联 L5/L3）
+### Codex 浏览器与桌面操作（2026-12-22，主层 L6，关联 L5/L4/L3）
 
-当前用户安装，实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/awsome-chichu-CachyOS/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
+当前用户安装，12 月 19 日实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/awsome-chichu-CachyOS/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
 
 - **策略**。`~/.codex/AGENTS.md` 要求按可信 API、CLI、DOM 或 AT-SPI、最小截图与本地 OCR、坐标点击的顺序选择。先用独立环境。发送消息、支付、交易和删除数据须先说明对象、范围与影响，等本人逐次确认。这是操作规则，无法从系统层拦截所有操作。
 - **独立网页**。工具目录 `node/` 是独立 Node 24.24.0，`pw/` 用 npm 安装 [@playwright/cli](https://github.com/microsoft/playwright-cli) 0.1.27。将上游技能放在 `~/.codex/skills/playwright-cli/` 并加本机说明。`~/.local/bin/playwright-cli` 读取工具目录 `playwright.json`，使用已有 `/usr/bin/chromium`。在私有临时目录运行 `playwright-cli -s=demo open about:blank`、同会话 `snapshot --raw`，最后 `playwright-cli -s=demo close`。已确认无界面、内存资料、输入、点击、结果回读与关闭。
 - **Zen 登录态**。将 [Kitsune v0.9.2](https://github.com/junyeong-nero/kitsune/releases/tag/v0.9.2) 的 Python 包和 packages/kitsune-browser-mcp 安装到工具目录 `kitsune-env/` 虚拟环境。Zen 从文件安装同版本签名 XPI，核对发布摘要和源码 signed 构建，脚本一致，清单仅末尾换行差异。扩展可自动更新，权限包括所有站点、Cookie、网络请求拦截、剪贴板、下载与浏览数据，历史和书签为可选项。只在任务需要时使用。桥接只监听本机回环，HTTP 检查 Host 与令牌，WebSocket 检查扩展来源，不能防范同账号程序或保证只有该扩展接入。实测普通未认证请求返回 401，错误 Host 返回 403。
 - **使用与限制**。`~/.local/bin/kitsune` 关闭脚本模式与站点助手，用户标签只读，锁定敏感操作询问，设置空闲 300 秒退出。Codex 只列出 15 个获准工具。用 `browser_tabs` 新开后台标签，`browser_snapshot` 定位后点击，原标签须交接。Zen 1.25b 实测扩展连接、本地两标签共享测试状态、DOM 点击和另一连接只读限制，未验证实际账号。检查连接用工具目录内 `kitsune-env/bin/kitsune-bridge status | jq '{status,extension_connected,extension_version}'`。
-- **桌面**。校验 [wayland-mcp v0.6.0](https://github.com/alex-oleshkevich/wayland-mcp/releases/tag/v0.6.0) 发布包 SHA-256 后安装到 `~/.local/bin/wayland-mcp`。先运行 `wayland-mcp doctor`。复用已有 wl-clipboard 和 ydotool，实测走原生 Wayland，无新增输入设备权限。OCR 首次按需下载模型到 `~/.cache/ocrs/`。主桌面截图成功，保留原有辅助功能关闭状态。未配置触控、无窗口沙盒或 GNOME 输入。
-- **隔离与验证**。Codex 用工具目录 `wayland-guard` 包装标准输入输出，提供 43 个工具。使用 `~/.codex/skills/desktop-use/`，同连接依次 `sandbox_start`、`target_select`、`doctor` 核对目标、`app_launch`，最后 `sandbox_stop`。直接调用原程序默认指向主桌面，实测沙盒子程序还可能继承宿主 Niri 控制地址。包装器要求先选目标，并将子程序的 `NIRI_SOCKET` 指向沙盒自身，缺失时拒绝启动。嵌套 Niri 有可见窗口，隔离显示、会话总线和剪贴板，仍共享文件与网络。已实测拒绝未选目标的输入、沙盒 GTK 文本输入与退格、AT-SPI 控件查找、设值回读和点击、截图、英文识别定位、鼠标点击、剪贴板与停止清理。OCR 会错字，中文未验。
-- **原生窗口管理**。`~/.codex/skills/niri-ipc/` 通过 Niri 自带的进程通信接口操作。主桌面用 `niri msg -j windows` 和 `niri msg -j workspaces` 查询。沙盒内核对私有地址后实测按窗口 ID 聚焦、工作区切换、跨区移动、浮动切换与调宽，读取宽度为 520。未改快捷键或登录会话。
+- **桌面**。校验 [wayland-mcp v0.6.0](https://github.com/alex-oleshkevich/wayland-mcp/releases/tag/v0.6.0) 发布包 SHA-256 后安装到 `~/.local/bin/wayland-mcp`。先运行 `wayland-mcp doctor`。复用已有 wl-clipboard 和 ydotool，实测走原生 Wayland，无新增输入设备权限。OCR 首次按需下载模型到 `~/.cache/ocrs/`。主桌面截图成功，保留原有辅助功能关闭状态。当时未配置触控、无窗口沙盒或 GNOME 输入。
+- **隔离与验证**。Codex 用工具目录 `wayland-guard` 包装标准输入输出，原版提供 43 个工具。使用 `~/.codex/skills/desktop-use/`，同连接依次 `sandbox_start`、`target_select`、`doctor` 核对目标、`app_launch`，最后 `sandbox_stop`。直接调用原程序默认指向主桌面，实测沙盒子程序还可能继承宿主 Niri 控制地址。包装器要求先选目标，并将子程序的 `NIRI_SOCKET` 指向沙盒自身，缺失时拒绝启动。嵌套 Niri 有可见窗口，隔离显示、会话总线和剪贴板，仍共享文件与网络。已实测拒绝未选目标的输入、沙盒 GTK 文本输入与退格、AT-SPI 控件查找、设值回读和点击、截图、英文识别定位、鼠标点击、剪贴板与停止清理。OCR 会错字，中文未验。
+- **原生窗口管理**。`~/.codex/skills/niri-ipc/` 通过 Niri 自带的进程通信接口操作。Niri 主桌面用 `niri msg -j windows` 和 `niri msg -j workspaces` 查询。沙盒内核对私有地址后实测按窗口 ID 聚焦、工作区切换、跨区移动、浮动切换与调宽，读取宽度为 520。未改快捷键或登录会话。
+- **12 月 22 日双桌面分派**。重启 Codex 后，工具目录的 `wayland-guard` 通过 `session_backend.py` 核对 Wayland 服务进程。Niri 继续使用原版，GNOME 使用同目录 `wayland-mcp-gnome --portal`。未知桌面停止。默认使用嵌套 Niri，必须明确选择目标。新连接实测未选目标时拒绝操作，嵌套会话正确选择原版，测试窗口截图、移动鼠标、输入回读和停止通过。未切换登录会话。
+- **GNOME 共享**。Portal 是由桌面向本人请求共享和输入授权的接口。仅在确需主桌面时选择 host 并核对 doctor。工具目录 `gnome-portal.patch` 修正 0.6.0 的截图后端判断，去除 Portal 剪贴板和触屏请求，加入 `portal_close` 结束共享。请求范围为显示器、键盘和指针，裁剪在取得画面后进行。首次主桌面授权请求超时，截图与键鼠待验证。新连接授权等待上限为 45 秒。无共享时关闭接口已测。构建和回退见工具目录 `GNOME.md`。
+- **窗口**。工具目录运行 `./desktop-window backend` 确认桌面。GNOME 原生概览已实测。`~/.local/share/gnome-shell/extensions/desktop-control@local/` 已安装，GNOME 51 重登后由本人在扩展中启用 Desktop Control。启用后同一会话可访问该总线的程序可查询应用标识和焦点、聚焦窗口和切换工作区，不返回标题。隔离 GNOME 已实测 `./desktop-window --expect gnome state`、切换工作区和按 ID 恢复测试窗口，主会话未启用。Niri 另用 niri-ipc。规则见 `~/.codex/AGENTS.md` 与 `~/.codex/skills/desktop-use/SKILL.md`。回退可停用扩展，从工具目录 `rollback-gnome-20261222/` 还原入口和规则，再重启 Codex。
 - **卸载与回退**。先停止自建会话，在 Zen 附加组件中移除 Kitsune，工具目录内运行 `kitsune-env/bin/kitsune-bridge stop`。执行 `codex mcp remove kitsune` 和 `codex mcp remove wayland-mcp`，退出相关会话后移走上述三个技能、三个 `~/.local/bin/` 入口和工具目录。仅撤销 `~/.codex/AGENTS.md` 对应段落，保留其他规则、用户资料、`~/.kitsune/` 及共用依赖。OCR 缓存确认无其他引用后再处理。
 
 ## 维护与清理
@@ -340,3 +344,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L4 ← L3/L5/L6 · 普通 GNOME | Choose Life 图库、双配色 Shell 和 Super+Enter 的 Kitty 专属配色 | 见 [Choose Life](#choose-life) | 实机回读壁纸和终端命令，独立会话验证扩展与应用。主会话扩展待重登，Niri 仅静态验证 | `~/ai-dojo/choose-life/choose-life rollback` |
 | 2026-12-22 | L4 → L5/L6 · 普通 GNOME | 00 铁路常驻、9 张新剧照、输入法双配色、Kitty ASCII 欢迎页 | 见 [Choose Life](#choose-life) 和 [双桌面终端](#双桌面终端) | 壁纸和双桌面终端选择已回读，隔离会话验证候选框、字符画及回滚。主会话配色待重登 | 项目 rollback，旧图库和配置在项目 `backups/stills/` |
 | 2026-12-22 | L4 → L5/L6 · 普通 GNOME | 13 锁屏、候选框褪色橙、Kitty 半透明与左 Alt+V 图文分流 | 见 [Choose Life](#choose-life) 和 [双桌面终端](#双桌面终端) | 实机 Kimpanel 活动，xremap 已重载。独立会话验视觉、图文分流和回滚。锁屏待重登，实键待测 | 项目 rollback，改动前原件在 backups/lock |
+| 2026-12-22 | L6 → L5/L4/L3 · 当前用户两桌面 | Codex 自动识别 GNOME 和 Niri，默认保留独立桌面 | 见 Codex 浏览器与桌面操作，工具目录 wayland-guard | 嵌套 Niri 和隔离 GNOME 已测，主桌面扩展和共享待验 | 停用 Desktop Control，恢复 rollback-gnome-20261222 |
