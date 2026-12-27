@@ -8,7 +8,7 @@
 
 本机配置总目录为 `~/ai-dojo/awsome-chichu-CachyOS/`。本仓库位于其中的 `chichu-niri/`。同级还有 `chichu-gnome/`、`chichu-fan/` 和 `desktop-tools/`，详见[目录与回退](MY_LINUX_CONFIG.md#维护与清理)。
 
-Codex 默认使用无窗口 Sway 后台，可指定前台。操作主桌面时按会话选用 Niri IPC 或 GNOME Shell 与 Portal。[查看验证范围和回退](MY_LINUX_CONFIG.md#习惯对照表)。
+Codex 默认旁观独立 Sway 桌面，可指定前台。操作主桌面时按会话选用 Niri IPC 或 GNOME Shell 与 Portal。[查看验证范围和回退](MY_LINUX_CONFIG.md#习惯对照表)。
 
 ## 想改哪里
 

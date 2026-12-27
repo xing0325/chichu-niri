@@ -40,7 +40,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 | 习惯与验收动作 | 层与范围 | niri+DMS | GNOME |
 | --- | --- | --- | --- |
-| Codex 默认后台，可指定前台 | L6 → L5/L3 · 当前用户 | 后台 Sway 待此会话复测，前台 Niri IPC | 后台 Sway 已测。前台 host 选择已测，扩展未启用，Portal 键鼠待验 |
+| Codex 默认旁观，可指定前台 | L6 → L5/L4/L3 · 当前用户 | 嵌套 Niri 已测自动移到空工作区，保留原焦点。前台 Niri IPC | 旁观窗口与演示已测，工作区 9 自动归位待本人启用 Auto Move Windows。前台 Portal 待验 |
 | 左 Alt 复制粘贴，终端 Ctrl+C 仍可中断 | L5 → L6 分别适配 | xremap 按窗口分流，Alacritty 与 Obsidian 有例外 | Kitty 左 Alt+C 转 Ctrl+Shift+C，左 Alt+V 图片转 Ctrl+V，文本转 Ctrl+Shift+V。隔离测试通过，实键待测 |
 | 轻按 CapsLock 切中英，Shift 组合切大写 | L5 共用输入法 | xremap + Fcitx5 / WowType | Fcitx5 + Kimpanel，用户 IBus 会话单元已屏蔽 |
 | 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
@@ -205,9 +205,12 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **Zen 登录态**。将 [Kitsune v0.9.2](https://github.com/junyeong-nero/kitsune/releases/tag/v0.9.2) 的 Python 包和 packages/kitsune-browser-mcp 安装到工具目录 `kitsune-env/` 虚拟环境。Zen 从文件安装同版本签名 XPI，核对发布摘要和源码 signed 构建，脚本一致，清单仅末尾换行差异。扩展可自动更新，权限包括所有站点、Cookie、网络请求拦截、剪贴板、下载与浏览数据，历史和书签为可选项。只在任务需要时使用。桥接只监听本机回环，HTTP 检查 Host 与令牌，WebSocket 检查扩展来源，不能防范同账号程序或保证只有该扩展接入。实测普通未认证请求返回 401，错误 Host 返回 403。
 - **使用与限制**。`~/.local/bin/kitsune` 关闭脚本模式与站点助手，用户标签只读，锁定敏感操作询问，设置空闲 300 秒退出。Codex 只列出 15 个获准工具。用 `browser_tabs` 新开后台标签，`browser_snapshot` 定位后点击，原标签须交接。Zen 1.25b 实测扩展连接、本地两标签共享测试状态、DOM 点击和另一连接只读限制，未验证实际账号。检查连接用工具目录内 `kitsune-env/bin/kitsune-bridge status | jq '{status,extension_connected,extension_version}'`。
 - **桌面**。校验 [wayland-mcp v0.6.0](https://github.com/alex-oleshkevich/wayland-mcp/releases/tag/v0.6.0) 发布包 SHA-256 后安装到 `~/.local/bin/wayland-mcp`。先运行 `wayland-mcp doctor`。复用已有 wl-clipboard 和 ydotool，实测走原生 Wayland，无新增输入设备权限。OCR 首次按需下载模型到 `~/.cache/ocrs/`。主桌面截图成功，保留原有辅助功能关闭状态。当时未配置触控、无窗口沙盒或 GNOME 输入。
-- **12 月 28 日前后台选择（L6 → L5/L3，当前用户）**。新 Codex 连接按 `~/.codex/AGENTS.md` 和 `~/.codex/skills/desktop-use/SKILL.md` 默认后台。工具目录的 `wayland-guard` 调用 `background/bin/sway` 创建无窗口桌面，不新增登录选项或常驻服务。Arch 官方包验签后私有提取 Sway 1.12、wlroots 0.20.3、libliftoff 0.5.0 和 libdisplay-info 0.4.0，手动更新。会话通过独立 XWayland 兼容 X11。仅隔离交互，仍共享文件、网络和用户权限。
-- **操作**。同一连接先运行 doctor，后台用 sandbox_start 确认 sway 和 headless=true，再 target_select 选返回的 sandbox-*，doctor 复核后 app_launch。入口核对显示及控制连接，空桌面首次启动应用前用 Shift 初始化虚拟键盘。说“前台”时选 host 并复核 doctor，GNOME 仍需本人授权。切换控制目标不会迁移窗口。单实例应用可能唤起原窗口，先确认支持独立实例。保存后再 sandbox_stop 或断开连接，失败不自动转到前台。
+- **12 月 28 日旁观和前台（L6 → L5/L4/L3，当前用户）**。新 Codex 连接按 `~/.codex/AGENTS.md` 和 `~/.codex/skills/desktop-use/SKILL.md` 默认旁观。工具目录的 `wayland-guard` 调用 `background/bin/sway` 创建无窗口桌面，不新增登录选项或常驻服务。Arch 官方包验签后私有提取 Sway 1.12、wlroots 0.20.3、libliftoff 0.5.0 和 libdisplay-info 0.4.0，手动更新。会话通过独立 XWayland 兼容 X11。仅隔离交互，仍共享文件、网络和用户权限。
+- **操作**。同一连接先运行 doctor，旁观用 sandbox_start 确认 sway 和 headless=true，再 target_select 选返回的 sandbox-*，doctor 复核后 app_launch。入口核对显示及控制连接，空桌面首次启动应用前用 Shift 初始化虚拟键盘。说“前台”时选 host 并复核 doctor，GNOME 仍需本人授权。切换控制目标不会迁移窗口。单实例应用可能唤起原窗口，先确认支持独立实例。保存后再 sandbox_stop 或断开连接，失败不自动转到前台。
 - **实测与回退**。GNOME 下通过注册入口新建连接，GTK 的 Wayland 和 X11 窗口均通过 AT-SPI 查询、首字符输入、退格、截图、点击和清理。1280×800 空桌面两显示进程按比例分摊共享内存后合计约 35 MiB。拒绝未核验目标和覆盖显示地址。前后台切换已测，未直接读取宿主焦点，未测微信、主桌面键鼠或 Niri 登录会话下的新后台。工具目录 `background/README.md` 记录维护方法。回退从 `rollback-background-20261228/` 还原入口及两份规则，重启 Codex。
+- **AI 旁观**。工具目录的 `observer.py` 登记已核验的独立显示连接，`ai-observe` 用 grim 在内存中更新只读画面。应用菜单入口为 `~/.local/share/applications/local.CodexObserver.desktop`。可以提前打开，按编号选择任务。关闭窗口只隐藏画面。暂停会阻止该任务后续的桌面指令，已运行的程序仍会继续。实测画面变化、暂停拦截、恢复和会话清理。
+- **工作区**。普通 GNOME 有 9 个固定工作区。`org.gnome.shell.extensions.auto-move-windows` 的 application-list 已加入该应用的第 9 区规则。Auto Move Windows 未启用，可先在所需工作区手动打开。Niri 的 `~/.config/niri/cfg/rules.kdl` 对此窗口设置 open-focused false，查看器按进程和应用标识移到同屏最后一个空闲工作区。嵌套 Niri 已验证原窗口保留焦点，未切换登录桌面。仓库历史配置不含此规则。
+- **离线演示**。应用菜单 `local.CodexObserverDemo.desktop` 通过工具目录 `observe-demo`、`freefall-demo` 调用 `~/.local/opt/freefall-0.19.0/` 下的 [Freefall](https://github.com/colonelpanic8/freefall/releases/tag/v0.19.0)。这个非官方客户端由本人手动更新。已核对发布包 SHA-256，隔离 GNOME 实测启动与结束。演示断网，不接入个人目录、账号、主屏幕或麦克风，只演示标注。旁观与前台的使用及回退见工具目录 `OBSERVE.md`、`rollback-observe-20261228/`。
 - **历史验证（12 月 19 日嵌套 Niri）**。Codex 用工具目录 `wayland-guard` 包装标准输入输出，原版提供 43 个工具。使用 `~/.codex/skills/desktop-use/`，同连接依次 `sandbox_start`、`target_select`、`doctor` 核对目标、`app_launch`，最后 `sandbox_stop`。直接调用原程序默认指向主桌面，实测沙盒子程序还可能继承宿主 Niri 控制地址。包装器要求先选目标，并将子程序的 `NIRI_SOCKET` 指向沙盒自身，缺失时拒绝启动。嵌套 Niri 有可见窗口，隔离显示、会话总线和剪贴板，仍共享文件与网络。已实测拒绝未选目标的输入、沙盒 GTK 文本输入与退格、AT-SPI 控件查找、设值回读和点击、截图、英文识别定位、鼠标点击、剪贴板与停止清理。OCR 会错字，中文未验。
 - **原生窗口管理**。`~/.codex/skills/niri-ipc/` 通过 Niri 自带的进程通信接口操作。Niri 主桌面用 `niri msg -j windows` 和 `niri msg -j workspaces` 查询。沙盒内核对私有地址后实测按窗口 ID 聚焦、工作区切换、跨区移动、浮动切换与调宽，读取宽度为 520。未改快捷键或登录会话。
 - **12 月 22 日双桌面分派**。重启 Codex 后，工具目录的 `wayland-guard` 通过 `session_backend.py` 核对 Wayland 服务进程。Niri 继续使用原版，GNOME 使用同目录 `wayland-mcp-gnome --portal`。未知桌面停止。默认使用嵌套 Niri，必须明确选择目标。新连接实测未选目标时拒绝操作，嵌套会话正确选择原版，测试窗口截图、移动鼠标、输入回读和停止通过。未切换登录会话。
@@ -349,3 +352,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L4 → L5/L6 · 普通 GNOME | 13 锁屏、候选框褪色橙、Kitty 半透明与左 Alt+V 图文分流 | 见 [Choose Life](#choose-life) 和 [双桌面终端](#双桌面终端) | 实机 Kimpanel 活动，xremap 已重载。独立会话验视觉、图文分流和回滚。锁屏待重登，实键待测 | 项目 rollback，改动前原件在 backups/lock |
 | 2026-12-22 | L6 → L5/L4/L3 · 当前用户两桌面 | Codex 自动识别 GNOME 和 Niri，默认保留独立桌面 | 见 Codex 浏览器与桌面操作，工具目录 wayland-guard | 嵌套 Niri 和隔离 GNOME 已测，主桌面扩展和共享待验 | 停用 Desktop Control，恢复 rollback-gnome-20261222 |
 | 2026-12-28 | L6 → L5/L3 · 当前用户两桌面 | Computer Use 默认无窗口后台，可指定前台 | 工具目录 wayland-guard、background/ 和 desktop-use 规则 | GNOME 下两种显示协议的测试应用及目标切换通过，前台授权、微信及 Niri 登录环境待验 | rollback-background-20261228 |
+| 2026-12-28 | L6 → L5/L4/L3 · 当前用户两桌面 | 默认旁观，可选前台，增加暂停与 Freefall 离线标注 | 工具目录 OBSERVE.md、应用菜单、Niri rules.kdl | 画面、暂停恢复、隔离 GNOME 演示和嵌套 Niri 焦点通过。GNOME 自动移动未启用，在线功能未接入 | rollback-observe-20261228 |
