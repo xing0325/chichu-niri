@@ -56,7 +56,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | Super + Alt + L 锁屏，闲置后关屏 | L3 → L4，合盖另属 L1 | 闲置 150 秒播放 OLED 动画，300 秒 DMS 锁屏，锁后无输入 30 秒关屏，空框提交刷脸，填密码提交只验密码 | GNOME Shell 配合 GDM，待实测 |
 | Codex 浏览器与桌面操作 | L6 → L5/L3，当前用户 | 独立 Chromium 优先，登录态用 Zen，桌面用嵌套 Niri 和原生 IPC，见下文 | 浏览器配置共用，未实测。Niri IPC 不适用，未启用 Portal 控制 |
 | 默认浏览器与文件目录保持一致 | L6 共用 | Zen 与 XDG 目录，Super+B 单独开 Firefox | 共用 |
-| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine。系统整屏采集见下，会议端到端待测 | GNOME Portal，腾讯会议待测 |
+| 共享屏幕、远程串流 | L1 → L5 分别适配 | Tailscale、Niri 使用 GNOME 和 GTK Portal、Sunshine。系统整屏采集见下，会议端到端待测 | GNOME Portal，腾讯会议待测。局域网投屏见下，已验本机页面 |
 | 登录后启动 Karing | L5 → L6，依赖 L4 | 已验证登录自启 | 独立 karing-gnome.service 已启用，已有实例跳过，冷启动待测 |
 
 ## 切换桌面
@@ -163,6 +163,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，本次启动日志确认选中 Wayland 内屏，探测到 H.264、HEVC 和 AV1 的 NVENC 编码器。Moonlight 客户端串流仍待实测。
+- **局域网投屏（2026-12-28，L1 → L6，整机防火墙、当前用户应用）。** 本地项目 `~/ai-dojo/lan-cast/lan-cast.py` 可附加电脑 Wi-Fi IPv4 地址启动，虚拟网卡接管路由时需显式指定。Chromium 选择共享窗口，大屏浏览器收藏观看页。HTTP 明文，仅限可信网络。此次 GNOME 用临时用户服务 `lan-cast.service` 启动，停止用 `systemctl --user stop lan-cast`，未设自启。Niri 未测。UFW 曾拦截大屏请求，已核对 `/etc/ufw/user.rules` 持久规则，仅允许 wlan0 上指定来源到指定本机地址的 TCP 8765，地址变化或复用需复核。已验本机 HTTP 200，实屏待验。回退用 `sudo ufw status numbered` 核对来源、目标和接口，再用 `sudo ufw delete 编号` 移除对应项。
 - **Karing 登录自启（2026-12-13，L5 → L6，niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
 - **GNOME 登录自启（2026-12-22，L4 → L5 → L6）。** 普通 GNOME 通过 `gnome-session.target` 拉起 `~/.config/systemd/user/karing-gnome.service`，仅匹配 `XDG_CURRENT_DESKTOP=GNOME`。同用户已有 karing 时跳过，否则执行一次 `/usr/bin/karing`，退出不重启。服务校验和防重复测试通过，未重登。回退用 `systemctl --user disable karing-gnome.service`。
 - **代理与游戏。** Karing 用于规则分流，配置在 `~/.local/share/com.nebula.karing/`。Steam 和 CachyOS Proton 用于游戏，`~/.local/share/Steam/` 的清单包含《Raft》《只狼》《The Stanley Parable: Ultra Deluxe》等，也有 Proton Experimental 运行环境。
@@ -353,3 +354,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-22 | L6 → L5/L4/L3 · 当前用户两桌面 | Codex 自动识别 GNOME 和 Niri，默认保留独立桌面 | 见 Codex 浏览器与桌面操作，工具目录 wayland-guard | 嵌套 Niri 和隔离 GNOME 已测，主桌面扩展和共享待验 | 停用 Desktop Control，恢复 rollback-gnome-20261222 |
 | 2026-12-28 | L6 → L5/L3 · 当前用户两桌面 | Computer Use 默认无窗口后台，可指定前台 | 工具目录 wayland-guard、background/ 和 desktop-use 规则 | GNOME 下两种显示协议的测试应用及目标切换通过，前台授权、微信及 Niri 登录环境待验 | rollback-background-20261228 |
 | 2026-12-28 | L6 → L5/L4/L3 · 当前用户两桌面 | 默认旁观，可选前台，增加暂停与 Freefall 离线标注 | 工具目录 OBSERVE.md、应用菜单、Niri rules.kdl | 画面、暂停恢复、隔离 GNOME 演示和嵌套 Niri 焦点通过。GNOME 自动移动未启用，在线功能未接入 | rollback-observe-20261228 |
+| 2026-12-28 | L1 → L6 · 整机及当前用户 | 局域网投屏仅放行指定大屏 | `/etc/ufw/user.rules`、`~/ai-dojo/lan-cast/` | 已核对持久规则和 GNOME 本机观看页，实屏及 Niri 待验 | 停临时服务，按编号撤销对应 UFW 规则 |
