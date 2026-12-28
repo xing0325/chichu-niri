@@ -170,6 +170,8 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ### 其他电源、远程与应用设置
 
+- **微信（2026-12-28，L6 ← L4，当前用户两桌面共用）**。在应用菜单搜「微信」「WeChat」或「weixin」。`~/.local/share/applications/wechat.desktop` 调用 `~/.local/opt/wechat/launch`，图标和程序均来自腾讯 Linux 4.1.13 x86_64 AppImage。下载件与官网文件 SHA-256 一致，校验内包后解包到用户目录，未运行系统安装脚本。需手动更新。菜单索引和隔离 Sway 下的 Wayland 窗口已验证，主会话、登录和音视频未测。回退可移走菜单文件和程序目录，保留个人数据与 `~/Downloads/WeChatLinux_x86_64.AppImage`。
+
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，12 月 28 日 `app-dev.lizardbyte.app.Sunshine.service` 的启动日志显示 NVENC 探测失败，已找到 H.264、HEVC、AV1 的 VA-API 硬件编码器。
@@ -374,3 +376,4 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-28 | L1 · 整机 | 删除大屏访问旧网页投屏的 TCP 8765 放行规则 | `/etc/ufw/user.rules` | 已核对规则不存在 | 需要网页投屏时重新放行指定大屏 |
 | 2026-12-28 | L4 ← L5 · 当前用户 GNOME | 修补搜索框退格和回车失效 | `~/.local/share/gnome-shell/extensions/search-focus-fix@local/` | 隔离会话复现并对照通过，主会话待重登 | 停用扩展并删除目录，见 [GNOME 搜索框补丁](#gnome-搜索框补丁) |
 | 2026-12-28 | L5 · 当前用户，两桌面共用 | WowType 打开 in=ing 模糊音 | `~/.config/fcitx5/conf/wowtype.conf` | 隔离 Fcitx5 用 31 个词句对照，运行中的设置已回读，日常使用待观察 | 在 WowType 设置关闭模糊音，或删除该文件的 Fuzzy 各行后重载 |
+| 2026-12-28 | L6 ← L4 · 当前用户两桌面 | 加入微信 4.1.13 菜单入口 | `~/.local/opt/wechat/`、`~/.local/share/applications/wechat.desktop` | 搜索与隔离启动通过，未登录 | 移走入口和程序目录，保留下载原件 |
