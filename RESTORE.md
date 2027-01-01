@@ -88,6 +88,16 @@
 
 `acer-wmi-predator.conf`、ASense 和 chichu-fan（风扇）、`howdy/config.ini` 里的红外摄像头路径、`dms-keys.kdl` 里的 `intel_backlight`、`system/etc/default/limine` 等引导配置。换了机器先别放。
 
-## 不在这里的东西
+## 东西都存在哪
 
-密钥和登录状态、代理订阅、人脸模板、输入法词库和输入历史、Wi-Fi 配置、个人笔记。投屏脚本里的 Wi-Fi 标识和大屏名称换成了 `<填…>` 占位符。
+这台 Acer 的内容分在三个仓库，外加原本就有自己仓库的项目。
+
+| 找什么 | 去哪 |
+| --- | --- |
+| 配置、快捷键、脚本、工具、软件清单 | 本仓库 |
+| 主题、壁纸、配色 | [choose-life](https://github.com/xing0325/choose-life) |
+| Linux 上的 Obsidian 笔记、打字冥想原型和记录、视频转写脚本、Codex 对话、输入法个人词库、早期草稿和核验报告 | [chichu-linux-private](https://github.com/xing0325/chichu-linux-private)（私有，只有本人登录后能打开，里面的 README 写了每样怎么放回去） |
+| 打字冥想插件 | [bpmmeditate](https://github.com/xing0325/bpmmeditate) |
+| 量化终端 | [quant-terminal](https://github.com/xing0325/quant-terminal)、[quant-terminal-design](https://github.com/xing0325/quant-terminal-design) |
+
+哪里都没存：密码和登录状态、代理订阅、人脸模板、Wi-Fi 配置、输入法逐字历史、微信聊天记录、游戏存档、量化终端的 `.env`、行情数据和 SDK。投屏脚本里的 Wi-Fi 标识和大屏名称换成了 `<填…>` 占位符。

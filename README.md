@@ -12,7 +12,7 @@ Codex 默认旁观独立 Sway 桌面，可指定前台。操作主桌面时按�
 
 ## 换到新机器
 
-这台 Acer 在 2027-01-01 交还前，把实际在用的配置整份存了进来。**从 [RESTORE.md](RESTORE.md) 开始**，里面有仓库和实机的对应关系、恢复步骤，以及哪些只适合这台机器。主题和壁纸在 [choose-life](https://github.com/xing0325/choose-life)。
+这台 Acer 在 2027-01-01 交还前，把实际在用的配置整份存了进来。**从 [RESTORE.md](RESTORE.md) 开始**，里面有仓库和实机的对应关系、恢复步骤，以及哪些只适合这台机器。主题和壁纸在 [choose-life](https://github.com/xing0325/choose-life)。笔记、记录、对话等私人内容在私有仓库 [chichu-linux-private](https://github.com/xing0325/chichu-linux-private)。**忘了东西放哪，看[存放索引](RESTORE.md#东西都存在哪)。**
 
 `config/` 对应 `~/.config`，`local/` 对应 `~/.local`，`system/` 对应根目录，[tools/](tools/README.md) 是自己写的工具，[legacy/](legacy/README.md) 是退役方案。
 
