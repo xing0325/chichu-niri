@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/wayland-sessions/niri.desktop
+
+[Action]
+Description = Keep only the working niri+DMS session
+When = PostTransaction
+Exec = /usr/bin/mv -f /usr/share/wayland-sessions/niri.desktop /usr/share/wayland-sessions/niri.desktop.disabled

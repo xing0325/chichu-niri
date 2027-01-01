@@ -1,0 +1,5 @@
+#!/bin/bash
+case "$XDG_CURRENT_DESKTOP" in
+ niri*) exec niri msg action toggle-overview ;;
+ *GNOME*) exec ydotool key 125:1 24:1 24:0 125:0 ;;
+esac

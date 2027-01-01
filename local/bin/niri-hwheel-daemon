@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""
+Niri horizontal wheel daemon for MX Master 4.
+
+Intercepts REL_HWHEEL / REL_HWHEEL_HI_RES from JuhRadial Virtual Mouse
+(or MX Master 4 directly if juhradiald is not running) and converts them into
+niri focus-column-left / focus-column-right actions when locked, while passing
+all other events (including vertical scroll REL_WHEEL / REL_WHEEL_HI_RES)
+through untouched.
+
+This completely avoids niri's bare horizontal-wheel binding bug (#1584/#3263)
+that inhibits unmodified vertical scrolling.
+"""
+
+import fcntl
+import glob
+import os
+import select
+import signal
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+# === Tunable settings ===
+COOLDOWN_SEC = 0.26        # Minimum interval between column switches (seconds)
+HI_RES_THRESHOLD = 270     # 120 units per detent, require 2.25 for a column switch
+ACCUM_RESET_SEC = 0.25     # Clear partial wheel accumulation after pause
+INVERT_SCROLL = False      # Set True if horizontal scroll direction feels reversed
+# ========================
+
+STATE_FILE = Path.home() / ".cache" / "niri-wheel-lock.state"
+VIRTUAL_NAME = "Niri HWheel Mouse"
+
+# Linux input constants (x86_64)
+EV_SYN = 0x00
+EV_KEY = 0x01
+EV_REL = 0x02
+
+REL_X = 0x00
+REL_Y = 0x01
+REL_HWHEEL = 0x06
+REL_WHEEL = 0x08
+REL_WHEEL_HI_RES = 0x0B
+REL_HWHEEL_HI_RES = 0x0C
+
+BTN_MOUSE_CODES = list(range(0x110, 0x118))  # BTN_LEFT..BTN_TASK
+REL_CODES = [REL_X, REL_Y, REL_HWHEEL, REL_WHEEL, REL_WHEEL_HI_RES, REL_HWHEEL_HI_RES]
+
+# ioctl constants for x86_64
+# _IOW('E', 0x90, int)
+EVIOCGRAB = 0x40044590
+# _IO('U', 1) / _IO('U', 2)
+UI_DEV_CREATE = 0x5501
+UI_DEV_DESTROY = 0x5502
+# _IOW('U', 3, struct uinput_setup [92 bytes])
+UI_DEV_SETUP = 0x405C5503
+# _IOW('U', 100/101/102, int)
+UI_SET_EVBIT = 0x40045564
+UI_SET_KEYBIT = 0x40045565
+UI_SET_RELBIT = 0x40045566
+
+EVENT_STRUCT = struct.Struct("llHHi")
+EVENT_SIZE = EVENT_STRUCT.size  # 24 bytes on x86_64
+
+running = True
+locked = True
+reload_state_flag = False
+
+
+def read_locked_state() -> bool:
+    try:
+        val = STATE_FILE.read_text(encoding="utf-8").strip().lower()
+        return val != "unlocked"
+    except FileNotFoundError:
+        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        STATE_FILE.write_text("locked\n", encoding="utf-8")
+        return True
+    except Exception:
+        return True
+
+
+def handle_sigterm(_signum, _frame):
+    global running
+    running = False
+
+
+def handle_sigusr1(_signum, _frame):
+    global reload_state_flag
+    reload_state_flag = True
+
+
+def create_uinput_mouse() -> int:
+    fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
+    try:
+        fcntl.ioctl(fd, UI_SET_EVBIT, EV_SYN)
+        fcntl.ioctl(fd, UI_SET_EVBIT, EV_KEY)
+        fcntl.ioctl(fd, UI_SET_EVBIT, EV_REL)
+        for key in BTN_MOUSE_CODES:
+            fcntl.ioctl(fd, UI_SET_KEYBIT, key)
+        for rel in REL_CODES:
+            fcntl.ioctl(fd, UI_SET_RELBIT, rel)
+
+        # struct uinput_setup: struct input_id (4*u16), char name[80], u32 ff_effects_max
+        name_bytes = VIRTUAL_NAME.encode("utf-8")[:79].ljust(80, b"\x00")
+        setup = struct.pack("=HHHH80sI", 0x03, 0x1234, 0x5679, 0x0001, name_bytes, 0)
+        fcntl.ioctl(fd, UI_DEV_SETUP, setup)
+        fcntl.ioctl(fd, UI_DEV_CREATE)
+        return fd
+    except Exception:
+        os.close(fd)
+        raise
+
+
+def destroy_uinput(fd: int):
+    try:
+        fcntl.ioctl(fd, UI_DEV_DESTROY)
+    except Exception:
+        pass
+    try:
+        os.close(fd)
+    except Exception:
+        pass
+
+
+def find_target_event_device():
+    """Prefer JuhRadial Virtual Mouse; fallback to MX Master 4 if juhradiald is inactive."""
+    juhradial_dev = None
+    mx_dev = None
+    for name_path in sorted(glob.glob("/sys/class/input/event*/device/name")):
+        try:
+            name = Path(name_path).read_text(encoding="utf-8", errors="ignore").strip()
+        except Exception:
+            continue
+        if name == VIRTUAL_NAME:
+            continue
+        ev_name = Path(name_path).parts[4]  # eventXX
+        dev_path = f"/dev/input/{ev_name}"
+        if name == "JuhRadial Virtual Mouse":
+            juhradial_dev = (dev_path, name)
+            break
+        if "MX Master 4" in name and "Keyboard" not in name:
+            mx_dev = (dev_path, name)
+    return juhradial_dev or mx_dev
+
+
+def find_niri_socket():
+    env_sock = os.environ.get("NIRI_SOCKET")
+    if env_sock and os.path.exists(env_sock):
+        return env_sock
+    socks = sorted(glob.glob(f"/run/user/{os.getuid()}/niri.*.sock"))
+    return socks[0] if socks else None
+
+
+def trigger_niri_column(direction: str):
+    if INVERT_SCROLL:
+        action = "focus-column-left" if direction == "right" else "focus-column-right"
+    else:
+        action = "focus-column-right" if direction == "right" else "focus-column-left"
+    env = os.environ.copy()
+    sock = find_niri_socket()
+    if sock:
+        env["NIRI_SOCKET"] = sock
+    try:
+        subprocess.Popen(
+            ["niri", "msg", "action", action],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception as exc:
+        print(f"niri-hwheel-daemon: failed to invoke niri msg: {exc}", file=sys.stderr, flush=True)
+
+
+def run_bridge(dev_path: str, dev_name: str, ufd: int):
+    global locked, reload_state_flag
+    ev_fd = os.open(dev_path, os.O_RDONLY | os.O_NONBLOCK)
+    grabbed = False
+    try:
+        fcntl.ioctl(ev_fd, EVIOCGRAB, 1)
+        grabbed = True
+        print(f"niri-hwheel-daemon: grabbed {dev_path} ({dev_name}), locked={locked}", flush=True)
+
+        accum = 0
+        last_wheel_ts = 0.0
+        last_trigger_ts = 0.0
+        saw_hires = False
+        has_forwarded_in_frame = False
+
+        while running:
+            if reload_state_flag:
+                reload_state_flag = False
+                locked = read_locked_state()
+                accum = 0
+                print(f"niri-hwheel-daemon: state updated locked={locked}", flush=True)
+
+            rlist, _, _ = select.select([ev_fd], [], [], 0.5)
+            if not rlist:
+                # If we fell back to raw MX Master 4 while juhradiald was down,
+                # yield as soon as JuhRadial Virtual Mouse comes online.
+                if dev_name != "JuhRadial Virtual Mouse":
+                    found = find_target_event_device()
+                    if found and found[1] == "JuhRadial Virtual Mouse":
+                        print("niri-hwheel-daemon: switching to JuhRadial Virtual Mouse", flush=True)
+                        return
+                continue
+
+            try:
+                data = os.read(ev_fd, EVENT_SIZE * 64)
+            except BlockingIOError:
+                continue
+            except OSError:
+                return
+
+            if not data:
+                return
+
+            out_buf = bytearray()
+            now = time.monotonic()
+
+            for offset in range(0, len(data) - (len(data) % EVENT_SIZE), EVENT_SIZE):
+                chunk = data[offset : offset + EVENT_SIZE]
+                _sec, _usec, ev_type, ev_code, ev_val = EVENT_STRUCT.unpack(chunk)
+
+                if locked and ev_type == EV_REL and ev_code in (REL_HWHEEL, REL_HWHEEL_HI_RES):
+                    if now - last_trigger_ts < COOLDOWN_SEC:
+                        # Drop residual wheel momentum during cooldown so one flick won't double-jump
+                        accum = 0
+                        continue
+
+                    if now - last_wheel_ts > ACCUM_RESET_SEC:
+                        accum = 0
+                    last_wheel_ts = now
+
+                    if ev_code == REL_HWHEEL_HI_RES:
+                        saw_hires = True
+                        accum += ev_val
+                        if abs(accum) >= HI_RES_THRESHOLD:
+                            trigger_niri_column("right" if accum > 0 else "left")
+                            last_trigger_ts = now
+                            accum = 0
+                    elif ev_code == REL_HWHEEL and not saw_hires:
+                        if ev_val != 0:
+                            trigger_niri_column("right" if ev_val > 0 else "left")
+                            last_trigger_ts = now
+                    continue
+
+                if ev_type == EV_SYN:
+                    if has_forwarded_in_frame:
+                        out_buf.extend(chunk)
+                        has_forwarded_in_frame = False
+                else:
+                    out_buf.extend(chunk)
+                    has_forwarded_in_frame = True
+
+            if out_buf:
+                try:
+                    os.write(ufd, out_buf)
+                except OSError:
+                    pass
+    finally:
+        if grabbed:
+            try:
+                fcntl.ioctl(ev_fd, EVIOCGRAB, 0)
+            except Exception:
+                pass
+        try:
+            os.close(ev_fd)
+        except Exception:
+            pass
+        print(f"niri-hwheel-daemon: released {dev_path}", flush=True)
+
+
+def main():
+    global locked
+    signal.signal(signal.SIGTERM, handle_sigterm)
+    signal.signal(signal.SIGINT, handle_sigterm)
+    signal.signal(signal.SIGUSR1, handle_sigusr1)
+    signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+
+    locked = read_locked_state()
+    ufd = create_uinput_mouse()
+    try:
+        while running:
+            target = find_target_event_device()
+            if not target:
+                time.sleep(1.0)
+                continue
+            dev_path, dev_name = target
+            try:
+                run_bridge(dev_path, dev_name, ufd)
+            except OSError as exc:
+                print(f"niri-hwheel-daemon: device error on {dev_path}: {exc}", file=sys.stderr, flush=True)
+            if running:
+                time.sleep(0.5)
+    finally:
+        destroy_uinput(ufd)
+
+
+if __name__ == "__main__":
+    main()

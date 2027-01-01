@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+# Restrict the offline demo to the private Wayland output of this guard.
+case ${XDG_RUNTIME_DIR:-} in "$HOME"/.local/share/wayland-mcp/sandboxes/sandbox-*/runtime) ;; *) exit 64;; esac
+[[ ${WAYLAND_DISPLAY:-} == "$XDG_RUNTIME_DIR"/wayland-* && -S $WAYLAND_DISPLAY && ${SWAYSOCK:-} == "$XDG_RUNTIME_DIR"/sway-ipc.* && -S $SWAYSOCK ]] || exit 65
+exec /usr/bin/bwrap --unshare-all --die-with-parent --new-session --clearenv \
+ --ro-bind /usr /usr --symlink usr/lib /lib64 --symlink usr/lib /lib --symlink usr/bin /bin \
+ --ro-bind "$HOME/.local/opt/freefall-0.19.0" /opt/ff --ro-bind /etc/fonts /etc/fonts \
+ --tmpfs /tmp --proc /proc --dev /dev --dir /run/demo --dir /tmp/home --chdir /tmp/home \
+ --ro-bind "$WAYLAND_DISPLAY" /run/demo/wayland-0 \
+ --setenv HOME /tmp/home --setenv PATH /opt/ff:/usr/bin --setenv XDG_RUNTIME_DIR /run/demo \
+ --setenv WAYLAND_DISPLAY wayland-0 --setenv XDG_CURRENT_DESKTOP sway --setenv XDG_SESSION_TYPE wayland \
+ /opt/ff/freefall --mode linux --demo

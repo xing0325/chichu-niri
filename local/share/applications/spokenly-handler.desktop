@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Spokenly
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/spokenly
+Exec="/home/chichu/.local/opt/spokenly/Spokenly_1.5.10_amd64.AppImage" %u

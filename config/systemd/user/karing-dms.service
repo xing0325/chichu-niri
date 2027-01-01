@@ -1,0 +1,14 @@
+[Unit]
+Description=Launch Karing once on Niri + DMS login
+ConditionEnvironment=XDG_CURRENT_DESKTOP=niri
+PartOf=graphical-session.target
+After=dms.service graphical-session.target
+
+[Service]
+Type=exec
+ExecCondition=/bin/sh -c '! /usr/bin/pgrep -u %U -x karing >/dev/null'
+ExecStart=/usr/bin/karing
+Restart=no
+
+[Install]
+WantedBy=graphical-session.target

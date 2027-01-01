@@ -1,0 +1,61 @@
+--- a/src/wayland.rs
++++ b/src/wayland.rs
+@@ -218,7 +218,7 @@
+         (f, w, h, w * 4)
+     } else {
+         let mgr: zwlr_screencopy_manager_v1::ZwlrScreencopyManagerV1 = globals.bind(&qh, 1..=3, ())
+-            .map_err(|_| "neither ext-image-copy-capture nor zwlr_screencopy_manager_v1 advertised; native capture unsupported on this target (portal capture is a separate, consented path)".to_string())?;
++            .map_err(|_| "ext-image-copy-capture and zwlr_screencopy_manager_v1 not advertised; native capture unsupported on this target (portal capture is a separate, consented path)".to_string())?;
+         wlr_frame = Some(mgr.capture_output(if cursor { 1 } else { 0 }, &wl_out, &qh, ()));
+         queue.roundtrip(&mut state).map_err(|e| format!("capture roundtrip: {e}"))?;
+         let info = state.buffer_info.ok_or("compositor sent no screencopy buffer info (failed or unsupported)")?;
+--- a/src/portal_session.rs
++++ b/src/portal_session.rs
+@@ -5,7 +5,7 @@
+ //! via uinput or any other mechanism, and never retried automatically.
+ use crate::wayland::TargetSpec;
+ use ashpd::desktop::{
+-    clipboard::{Clipboard, RequestClipboardOptions, SetSelectionOptions},
++    clipboard::{Clipboard, SetSelectionOptions},
+     remote_desktop::{DeviceType, RemoteDesktop, SelectDevicesOptions, StartOptions},
+     screencast::{CursorMode, OpenPipeWireRemoteOptions, Screencast, SelectSourcesOptions, SourceType},
+     PersistMode, CreateSessionOptions, Session,
+@@ -197,13 +197,9 @@
+     };
+     let clipboard_proxy = Clipboard::with_connection(conn.clone()).await;
+     let rest = async {
+-        // RequestClipboard must precede Start. Failure only disables the clipboard (capture/input unaffected).
+-        let mut clip_err: Option<String> = match &clipboard_proxy {
+-            Ok(c) => c.request(&session, RequestClipboardOptions::default()).await.err().map(|e| format!("RequestClipboard: {e}")),
+-            Err(e) => Some(format!("Clipboard portal: {e}")),
+-        };
++        let mut clip_err = Some(String::from("Clipboard disabled by local policy"));
+         remote.select_devices(&session, SelectDevicesOptions::default()
+-            .set_devices(DeviceType::Keyboard | DeviceType::Pointer | DeviceType::Touchscreen))
++            .set_devices(DeviceType::Keyboard | DeviceType::Pointer))
+             .await.map_err(|e| format!("portal SelectDevices: {e}"))?
+             .response().map_err(|e| format!("portal SelectDevices response: {e}"))?;
+         cast.select_sources(&session, SelectSourcesOptions::default()
+--- a/src/server.rs
++++ b/src/server.rs
+@@ -1180,6 +1180,20 @@
+         Ok(json_result(&serde_json::json!({"released": released, "target": target.id})))
+     }
+ 
++    #[tool(description = "Finish GNOME host control, release held input and disconnect Portal. Does not open a session.", annotations(destructive_hint = true))]
++    async fn portal_close(&self) -> Result<CallToolResult, ErrorData> {
++        let target = self.active_target(None)?;
++        if target.id != "host" { return Err(err("Only available on the host")); }
++        let device = self.inputs.lock().unwrap().remove(&target.id);
++        let portal = self.portals.lock().unwrap().remove(&target.id);
++        let existed = portal.is_some();
++        tokio::task::spawn_blocking(move || {
++            if let Some(d) = device { let _ = lock_unpoisoned(&d).release_all(); }
++            if let Some(h) = portal { h.shutdown(); }
++        }).await.map_err(|e| err(e.to_string()))?;
++        Ok(json_result(&serde_json::json!({"disconnect_requested": existed})))
++    }
++
+     /// Bounded pause.
+     #[tool(description = "Wait for a bounded duration (max 60s).", annotations(read_only_hint = false, destructive_hint = false, idempotent_hint = true))]
+     async fn wait(&self, Parameters(p): Parameters<WaitParams>) -> Result<CallToolResult, ErrorData> {

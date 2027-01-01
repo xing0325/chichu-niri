@@ -1,0 +1,15 @@
+# niri-screensaver configuration (OLED Care / Omarchy style)
+# Edit ~/.config/niri-screensaver/logo.txt to customize the ASCII logo.
+
+FRAME_RATE=120
+ALACRITTY_CONFIG="$HOME/.config/niri-screensaver/alacritty-screensaver.toml"
+SHOW_CLOCK=false
+SHOW_NOW_PLAYING=false
+CURSOR_HIDE=true
+CURSOR_WARP=false
+DISMISS_ON_KEY=true
+RANDOM_LOGO=false
+LOGO_FILE="$HOME/.config/niri-screensaver/logo.txt"
+EXCLUDE_EFFECTS="dev_worm"
+FADE_IN_EFFECT=""
+FADE_OUT_EFFECT=""

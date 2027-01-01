@@ -1,0 +1,52 @@
+#!/usr/bin/python -I
+"""Open a short, offline Freefall demonstration on a disposable Sway output."""
+import json, subprocess, time
+from pathlib import Path
+from itertools import count
+
+base=Path(__file__).resolve().parent
+p=subprocess.Popen([base/'wayland-guard'],stdin=-1,stdout=-1,text=True)
+ids=count(1)
+def request(method,params):
+    req=dict(jsonrpc='2.0',method=method,params=params)
+    if not method.startswith('notifications/'):
+        req['id']=next(ids)
+    print(json.dumps(req),file=p.stdin,flush=True)
+    if 'id' not in req:return
+    for line in p.stdout:
+        reply=json.loads(line)
+        if reply.get('id')!=req['id']: continue
+        if 'error' in reply or reply['result'].get('isError'):
+            raise RuntimeError('Desktop request rejected')
+        if method=='tools/call':
+            return json.loads(reply['result']['content'][0]['text'])
+        return
+    raise RuntimeError('Desktop disconnected')
+
+def call(name,**args):
+    return request('tools/call',dict(name=name,arguments=args))
+
+target=None
+try:
+    request('initialize',dict(protocolVersion='2025-03-26',capabilities={},clientInfo=dict(name='observer-demo',version='1')))
+    request('notifications/initialized',{})
+    call('doctor')
+    info=call('sandbox_start',width=1280,height=720)
+    target=info['target']
+    if not info['compositor']['headless'] or not target.startswith('sandbox-'):
+        raise RuntimeError('Private output required')
+    sel=call('target_select',target=target)
+    doc=call('doctor')
+    if sel['active_target']!=target or doc['checks'][0]['detail']['target']!=target:
+        raise RuntimeError('Target mismatch')
+    if doc['observer']['launch']=='menu':
+        subprocess.Popen([base/'ai-observe','--auto'],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,start_new_session=True)
+    result=call('app_launch',argv=[str(base/'freefall-demo')],wait_ms=600)
+    if result['status']!='running':raise RuntimeError('Offline demo failed')
+    time.sleep(18)
+finally:
+    try:
+        if target: call('sandbox_stop',target=target)
+    finally:
+        p.stdin.close()
+        p.wait(timeout=25)

@@ -1,0 +1,146 @@
+#!/usr/bin/python -I
+import os,sys,time,subprocess,threading
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from observer import ROOT, APP, source, place_niri
+from session_backend import desktop
+import gi
+gi.require_version('Gtk','3.0')
+gi.require_version('PangoCairo','1.0')
+from gi.repository import Gtk, Gdk, GLib, Gio, GdkPixbuf
+
+auto='--auto' in sys.argv
+GLib.set_prgname(APP)
+GLib.set_application_name('AI 旁观')
+os.environ['GDK_BACKEND']='wayland'
+app=Gtk.Application(application_id=APP,flags=Gio.ApplicationFlags.FLAGS_NONE)
+
+class Observer:
+    def __init__(self, app):
+        self.window=Gtk.ApplicationWindow(application=app,title='AI 旁观')
+        self.window.set_default_size(960,640)
+        self.window.set_focus_on_map(False)
+        header=Gtk.HeaderBar(title='AI 旁观',show_close_button=True)
+        self.window.set_titlebar(header)
+        self.select=Gtk.ComboBoxText()
+        self.select.connect('changed',self.changed)
+        header.pack_start(self.select)
+        self.button=Gtk.Button(label='暂停操作')
+        self.button.connect('clicked',self.pause)
+        header.pack_end(self.button)
+        self.area=Gtk.DrawingArea()
+        self.area.connect('draw',self.draw)
+        self.window.add(self.area)
+        self.frame=None
+        self.path=None
+        self.paths=[]
+        self.busy=False
+        self.next_frame=0
+        self.notice='等待旁观任务 · 可先切回其他工作区'
+        self.header=header
+        self.refresh()
+        self.window.show_all()
+        self.area.add_tick_callback(self.tick)
+        GLib.timeout_add(600,self.refresh)
+        if auto and desktop()=='niri':
+            GLib.timeout_add(320,self.niri)
+
+    def niri(self):
+        try:
+            if place_niri(): return False
+        except Exception: pass
+        self.header.set_subtitle('未找到空工作区，请手动移动此窗口')
+        return False
+
+    def refresh(self):
+        paths=sorted(ROOT.glob('sandbox-*.json'))
+        if paths != self.paths:
+            previous=self.path
+            self.paths=paths
+            self.select.remove_all()
+            for i,path in enumerate(paths):
+                self.select.append(str(path),'任务 '+path.stem[8:])
+            if paths:
+                self.select.set_active(paths.index(previous) if previous in paths else 0)
+            else:
+                self.changed(self.select)
+                if auto and previous:
+                    self.window.close()
+                    return False
+        self.update_button()
+        return True
+
+    def changed(self,combo):
+        self.path=Path(combo.get_active_id()) if combo.get_active_id() else None
+        self.frame=None
+        self.notice='正在连接独立桌面…' if self.path else '等待旁观任务 · 可先切回其他工作区'
+        self.area.queue_draw()
+        self.update_button()
+
+    def update_button(self):
+        self.button.set_sensitive(bool(self.path))
+        paused=self.path and self.path.with_suffix('.pause').exists()
+        self.button.set_label('继续操作' if paused else '暂停操作')
+        self.header.set_subtitle('已暂停后续桌面指令' if paused else ('实时画面 · 只读' if self.path else '未连接'))
+
+    def pause(self,*_):
+        if not self.path or not self.path.is_file():return
+        flag=self.path.with_suffix('.pause')
+        if flag.exists():flag.unlink(missing_ok=True)
+        else:flag.touch(mode=0o600)
+        self.update_button()
+
+    def tick(self,area,clock):
+        now=time.monotonic()
+        if self.path and not self.busy and now>=self.next_frame:
+            self.busy=True
+            self.next_frame=now+.16
+            threading.Thread(target=self.capture,args=(self.path,),daemon=True).start()
+        return True
+
+    def capture(self,path):
+        frame=None
+        try:
+            way=source(path)
+            env=dict(XDG_RUNTIME_DIR=str(way.parent),WAYLAND_DISPLAY=str(way),PATH='/usr/bin')
+            data=subprocess.check_output(['/usr/bin/grim','-c','-t','ppm','-'],env=env,
+                                         timeout=2,stderr=subprocess.DEVNULL)
+            loader=GdkPixbuf.PixbufLoader.new_with_type('pnm')
+            loader.write(data)
+            loader.close()
+            frame=loader.get_pixbuf()
+        except (OSError,ValueError,KeyError,subprocess.SubprocessError,GLib.Error): pass
+        finally: GLib.idle_add(self.ready,path,frame)
+
+    def ready(self,path,frame):
+        self.busy=False
+        if path==self.path:
+            self.frame=frame
+            self.notice='连接中断 · 等待独立桌面'
+            if not frame:self.next_frame=time.monotonic()+1
+            self.area.queue_draw()
+        return False
+
+    def draw(self,area,cr):
+        w,h=area.get_allocated_width(),area.get_allocated_height()
+        cr.set_source_rgb(.055,.065,.08)
+        cr.paint()
+        if self.frame:
+            fw,fh=self.frame.get_width(),self.frame.get_height()
+            scale=min(w/fw,h/fh)
+            cr.translate((w-fw*scale)/2,(h-fh*scale)/2)
+            cr.scale(scale,scale)
+            Gdk.cairo_set_source_pixbuf(cr,self.frame,0,0)
+            cr.paint()
+        else:
+            from gi.repository import PangoCairo
+            layout=area.create_pango_layout(self.notice)
+            a,b=layout.get_pixel_size()
+            cr.move_to((w-a)/2,(h-b)/2)
+            cr.set_source_rgb(.8,.85,.9)
+            PangoCairo.show_layout(cr,layout)
+
+def activate(app):
+    if not app.get_windows():app.viewer=Observer(app)
+app.connect('activate',activate)
+app.run([sys.argv[0]])

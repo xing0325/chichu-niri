@@ -1,0 +1,14 @@
+{
+  "logo": {"type": "none"},
+  "display": {
+    "separator": "   ",
+    "color": {"keys": "38;2;255;104;30", "output": "38;2;246;242;232"}
+  },
+  "modules": [
+    {"type":"os",     "key":"01  SYSTEM ", "format":"{name}  /  {arch}"},
+    {"type":"kernel", "key":"02  KERNEL ", "format":"{release}"},
+    {"type":"shell",  "key":"03  SHELL  ", "format":"{pretty-name}  {version}"},
+    {"type":"memory", "key":"04  MEMORY ", "format":"{used}  /  {total}"},
+    {"type":"uptime", "key":"05  UPTIME "}
+  ]
+}

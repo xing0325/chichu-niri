@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=BPMmeditate
+GenericName=自由打字与潜意识剖析
+Comment=无命题自由打字检测器、节奏解码与 Obsidian 知识库潜意识剖析
+Exec=/home/chichu/.local/bin/bpmmeditate
+Icon=bpmmeditate
+Terminal=false
+Categories=Utility;Office;TextTools;
+Keywords=BPMmeditate;bpm;meditate;typing;打字;冥想;息键;obsidian;
+StartupWMClass=bpmmeditate
+StartupNotify=true

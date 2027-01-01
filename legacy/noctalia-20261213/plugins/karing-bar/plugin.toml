@@ -1,0 +1,59 @@
+id = "local/karing-bar"
+name = "Karing Control"
+version = "1.0.0"
+plugin_api = 43
+author = "local"
+license = "MIT"
+icon = "shield-check"
+description = "在 Noctalia 顶栏显示 Karing 连接状态与实时延迟，点击原地弹出只读监控与节点测速面板（不提供断开开关以防误关）。"
+tags = ["network", "indicator", "utility", "bar", "panel", "service"]
+dependencies = ["python3"]
+
+[[setting]]
+key = "test_url"
+type = "string"
+default = "https://www.gstatic.com/generate_204"
+label_key = "settings.test_url.label"
+description_key = "settings.test_url.description"
+
+[[setting]]
+key = "refresh_interval"
+type = "int"
+default = 3
+min = 1
+max = 30
+label_key = "settings.refresh_interval.label"
+description_key = "settings.refresh_interval.description"
+
+[[setting]]
+key = "auto_delay_interval"
+type = "int"
+default = 30
+min = 10
+max = 300
+label_key = "settings.auto_delay_interval.label"
+description_key = "settings.auto_delay_interval.description"
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+  [[widget.setting]]
+  key = "show_node_name"
+  type = "bool"
+  default = false
+  label_key = "settings.show_node_name.label"
+  description_key = "settings.show_node_name.description"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 390
+height = 480
+placement = "attached"
+position = "auto"
+open_near_click = true
+
+[[service]]
+id = "service"
+entry = "service.luau"

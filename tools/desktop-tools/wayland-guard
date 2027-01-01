@@ -1,0 +1,135 @@
+#!/usr/bin/python -I
+"""Serialize MCP calls. Require a selected desktop and validate private Sway and XWayland routing."""
+import json, subprocess, sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from session_backend import desktop
+import observer
+observing={}
+import os, socket, struct, re, time
+
+def peer(address):
+ with socket.socket(socket.AF_UNIX) as sock:
+  sock.settimeout(.5)
+  sock.connect(str(address))
+  return struct.unpack('3i',sock.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[:2]
+
+def routes(rt,wayland):
+ ipc,=[f for f in rt.glob('sway-ipc.*.sock') if f.is_socket()]
+ pid,uid=peer(wayland)
+ if uid!=os.getuid() or ipc.name!=f'sway-ipc.{uid}.{pid}.sock' or peer(ipc)!=(pid,uid):
+  raise ValueError('Wrong compositor')
+ display=rt/'bg-display'
+ for _ in range(30):
+  if display.is_file() and display.stat().st_size:break
+  time.sleep(.05)
+ x=display.read_text().strip()
+ if not re.fullmatch(r':[0-9]+',x) or x==os.getenv('DISPLAY') or peer('/tmp/.X11-unix/X'+x[1:])!=(pid,uid):
+  raise ValueError('Wrong X display')
+ return {'SWAYSOCK':str(ipc),'NIRI_SOCKET':'','DISPLAY':x,'XAUTHORITY':'/dev/null'}
+
+backend=desktop()
+os.environ.pop('WAYLAND_MCP_PORTAL',None)
+if backend=='gnome':
+ os.environ.pop('NIRI_SOCKET',None)
+portal=['--portal','--portal-timeout-ms','45000'] if backend=='gnome' else []
+binary=Path(__file__).resolve().with_name('wayland-mcp-gnome') if backend=='gnome' else Path.home()/'.local/bin/wayland-mcp'
+os.environ.pop("WAYLAND_MCP_SANDBOX_WINDOW",None)
+os.environ["PATH"]=str(Path(__file__).resolve().parent/"background/bin")+":"+os.environ["PATH"]
+p=subprocess.Popen([binary,*portal,'--sandbox-compositor','sway','--exclude-tools','batch,trace_replay,touch_tap,touch_swipe,touch_pinch,app_restart'],stdin=-1,stdout=-1,text=True)
+active=runtime=verified=None
+warmed=set()
+def warm_keyboard(target):
+ # Sway creates its first keyboard on demand. Do this before any client opens.
+ key="guard-init-"+target
+ request=dict(jsonrpc="2.0",id=key,method="tools/call",
+              params=dict(name="key",arguments=dict(keys=["shift"],target=target)))
+ print(json.dumps(request),file=p.stdin,flush=True)
+ for line in p.stdout:
+  reply=json.loads(line)
+  if reply.get("id")!=key:
+   print(line,end="",flush=True)
+   continue
+  try:
+   info=json.loads(reply["result"]["content"][0]["text"])
+   return info.get("target")==target and info.get("dispatched") is True
+  except (ValueError,KeyError,IndexError,TypeError,AttributeError):return False
+ return False
+
+def reject(req,msg):
+ print(json.dumps(dict(jsonrpc='2.0',id=req['id'],error=dict(code=-32602,message=msg))),flush=True)
+try:
+ for line in sys.stdin:
+  req=json.loads(line)
+  name=''
+  if req.get('method')=='tools/call':
+   params=req['params'];name=params['name'];args=params.get('arguments') or {}
+   if name in ('target_select','sandbox_start','sandbox_stop'):
+    active=runtime=verified=None
+   elif name!='doctor':
+    if name!='portal_close' and (not verified or verified!=active):
+     reject(req,'Select a target and verify it with doctor first.');continue
+    if not active or args.get('target',active)!=active:
+     reject(req,'Select target explicitly via target_select first. Target must match active desktop.');continue
+    if runtime and (observer.ROOT/(active+'.pause')).exists():
+     reject(req,'AI 旁观已暂停。请等待用户在旁观窗口继续，勿改用其他入口。');continue
+    if name=='app_launch' and runtime:
+     env=args.get('env') or {}
+     if {'NIRI_SOCKET','SWAYSOCK','DISPLAY','XAUTHORITY','WAYLAND_SOCKET','WAYLAND_DISPLAY','XDG_RUNTIME_DIR','DBUS_SESSION_BUS_ADDRESS','AT_SPI_BUS_ADDRESS'} & env.keys():
+      reject(req,'Conflicting routing environment');continue
+     try:args['env']={**env,**routes(runtime,wayland)}
+     except (OSError,ValueError):
+      active=runtime=verified=None
+      reject(req,'Cannot verify private Sway/XWayland. Stopped.');continue
+     if active not in warmed:
+      if not warm_keyboard(active):
+       reject(req,'Private keyboard initialization failed');continue
+      warmed.add(active)
+     params['arguments']=args
+   if name=='portal_close':active=runtime=verified=None
+  print(json.dumps(req),file=p.stdin,flush=True)
+  if 'id' not in req:continue
+  for response in p.stdout:
+   obj=json.loads(response)
+   done=obj.get('id')==req['id'] and 'method' not in obj
+   if done and name=='target_select' and 'result' in obj and not obj['result'].get('isError'):
+    data=json.loads(obj['result']['content'][0]['text'])
+    key=data['active_target']
+    if data['kind']=='sandbox' and key.startswith('sandbox-'):
+     r=Path(data['socket']).parent
+     if r.name=='runtime' and r.parent.name==key and r.parent.parent.name=='sandboxes':
+      active,runtime,wayland=key,r,data["socket"]
+    elif key=='host' and data['kind']=='host':active=key
+   if done and name=='doctor':
+    verified=None
+    try:
+     checks=json.loads(obj['result']['content'][0]['text'])['checks']
+     if any(c['name']=='wayland_socket' and c['status']=='ok' and c['detail']['target']==active and (not runtime or c['detail']['socket']==wayland) for c in checks):
+      verified=active
+    except (ValueError,KeyError,IndexError,TypeError):pass
+   if done and name=='doctor' and verified and runtime and active not in observing:
+    try:
+     routes(runtime,wayland)
+     observing[active]=observer.publish(active,wayland,peer(wayland)[0],backend)
+    except (OSError,ValueError,subprocess.SubprocessError):
+     observer.remove(active)
+     verified=None
+     reject(req,'Cannot register observer source');break
+   if done and name=='doctor' and verified in observing:
+    data=json.loads(obj['result']['content'][0]['text'])
+    data['observer']={'launch':observing[verified],'menu':'AI 旁观','paused':(observer.ROOT/(active+'.pause')).exists()}
+    obj['result']['content'][0]['text']=json.dumps(data,ensure_ascii=False)
+    response=json.dumps(obj,ensure_ascii=False)+'\n'
+   if done and name=='sandbox_stop' and 'result' in obj and not obj['result'].get('isError'):
+    stopped=json.loads(obj['result']['content'][0]['text']).get('stopped')
+    if stopped in observing:
+     observer.remove(stopped)
+     observing.pop(stopped)
+     warmed.discard(stopped)
+   print(response,end='',flush=True)
+   if done:break
+  else:break
+finally:
+ for target in observing:observer.remove(target)
+ p.stdin.close()
+ p.wait(timeout=20)

@@ -56,5 +56,41 @@
       "icon": "🎯",
       "description": "Default profile with common shortcuts"
     }
-  ]
+  ],
+  "hardware": {
+    "steam_app_814380": {
+      "buttons": {
+        "gesture": "custom",
+        "forward": "custom",
+        "back": "custom",
+        "thumb": "custom"
+      },
+      "custom": {
+        "gesture": {
+          "kind": "shortcut",
+          "value": "j",
+          "label": "Sekiro (J)",
+          "hold": true
+        },
+        "forward": {
+          "kind": "shortcut",
+          "value": "k",
+          "label": "Sekiro (K)",
+          "hold": true
+        },
+        "back": {
+          "kind": "shortcut",
+          "value": "l",
+          "label": "Sekiro (L)",
+          "hold": true
+        },
+        "thumb": {
+          "kind": "shortcut",
+          "value": "u",
+          "label": "Sekiro (U)",
+          "hold": true
+        }
+      }
+    }
+  }
 }

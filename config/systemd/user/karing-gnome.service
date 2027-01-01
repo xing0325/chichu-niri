@@ -1,0 +1,14 @@
+[Unit]
+Description=Launch Karing once on GNOME login
+ConditionEnvironment=XDG_CURRENT_DESKTOP=GNOME
+PartOf=gnome-session.target
+After=gnome-session.target
+
+[Service]
+Type=exec
+ExecCondition=/bin/sh -c '! /usr/bin/pgrep -u %U -x karing >/dev/null'
+ExecStart=/usr/bin/karing
+Restart=no
+
+[Install]
+WantedBy=gnome-session.target

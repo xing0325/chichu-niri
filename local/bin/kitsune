@@ -1,0 +1,5 @@
+#!/bin/sh
+umask 077
+export KITSUNE_BRIDGE_IDLE_TIMEOUT=300
+export KITSUNE_USER_TABS=read-only KITSUNE_SCRIPTING=0 KITSUNE_HELPERS=0 KITSUNE_ASK_BEFORE_ACT=1
+exec "$HOME/ai-dojo/awsome-chichu-CachyOS/desktop-tools/kitsune-env/bin/kitsune" "$@"

@@ -1,0 +1,13 @@
+<schemalist><schema id="org.gnome.shell.extensions.desk-habits" path="/org/gnome/shell/extensions/desk-habits/">
+<key name="capture-0" type="as"><default>['F15']</default></key>
+<key name="capture-1" type="as"><default>['F16']</default></key>
+<key name="capture-2" type="as"><default>['F17']</default></key>
+<key name="capture-3" type="as"><default>['F18']</default></key>
+<key name="capture-4" type="as"><default>['F19']</default></key>
+<key name="capture-5" type="as"><default>['F20']</default></key>
+<key name="focus-h" type="as"><default>['&lt;Super&gt;h']</default></key>
+<key name="focus-j" type="as"><default>['&lt;Super&gt;j']</default></key>
+<key name="focus-k" type="as"><default>['&lt;Super&gt;k']</default></key>
+<key name="focus-l" type="as"><default>['&lt;Super&gt;l']</default></key>
+<key name="back-workspace" type="as"><default>['&lt;Super&gt;Tab']</default></key>
+</schema></schemalist>

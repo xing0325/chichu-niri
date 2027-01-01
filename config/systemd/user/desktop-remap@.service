@@ -1,0 +1,9 @@
+[Unit]
+Description=Desktop keyboard shortcuts (%i)
+PartOf=graphical-session.target
+Conflicts=xremap.service
+[Service]
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/bin/xremap-%i --watch=config,device --ignore "Spokenly Virtual Keyboard" --ignore "ydotoold virtual device" %h/.config/xremap/%i.yml
+Restart=on-failure
+RestartSec=3

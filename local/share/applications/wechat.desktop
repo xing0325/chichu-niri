@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=微信 WeChat
+Keywords=微信;WeChat;weixin;wx;
+Exec=/home/chichu/.local/opt/wechat/launch %U
+Icon=/home/chichu/.local/opt/wechat/wechat.png
+Terminal=false
+Categories=Network;InstantMessaging;
+StartupWMClass=wechat

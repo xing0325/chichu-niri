@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+export XDG_CURRENT_DESKTOP=Hyprland
+export OMARCHY_PATH="$HOME/.local/share/omarchy"
+export PATH="$OMARCHY_PATH/bin:$HOME/.local/bin:$PATH"
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE ${DISPLAY:+DISPLAY} || true
+systemctl --user start juhradialmx-daemon.service desktop-remap@hypr.service || true
+systemctl --user restart xdg-desktop-portal.service &
+fcitx5 -d || true
+juhradial-mx &
+"$HOME/.local/bin/spokenly" --autostart &
+hypridle &
+omarchy-launch-shell &
+while [[ -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]]; do sleep 1; done
+systemctl --user stop desktop-remap@hypr.service

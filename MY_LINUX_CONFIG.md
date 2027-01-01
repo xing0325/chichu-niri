@@ -1,6 +1,6 @@
 # 我的 CachyOS 配置手册
 
-**2026-12-28 新加坡时间更新** · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
+**2027-01-01 新加坡时间更新** · [换机恢复](RESTORE.md) · [12 月 13 日实测与收尾](LINUX_2026-12-13.md)
 
 主力桌面改为 **GNOME**，通过 GDM 登录，保留 **niri+DMS**。GNOME 用 Super+Alt+L 锁屏，解锁待测。仅在 DMS 锁屏后，正视镜头，在空密码框按回车即可触发 Howdy。输入密码后提交直接验密码。Windows 固件直启仍停用，本次从 Limine 启动。Windows 在固件顺序中排第一。
 
@@ -8,7 +8,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ## 分层索引
 
-按“谁负责这个行为”查找。系统层跟随机器，会话层跟随登录选择，习惯则描述希望各桌面都能做到的事。表中路径指实机，仓库只收录了其中一部分。原生职责与个人改动分列，便于判断迁移范围。
+按“谁负责这个行为”查找。系统层跟随机器，会话层跟随登录选择，习惯则描述希望各桌面都能做到的事。表中路径指实机，仓库按 [RESTORE.md](RESTORE.md) 的对应关系收录。原生职责与个人改动分列，便于判断迁移范围。
 
 | 层 | 原生职责 | 本机选择与个人改动 | 配置入口与切换范围 |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 右 Alt 按住说话，松开上屏 | L5 → L6 分别适配 | F14 → Spokenly 包装器 | F14，XDG 自启，XWayland 启动通过，语音回填待测 |
 | CapsLock + S/W/F 截图，加 Shift 才存档 | L5 → L3 分别适配 | Niri 截图命令与 `niri-stolenshot` | F15–F20 交给 desk-habits 扩展 |
 | Super + Enter / Space / E 启动常用工具 | L3 → L4/L6 分别适配 | Alacritty、Spotlight、Nautilus | Kitty（Choose Life）、活动总览、主目录 |
-| 选壁纸 | L4 ← L6，分桌面 | DMS 的 Super+Shift+Enter，静态核对 | Super 搜 Choose Life，00 回铁路图，图库在隔离会话实测 |
+| 选壁纸 | L4 ← L6，分桌面 | DMS 的 Super+Shift+Enter，或 `choose-life-niri wall 07`，编号 00 到 13 | Super 搜 Choose Life，00 回铁路图，图库在隔离会话实测 |
 | Super + H/J/K/L 移焦点，数字切工作区 | L3 桌面专属 | Niri 按列与窗口移动 | 扩展按几何位置聚焦，9 个固定工作区，Tab 返回 |
 | 触控板单指按左键、双指按右键、三指按中键 | L0 → L3 分会话 | `clickfinger` 已加载，关闭轻点，按压待测 | `click-method` 读回 `fingers`，按压待测 |
 | 鼠标手势开总览，横滚可切换用途 | L5 → L3 分别适配 | JuhRadial 与 niri-hwheel 切列，高精度横滚累计到 270 触发 | 搜索总览，原生横滚 |
@@ -102,7 +102,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ### Choose Life
 
-2026-12-22，主层 L4，关联 L3/L5/L6，仅普通 GNOME。项目在 `~/ai-dojo/choose-life/`。按 Super 搜 Choose Life，入口为 `~/.local/share/applications/choose-life.desktop`。00 铁路原图为默认，07 台球桌保留。01–13 全部为局部留色电影剧照，撤下摆拍海报，只手动切换。两套配色分别为褪色橙与暗红，默认橙。GNOME 背景的 `picture-uri` 和 `picture-uri-dark` 已回读。DMS 从自己的 SessionData 选图。共享 GTK、字体和应用默认配置未改。
+2026-12-22，主层 L4，关联 L3/L5/L6，仅普通 GNOME，niri 见 [Choose Life · niri](#choose-life--niri)。项目在 `~/ai-dojo/choose-life/`。按 Super 搜 Choose Life，入口为 `~/.local/share/applications/choose-life.desktop`。00 铁路原图为默认，07 台球桌保留。01–13 全部为局部留色电影剧照，撤下摆拍海报，只手动切换。两套配色分别为褪色橙与暗红，默认橙。GNOME 背景的 `picture-uri` 和 `picture-uri-dark` 已回读。DMS 从自己的 SessionData 选图。共享 GTK、字体和应用默认配置未改。
 
 - **输入法。** `~/.local/share/gnome-shell/extensions/kimpanel@kde.org/user.css` 为当前会话提供褪色橙，原 stylesheet.css 未改。Kimpanel 已重新启用，WowType 活动。重登后 GNOME 专属扩展目录里的 `orange.css`、`red.css` 调整 Kimpanel 候选栏、WowType 网格和语音条底色。语音波形和麦克风仍由 WowType 自绘。隔离会话用模拟候选词实看两种高亮，未测试语音、展开面板和当前主会话输入。Fcitx5 共用皮肤未改。
 - **锁屏（L4 ← L3）。** 桌面仍是 00。扩展 v2 的 `lock.js` 在普通 GNOME 的 unlock-dialog 模式只装饰原生背景，使用 `~/ai-dojo/choose-life/wallpapers/selective-color/13-television.jpg`，模糊半径由 90 调为 16（随 Shell 缩放），亮度由 0.65 调为 0.74。时钟、通知、验证和 GDM 登录页保持原样。隔离 Shell 原生解锁界面实例中实看背景及移除效果，主会话待重登，未实际锁定或解锁。
@@ -110,11 +110,22 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **验证。** 内屏 2560×1600，约 133%。独立 GNOME Shell 51.2 会话中扩展 ACTIVE，实看两种配色、空桌面、总览、快捷设置、Nautilus、Kitty 和图库。隔离设置库重复应用和回滚一致。Niri 和 DMS 配置摘要未变，Niri 校验通过。未重登、未测锁屏、物理外屏和真实 Niri 会话。
 - **回退。** 在 GNOME 运行 `~/ai-dojo/choose-life/choose-life rollback` 恢复项目接管的背景、终端命令与 GNOME 终端选择，移出扩展和两个启动器，还原未另行修改的 GNOME 改键文件并移出项目的 Kimpanel 样式。保留项目及其 backups 目录。重新应用用同一路径加 `apply`。
 
+### Choose Life · niri
+
+2026-12-28，主层 L4，关联 L3/L5/L6，当前用户 niri+DMS。文件在 `~/ai-dojo/choose-life/niri/`，命令 `~/.local/bin/choose-life-niri` 链接到其中的 `look`。
+
+- **开关。** `choose-life-niri on` 换上，`off` 换回，`status` 查看，`wall 07` 换剧照。全程热更新，不重启 DMS，锁屏时也能切换。
+- **Niri（L3）。** `~/.config/niri/dms.kdl` 末尾多一行 `include optional=true`，引入项目的 `look.kdl`，覆盖焦点框、阴影、圆角（20 改 14）、标签条、总览底色和切换器高亮。`cfg/` 下八个文件未改，键位、动画、输入和间距不变。项目文件缺失时 niri 会跳过这行，仍能登录。
+- **DMS（L4）。** 插件 `~/.config/dms/plugins/ChooseLife` 链接到项目 `niri/plugin`，提供景深时钟（层名 `choose-life:desk`）和总览发车牌（`choose-life:board`）。`settings.json` 只改 `niri/dms.json` 列出的键，包括自定义主题、字体、经典样式、锁屏第 13 张和顶栏组件。顶栏撤下启动器按钮、天气、CPU、内存，保留托盘、剪贴板、风扇、通知、电池和控制中心。DMS 本地界面副本和锁屏认证未改。
+- **终端与候选框（L6、L5）。** `~/.config/alacritty/alacritty.toml` 去掉原配色，引入项目 `niri/alacritty.toml`，70% 不透明度加模糊，欢迎页同 GNOME。Fcitx5 皮肤由 glacier-salt 改为 `choose-life`，GNOME 用 Kimpanel，不受影响。
+- **验证。** 隔离 Niri 26.04 + DMS 2.1.2 实看空桌面、平铺、总览、启动器、控制中心、通知、电源菜单、锁屏、14 张剧照和 WowType 候选框。开关往返后配置与原件一致，仅插件设置多一条停用记录。实机已切换，插件加载，锁屏已目视。实机桌面、外接显示器和重新登录待看。
+- **回退。** `choose-life-niri off`。原配置整份在 `~/ai-dojo/choose-life/backups/niri/original/`。移动项目前先 off。
+
 ### 双桌面终端
 
 - **启动（2026-12-22，L4 → L5 → L6，当前用户）。** GNOME 的 GSettings 自定义键 `/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/desk-terminal/` 绑定 Super+Enter，命令为 `~/ai-dojo/choose-life/scripts/terminal`（实际存绝对路径）。它给 Kitty 追加独立配色和 Fish 欢迎函数，使用项目 `profiles/greeting.fish`、`profiles/choose.txt` 的双色 ASCII「Choose life.」和 Fastfetch，不显示图片。窄窗口只用普通字样。应用菜单选 Kitty — Choose Life。直接运行 kitty 仍使用下述默认外观。Niri 的 `~/.config/niri/cfg/dms-keys.kdl` 仍直接启动 Alacritty。已用 Pacman 安装 `xdg-terminal-exec`，支持该入口的应用按 `~/.config/gnome-xdg-terminals.list` 和 `~/.config/niri-xdg-terminals.list` 分别选 choose-life-kitty.desktop 和 Alacritty.desktop。Nautilus 本地目录右键可用「脚本 → 在此打开终端」，对应 `~/.local/share/nautilus/scripts/在此打开终端`。指定程序的独立入口如 Yazi 继续用 Kitty。
 - **GNOME 终端（2026-12-22，L6 ← L5/L4）。** Choose Life 的 `profiles/{orange,red}.conf` 使用 #151515、70% 不透明度、background_blur 6。Mutter 支持背景模糊，实际半径由合成器决定。仅新开的专属窗口生效。GNOME 全部 Kitty 窗口由 `~/.config/xremap/gnome.yml` 把左 Alt+V 交给 `~/ai-dojo/choose-life/scripts/kitty-paste`，按键时只查格式和窗口类。图片经 ydotool 发送 Ctrl+V，文本发送 Ctrl+Shift+V，保留 Ctrl+C 中断。图片需要前台程序支持。实机服务已热重载。独立 GNOME 会话用测试图和文字验证分流，模拟键盘替代 ydotool，物理键待测。原件见项目 `backups/lock/gnome.yml`。
-- **共用设置（L6，当前用户）。** 两个终端都用 Fish。Kitty 的 `~/.config/kitty/from-alacritty.py` 只从 `~/.config/alacritty/alacritty.toml` 读取字体、字号和窗口尺寸，当前为 MesloLGS Nerd Font Mono 12、100×30。Alacritty 保留 Nord、80% 不透明度和红牛图案。其 `~/.config/fastfetch/config.jsonc` 继续由同目录 desktop-logo 分派桌面文字。
+- **共用设置（L6，当前用户）。** 两个终端都用 Fish。Kitty 的 `~/.config/kitty/from-alacritty.py` 只从 `~/.config/alacritty/alacritty.toml` 读取字体、字号和窗口尺寸，当前为 MesloLGS Nerd Font Mono 12、100×30。Alacritty 原为 Nord、80% 不透明度和红牛图案，2026-12-28 起由 [Choose Life · niri](#choose-life--niri) 接管外观，off 后恢复。其 `~/.config/fastfetch/config.jsonc` 继续由同目录 desktop-logo 分派桌面文字。
 - **Kitty 专属外观（L6，按应用）。** `~/.config/kitty/kitty.conf` 加载同目录 trainspotting.conf，使用《猜火车》橙黑配色、暖白正文、橙色选区和编号标签。背景不透明，内边距 12 点。`~/.config/fish/config.fish` 只在 Kitty 的交互式 Fish 中加载 `~/.config/kitty/choose-life.fish`，调整 Pure 提示符，用 kitten icat 显示 choose-life.png，再由 Fastfetch 读取 credits.jsonc。横幅源为同目录 choose-life.svg。小于 55 列或 18 行时用文字代替。新开窗口或标签页显示，不覆盖正常命令输出。
 - **验证和回退。** 两个桌面标识分别选中正确的终端，隔离 Mutter 下 Kitty 的图像命令和欢迎函数均返回成功，Alacritty 仍调用原欢迎函数。GNOME 键位已回读，Niri 配置校验通过，文件管理器菜单待实测。恢复 Kitty 的 Nord 方案可从 `~/.local/state/terminal-20261222/before-trainspotting/` 恢复 kitty.conf、from-alacritty.py 和 Fish 的 config.fish。恢复更早的单终端配置可将 GNOME 自定义键命令改回 alacritty，从上一级备份目录恢复 Alacritty 与 Fastfetch 原文件，移走新增的 Kitty 配置、图案脚本、两份终端选择文件和 Nautilus 脚本。按需卸载 xdg-terminal-exec。
 
@@ -130,14 +141,14 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 | 按住右 `Alt` | 经 xremap 映射为 `F14`，供 Spokenly 按住说话，松开转写，轻点有 120 ms 误触过滤。 |
 | `Super+Enter` / `Super+Space` / `Super+E` | 打开 Alacritty / DMS Spotlight 启动器 / Nautilus。 |
 | `Super+O`、`Super+H/J/K/L`、`Super+1…9` | 打开总览、在窗口与列间移动焦点、切工作区。`Super+Tab` 返回上个工作区。 |
-| `Fn+F5` / `Fn+F6` | 2026-12-16，当前用户 niri+DMS。内屏 eDP-1 接 Intel，默认 brightnessctl 选到未接内屏的 nvidia_0。`~/.config/niri/cfg/dms-keys.kdl` 的两个亮度键显式用 `brightnessctl -d intel_backlight set`，分别传 `5%-` 和 `+5%`。若切换独显直连需复核设备。仓库旧键位文件不代表实机。 |
+| `Fn+F5` / `Fn+F6` | 2026-12-16，当前用户 niri+DMS。内屏 eDP-1 接 Intel，默认 brightnessctl 选到未接内屏的 nvidia_0。`~/.config/niri/cfg/dms-keys.kdl` 的两个亮度键显式用 `brightnessctl -d intel_backlight set`，分别传 `5%-` 和 `+5%`。若切换独显直连需复核设备。 |
 | `Super+Alt+L` / `Super+Shift+P` | 锁屏 / 立即关屏。 |
 | MX Master 4 手势键 / 拇指键 | 打开 Niri 总览 / 打开 JuhRadial 径向轮盘。包含 SmartShift、触觉反馈和 DPI 档位。 |
 | `Super+\` | 切换鼠标横滚在「切 Niri 的列」和「应用原生横滚」之间的用法。切列时，`~/.local/bin/niri-hwheel-daemon` 的高精度横滚阈值为 270，切换间隔至少 0.26 秒。纵向滚动继续传给应用。 |
 
 ## 输入、语音与外设配置
 
-- **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us` 和自定义 `glacier-salt` 候选皮肤。已卸载雾凇拼音、Fcitx5 的 Rime 插件及旧语音工具 Handy，保留个人数据。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。 12 月 28 日在 `~/.config/fcitx5/conf/wowtype.conf` 打开模糊音，只开 in=ing 一组：打 `weixing` 也能出「微信」，代价是引用、紧急、卫星等词会让位给更常用的近音词，退到第二位。可在 WowType 设置里关闭。
+- **中文。** `~/.config/fcitx5/profile` 的默认输入法是 WowType，配 `keyboard-us`，候选皮肤为 `choose-life`（2026-12-28 前为自定义 `glacier-salt`）。已卸载雾凇拼音、Fcitx5 的 Rime 插件及旧语音工具 Handy，保留个人数据。`~/.config/feishu-flags.conf` 启用 Electron 的 Wayland 输入法接口。 12 月 28 日在 `~/.config/fcitx5/conf/wowtype.conf` 打开模糊音，只开 in=ing 一组：打 `weixing` 也能出「微信」，代价是引用、紧急、卫星等词会让位给更常用的近音词，退到第二位。可在 WowType 设置里关闭。
 - **改键。** `~/.config/xremap/config.yml` 根据 Niri 当前窗口区分终端、Obsidian 和通用快捷键。`xremap.service` 跟随 Niri 用户会话，监听配置和设备变化，跳过 Spokenly、ydotool 虚拟键盘。Niri 的 `cfg/misc.kdl` 设置 `screenshot-path null`，截图快捷键才按需落盘，DMS 提供 `dms ipc call clipboard toggle` 剪贴板面板。
 - **语音。** Spokenly `1.5.10` AppImage 位于 `~/.local/opt/spokenly/`。应用菜单入口调用 `~/.local/bin/spokenly`，包装层设置 Wayland 悬浮层、本地 Whisper 的 NVIDIA Vulkan 设备、被动输入监听、粘贴兼容和提示处理。自启项和应用菜单均调用包装器。Spokenly 会重新生成 URL 处理器，当前协议默认入口已选为调用包装器的 spokenly.desktop。迁移前配置的备份保存在 `~/.local/share/` 的 `input-migration-backup-2026-12-07` 和 `spokenly-niri-fix-backup-2026-12-07`。
 - **GNOME 语音（2026-12-22，L5 → L6）。** `~/.config/autostart/Spokenly.desktop` 自启时因 Mutter 缺少 wlr-layer-shell 退出。`~/.local/bin/spokenly` 现仅在 GNOME 用 XWayland 兼容层，经原自启单元启动成功。`~/.local/opt/spokenly/bin/wtype` 在 GNOME 用 xremap 的 WMClass 查询窗口类别，再调用 ydotool。已模拟验证终端 Ctrl+Shift+V、普通应用 Ctrl+V、无焦点和自身跳过。未录音或实际粘贴。Niri 保留 Wayland 和原粘贴逻辑。退出应用后从 `~/.local/state/gnome-adapt-20261222/` 恢复同名文件可回退。
@@ -175,7 +186,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 - **锁屏后关屏（2026-12-16，L4 → L3，仅当前用户 niri+DMS）**。手动或自动锁屏后，连续 30 秒无输入就请求关屏，唤醒后仍锁定则重新计时。接电和电池均用 `~/.config/dms/settings.json` 中的锁后超时。本机 `~/.local/lib/dms-lock/ui/Services/IdleService.qml` 仅将 `postLockMonitorOffMonitor` 的 `respectInhibitors` 设为 `false`，忽略应用保持亮屏的请求。解锁后沿用原策略。DMS 升级触发原版回退时需复核 `~/.local/lib/dms-lock/post-lock.patch`。单独回退可在解锁时进入该目录，运行 `chmod u+w ui/Services/IdleService.qml && cp -p IdleService.qml.before-20261216 ui/Services/IdleService.qml`，再运行 `systemctl --user restart dms`。
 - **OLED 与合盖。** Niri 用 `~/.config/systemd/user/dms-screensaver.service` 加载 `~/.config/niri-screensaver/dms-idle.qml`。Quickshell 监听空闲 150 秒，经 `~/.local/bin/oled-screensaver-ctl idle` 检查 DMS 防休眠及锁定状态，复用原黑底字符动画、标志和特效。恢复操作即退出，301 秒兜底清理。DMS 独立负责 300 秒锁屏、330 秒关屏、电池 900 秒挂起。可用 `systemctl --user disable --now dms-screensaver.service` 单独关闭动画。`/etc/systemd/logind.conf.d/10-lid-ac.conf` 配置接电或扩展坞模式下合盖保持运行，电池供电合盖时挂起。
 - **远程串流。** 已安装 Tailscale、Sunshine、Moonlight 和 tmux，前两项分别在系统和用户层设为启用。UFW 持久配置在 `/etc/ufw/`，可读到 Tailscale 接口规则。Tailscale 本次日志进入 `Running`，随后有控制面超时；端到端连通仍待测试。Sunshine 配置在 `~/.config/sunshine/`，12 月 28 日 `app-dev.lizardbyte.app.Sunshine.service` 的启动日志显示 NVENC 探测失败，已找到 H.264、HEVC、AV1 的 VA-API 硬件编码器。
-- **电脑串流至安卓大屏（2026-12-28，L6 → L1/L5，当前用户 GNOME 和指定 Wi-Fi）。** 大屏通过 ADB 安装校验过官方发布摘要的 Moonlight Android 12.2 非 Root 版。应用菜单「玉林市井投屏」（`~/.local/share/applications/local.HorionCast.desktop`）在 Kitty 里运行 `~/.local/bin/horion-cast`（链接到 `~/ai-dojo/lan-cast/horion-cast`），也可直接在终端运行，失败时窗口停住显示原因。命令按需拉起遥控窗口（该分支仅验语法）。本人在终端完成 sudo 认证，首次还需登录 Sunshine 本机管理页配对。配对后仍需每次解锁。`~/ai-dojo/lan-cast/horion-remote` 跳过发现结果中混入的 IPv6 地址。启动时核对大屏名称、ADB 已授权状态、指定 Wi-Fi 配置和同网段地址。原 8901 规则仍在。需要时 NetworkManager 为当前地址对增加临时直连规则（8902，断开 Wi-Fi 后失效）。`horion-cast --check` 可修复直连，不开启串流。入口改用 sudo 运行项目内的 `horion-gate`，认证后复核网络并 将临时规则插入 UFW 用户链，仅为指定大屏经 wlan0 到电脑开放 TCP 47984、47989、48010 和 UDP 47998–48000，管理端口不放行。最多三分钟，首个匹配 UDP 包触发撤销 TCP 放行，十秒后撤销 UDP 放行。既有连接由 UFW 保持。结束用应用菜单「退出玉林市井投屏」（`local.HorionStop.desktop`）或 `~/.local/bin/horion-stop`，它关闭遥控窗口和大屏上的 Moonlight，约 15 秒仍未断开就重启 Sunshine，会同时断开其他串流设备。仅控制此地址对的新连接，授权窗口内同一大屏上的人也能操作。同一 Wi-Fi 换地址后重新启动投屏，换网则拒绝放行。已验直连 HTTP 200、规则加载与撤销、锁定时连接超时、无密码不能执行。12 月 28 日 02:10 配对完成并开始串流，02:29 用退出入口断开，用时 9 秒。启动图标的完整流程、画质与延迟、临时规则自动撤销和 Niri 待验。本次已验遥控连接和重复直连检查，模拟验证规则清理，新版实播待验。回退此次修复用项目内三个 `.before-dhcp` 副本恢复同名脚本，旧版仍使用 `/usr/local/sbin/horion-gate`。完全停用时退出会话，关闭启动入口并撤销配对，移除快捷链接及门控脚本，按原值撤回该 Wi-Fi 的 8901 规则。
+- **电脑串流至安卓大屏（2026-12-28，L6 → L1/L5，当前用户 GNOME 和指定 Wi-Fi）。** 大屏通过 ADB 安装校验过官方发布摘要的 Moonlight Android 12.2 非 Root 版。应用菜单「玉林市井投屏」（`~/.local/share/applications/local.HorionCast.desktop`）在 Kitty 里运行 `~/.local/bin/horion-cast`（链接到 `~/ai-dojo/lan-cast/horion-cast`），也可直接在终端运行，失败时窗口停住显示原因。命令按需拉起遥控窗口（该分支仅验语法）。本人在终端完成 sudo 认证，首次还需登录 Sunshine 本机管理页配对。配对后仍需每次解锁。`~/ai-dojo/lan-cast/horion-remote` 跳过发现结果中混入的 IPv6 地址，搜不到时最多搜 4 次（局域网广播会丢包，2026-12-28 加入，连测 10 次通过）。启动时核对大屏名称、ADB 已授权状态、指定 Wi-Fi 配置和同网段地址。原 8901 规则仍在。需要时 NetworkManager 为当前地址对增加临时直连规则（8902，断开 Wi-Fi 后失效）。`horion-cast --check` 可修复直连，不开启串流。入口用 sudo 运行 `/usr/local/sbin/horion-gate`（root 所有，普通程序改不了），项目内同名文件是源码，两份不一致时入口会停下并给出安装命令。认证后复核网络，并将临时规则插入 UFW 用户链，仅为指定大屏经 wlan0 到电脑开放 TCP 47984、47989、48010 和 UDP 47998–48000，管理端口不放行。最多三分钟，首个匹配 UDP 包触发撤销 TCP 放行，十秒后撤销 UDP 放行。既有连接由 UFW 保持。结束用应用菜单「退出玉林市井投屏」（`local.HorionStop.desktop`）或 `~/.local/bin/horion-stop`，它关闭遥控窗口和大屏上的 Moonlight，约 15 秒仍未断开就重启 Sunshine，会同时断开其他串流设备。仅控制此地址对的新连接，授权窗口内同一大屏上的人也能操作。同一 Wi-Fi 换地址后重新启动投屏，换网则拒绝放行。已验直连 HTTP 200、规则加载与撤销、锁定时连接超时、无密码不能执行。12 月 28 日 02:10 配对完成并开始串流，02:29 用退出入口断开，用时 9 秒。启动图标的完整流程、画质与延迟、临时规则自动撤销和 Niri 待验。本次已验遥控连接和重复直连检查，模拟验证规则清理，新版实播待验。Sunshine 由 `~/.config/systemd/user/app-dev.lizardbyte.app.Sunshine.service.d/session.conf` 绑定桌面会话，注销时一起停止，换桌面后重新启动，避免仍连着旧桌面。实际切换待验。回退地址适配用项目内三个 `.before-dhcp` 副本恢复同名脚本，并把旧版 `horion-gate` 重新安装到 `/usr/local/sbin`。完全停用时退出会话，关闭启动入口并撤销配对，移除快捷链接及门控脚本，按原值撤回该 Wi-Fi 的 8901 规则。
 - **局域网投屏（2026-12-28，L1 → L6，整机防火墙、当前用户应用）。** 本地项目 `~/ai-dojo/lan-cast/lan-cast.py` 可附加电脑 Wi-Fi IPv4 地址启动，默认选择 Wi-Fi，监听套接字绑定相应网卡以免回包走虚拟网卡。本机快捷脚本 `~/ai-dojo/lan-cast/horion` 传入 `--screen`，仅指定来源可从端口首页跳转，原完整路径仍有效。Chromium 选择共享窗口，大屏浏览器收藏观看页。HTTP 明文，仅限可信网络。旧网页路径不受串流解锁保护，GNOME 临时用户服务 `lan-cast.service` 已停，停止用 `systemctl --user stop lan-cast`，未设自启。Niri 未测。大屏访问 TCP 8765 的 UFW 持久规则已于 12 月 28 日删除，大屏目前打不开这个网页。要重新启用，需先为指定大屏经 wlan0 重新放行该端口。新版已验回环跳转 HTTP 200 和实际 Wi-Fi 监听，快捷脚本通过语法检查，实屏待验。脚本回退副本为项目内 `lan-cast.py.before-wifi`。
 - **安卓大屏遥控（2026-12-28，L6 → L1/L5，当前用户命令、整机软件）。** Pacman 安装 Arch extra 的 android-tools 和 scrcpy，归档包签名验证通过。`~/.local/bin/horion` 链接到本机 `~/ai-dojo/lan-cast/horion-remote`，用 Avahi 在无线网卡匹配目标的 AirPlay 和无线调试公告。仅在可信网络使用。终端运行 `horion` 打开遥控窗口（默认关闭音频和剪贴板自动同步），`horion shell` 进入 Android 调试命令行，`horion status` 检查连接。使用 ADB，未配置 SSH。与项目目录内的 `./horion` 投屏方向相反。GNOME 下实测电脑端 ADB 重启后可重新连接并查询系统版本，遥控进程已启动并收到数据，画面、按键和重启大屏后的授权保留待本人确认。Niri 未验。关闭窗口并用 exit 退出终端，停用时可在大屏关闭无线调试、移除本机快捷链接。
 - **Karing 登录自启（2026-12-13，L5 → L6，niri+DMS）。** 图形会话通过 systemd 用户服务 `~/.config/systemd/user/karing-dms.service` 在 `XDG_CURRENT_DESKTOP=niri` 时等待 `dms.service` 启动完成。若当前用户尚未运行 Karing，执行一次 `/usr/bin/karing`。不轮询，退出后不重启。服务已启用，校验通过，实测已有实例时跳过。12 月 13 日已验证重新登录后服务启动，进程运行中。回退执行 `systemctl --user disable karing-dms.service`。
@@ -213,7 +224,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 ### Codex 浏览器与桌面操作（2026-12-22，主层 L6，关联 L5/L4/L3）
 
-当前用户安装，12 月 19 日实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/awsome-chichu-CachyOS/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。安装文件和个人规则仅存本机，仓库只收录说明。
+当前用户安装，12 月 19 日实测环境为 CachyOS、Niri 26.04、Wayland 和 fish。默认浏览器仍为 Zen。主目录 `~/ai-dojo/awsome-chichu-CachyOS/desktop-tools/` 下文记为工具目录。新开 Codex 会话读取 `~/.codex/config.toml`，已查到两个 MCP 服务和三个启用的技能。MCP 是 Codex 与本地工具通信的接口。自己写的部分和规则收录在仓库 `tools/desktop-tools/` 与 `codex/`，第三方安装文件仅存本机。
 
 - **策略**。`~/.codex/AGENTS.md` 要求按可信 API、CLI、DOM 或 AT-SPI、最小截图与本地 OCR、坐标点击的顺序选择。先用独立环境。发送消息、支付、交易和删除数据须先说明对象、范围与影响，等本人逐次确认。这是操作规则，无法从系统层拦截所有操作。
 - **独立网页**。工具目录 `node/` 是独立 Node 24.24.0，`pw/` 用 npm 安装 [@playwright/cli](https://github.com/microsoft/playwright-cli) 0.1.27。将上游技能放在 `~/.codex/skills/playwright-cli/` 并加本机说明。`~/.local/bin/playwright-cli` 读取工具目录 `playwright.json`，使用已有 `/usr/bin/chromium`。在私有临时目录运行 `playwright-cli -s=demo open about:blank`、同会话 `snapshot --raw`，最后 `playwright-cli -s=demo close`。已确认无界面、内存资料、输入、点击、结果回读与关闭。
@@ -257,7 +268,7 @@ CachyOS 于 12 月 5 日安装。路径中的 `~` 指当前用户家目录。配
 
 - `~/ai-dojo/caogao/alt-v-paste.patch` 草稿想按剪贴板内容调整 Alacritty 粘贴，并更换 Obsidian 的粘贴触发方式。当前规则仍以上面的 xremap 表为准。
 - `~/ai-dojo/caogao/wait-for-mx-master-4.conf` 草稿让鼠标服务开机最多等蓝牙 HID 设备 30 秒，当前用户单元没有启用这个覆盖配置。
-- `chichu-niri` 仓库的 `config/niri/cfg/input.kdl` 仍启用轻触点击，未指定手指模式，也未限制悬停滚动。实机以本手册为准。仓库已有早期 dotfiles、软件包清单及安装脚本，`install.sh --all` 对应早期配置。本机后续增加的输入、语音、OLED 和远程配置以本手册及实际路径为准，尚未做整机重装验证。
+- 2027-01-01 起，`chichu-niri` 仓库的 `config/`、`local/`、`system/` 与实机一致，早期方案移到 `legacy/`。恢复步骤见 [RESTORE.md](RESTORE.md)，尚未在另一台机器上完整验证。
 - 日常修改后，通过正常入口核验。例如 Niri 配置用 `niri validate`，用户服务用 `systemctl --user status` 或 `journalctl --user -u 单元名`，快捷键用相应前台应用实测。记录验证范围，再同步手册到 GitHub。
 
 ## 安装后软件与系统配置复核（12 月 12 日历史统计）
@@ -376,5 +387,9 @@ journal 保存在 /var/log/journal，发行版配置 SystemMaxUse=50M。04:50 �
 | 2026-12-28 | L1 · 整机 | 删除大屏访问旧网页投屏的 TCP 8765 放行规则 | `/etc/ufw/user.rules` | 已核对规则不存在 | 需要网页投屏时重新放行指定大屏 |
 | 2026-12-28 | L4 ← L5 · 当前用户 GNOME | 修补搜索框退格和回车失效 | `~/.local/share/gnome-shell/extensions/search-focus-fix@local/` | 隔离会话复现并对照通过，主会话待重登 | 停用扩展并删除目录，见 [GNOME 搜索框补丁](#gnome-搜索框补丁) |
 | 2026-12-28 | L5 · 当前用户，两桌面共用 | WowType 打开 in=ing 模糊音 | `~/.config/fcitx5/conf/wowtype.conf` | 隔离 Fcitx5 用 31 个词句对照，运行中的设置已回读，日常使用待观察 | 在 WowType 设置关闭模糊音，或删除该文件的 Fuzzy 各行后重载 |
+| 2026-12-28 | L4 ← L3/L5/L6 · 当前用户 niri+DMS | niri 换上 Choose Life：景深时钟、总览发车牌，顶栏、锁屏、Alacritty、候选框同色 | 见 [Choose Life · niri](#choose-life--niri) | 隔离会话实看并往返切换，实机已应用，锁屏已目视，桌面待本人解锁后看 | `choose-life-niri off` |
 | 2026-12-28 | L6 ← L4 · 当前用户两桌面 | 加入微信 4.1.13 菜单入口 | `~/.local/opt/wechat/`、`~/.local/share/applications/wechat.desktop` | 搜索与隔离启动通过，未登录 | 移走入口和程序目录，保留下载原件 |
 | 2026-12-28 | L6 → L5/L1 · GNOME 指定 Wi-Fi | 玉林市井投屏按当前地址直连，跳过异常发现记录 | `~/ai-dojo/lan-cast/horion-{remote,cast,gate}` | 遥控、直连复查通过，防火墙清理仅模拟，新版实播待验 | 恢复三个 `.before-dhcp` 副本，断开 Wi-Fi 清除临时路由 |
+| 2026-12-28 | L6 → L1/L5 · 当前用户 GNOME 与 niri | 投屏解锁改回只运行 root 所有的脚本，Sunshine 随桌面会话停止和启动 | `~/ai-dojo/lan-cast/horion-cast`、`/usr/local/sbin/horion-gate`、`~/.config/systemd/user/app-dev.lizardbyte.app.Sunshine.service.d/session.conf` | 已配置，版本核对和单元依赖已验。新版 root 脚本待本人安装，实投和切换桌面待验 | 按投屏章节用 `.before-dhcp` 副本恢复，删除 `session.conf` 后 `systemctl --user daemon-reload` |
+| 2026-12-28 | L1 → L3 · 整机，发生在 niri | 故障记录，未改配置。11:19 内屏持续闪烁，内核日志为 i915 `GPU HANG`、GuC 重置失败、`device wedged` | `journalctl -k -g "GPU HANG\|wedged"` | 重启后核显无报错。触发原因未确定，当时有微信、scrcpy 和 niri 在用核显 | 再次出现先存日志再重启 |
+| 2027-01-01 | L0–L6 · 仓库，实机未改 | 交还机器前把实际配置、自写脚本和工具、GNOME 键值、软件与服务清单整份入库，旧方案移到 `legacy/` | [RESTORE.md](RESTORE.md) | 与实机逐文件比对一致，已查凭据和地址。未在新机器上恢复过 | 旧仓库状态在提交 `4a87a4d` |

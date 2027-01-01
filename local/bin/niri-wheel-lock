@@ -1,23 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# === 可按手感微调的参数 ===
-COOLDOWN_MS=150       # 切列冷却时间（毫秒）：滚太快调大，太慢调小
-INVERT_SCROLL=false   # 横向滚轮方向反了就改成 true
-# ========================
-
-LOCK_FILE="$HOME/.config/niri/cfg/wheel-lock.kdl"
-
-if [[ "$INVERT_SCROLL" == "true" ]]; then
-    LEFT_ACTION="focus-column-right"
-    RIGHT_ACTION="focus-column-left"
-else
-    LEFT_ACTION="focus-column-left"
-    RIGHT_ACTION="focus-column-right"
-fi
+STATE_FILE="$HOME/.cache/niri-wheel-lock.state"
 
 is_locked() {
-    [[ -f "$LOCK_FILE" ]] && grep -q "WheelScrollLeft" "$LOCK_FILE"
+    [[ ! -f "$STATE_FILE" ]] || [[ "$(tr -d '[:space:]' < "$STATE_FILE")" != "unlocked" ]]
 }
 
 notify() {
@@ -28,23 +15,23 @@ notify() {
     fi
 }
 
+signal_daemon() {
+    systemctl --user kill -s SIGUSR1 niri-hwheel.service 2>/dev/null || true
+}
+
 set_locked() {
-    mkdir -p "$(dirname "$LOCK_FILE")"
-    # 直接写回原 inode，确保 niri 的文件监听稳定触发热重载
-    printf '%s\n' \
-        "// Managed by niri-wheel-lock (LOCKED)" \
-        "binds {" \
-        "    WheelScrollLeft  cooldown-ms=${COOLDOWN_MS} { ${LEFT_ACTION}; }" \
-        "    WheelScrollRight cooldown-ms=${COOLDOWN_MS} { ${RIGHT_ACTION}; }" \
-        "}" > "$LOCK_FILE"
+    mkdir -p "$(dirname "$STATE_FILE")"
+    printf 'locked\n' > "$STATE_FILE"
+    signal_daemon
     if [[ "${1:-}" != "--silent" ]]; then
-        notify "🔒 已锁定：全局 niri 切列（不被窗口截胡）"
+        notify "🔒 已锁定：横向滚轮切 niri 列（纵向滚轮正常，不被窗口截胡）"
     fi
 }
 
 set_unlocked() {
-    mkdir -p "$(dirname "$LOCK_FILE")"
-    printf '%s\n' "// Managed by niri-wheel-lock (UNLOCKED)" > "$LOCK_FILE"
+    mkdir -p "$(dirname "$STATE_FILE")"
+    printf 'unlocked\n' > "$STATE_FILE"
+    signal_daemon
     if [[ "${1:-}" != "--silent" ]]; then
         notify "🔓 已解锁：透传给应用原生横滚"
     fi

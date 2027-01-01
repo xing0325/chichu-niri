@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-area}"
+dir="$HOME/stolenshots"
+mkdir -p "$dir"
+
+ts="$(date +%Y-%m-%d_%H-%M-%S)"
+base="$dir/stolenshot_${ts}"
+path="${base}.png"
+
+# Avoid overwriting if multiple screenshots happen within the same second.
+if [[ -e "$path" ]]; then
+  n=2
+  while [[ -e "${base}_${n}.png" ]]; do
+    n=$((n + 1))
+  done
+  path="${base}_${n}.png"
+fi
+
+case "$mode" in
+  area)
+    exec niri msg action screenshot --path "$path"
+    ;;
+  window)
+    exec niri msg action screenshot-window --write-to-disk true --path "$path"
+    ;;
+  screen)
+    exec niri msg action screenshot-screen --write-to-disk true --path "$path"
+    ;;
+  *)
+    echo "Usage: $0 {area|window|screen}" >&2
+    exit 2
+    ;;
+esac

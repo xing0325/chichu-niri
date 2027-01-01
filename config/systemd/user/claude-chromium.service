@@ -1,0 +1,8 @@
+[Unit]
+Description=Chromium for Claude (local CDP over SSH)
+
+[Service]
+Type=exec
+UMask=0077
+ExecStart=/usr/bin/chromium --headless --user-data-dir=%h/.local/share/claude-chromium --no-first-run --no-default-browser-check --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 about:blank
+TimeoutStopSec=15

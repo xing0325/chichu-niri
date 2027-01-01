@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+systemctl --user is-active --quiet sunshine || systemctl --user start sunshine
+screen="$("$HOME/.local/bin/horion" address)"
+# 需要 sudo 的脚本只用管理员目录里的那份，项目内的同名文件是源码
+gate=/usr/local/sbin/horion-gate
+source="$HOME/ai-dojo/lan-cast/horion-gate"
+if ! cmp -s "$source" "$gate"; then
+    echo '解锁脚本有更新，核对后请先运行一次：'
+    echo "sudo install -o root -g root -m 755 $source $gate"
+    exit 1
+fi
+if ! adb -s "$screen" get-state 2>/dev/null | grep -qx device; then
+    timeout 12 adb connect "$screen" >/dev/null
+fi
+adb -s "$screen" get-state | grep -qx device || { echo '请检查大屏无线调试授权。'; exit 1; }
+"$gate" --prepare "${screen%:*}"
+[ "${1-}" != --check ] || exit 0
+adb -s "$screen" shell am start -n com.limelight/.PcView >/dev/null
+if ! systemctl --user is-active --quiet horion-remote && ! pgrep -u "$(id -u)" -f "^scrcpy -s $screen " >/dev/null; then
+    systemd-run --user --collect --unit=horion-remote "$HOME/.local/bin/horion"
+fi
+exec /usr/bin/sudo -k -- "$gate" --open "${screen%:*}"

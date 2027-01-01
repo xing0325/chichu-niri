@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Niri-aware wtype wrapper scoped exclusively to Spokenly's private PATH.
+# - Leaves system /usr/bin/wtype completely untouched.
+# - Translates Spokenly's Ctrl+V paste into Ctrl+Shift+V for Wayland terminals
+#   (Spokenly's linux_focus only checks X11 window classes, so Wayland terminals
+#   otherwise receive Ctrl+V instead of Ctrl+Shift+V).
+# - Holds Ctrl slightly longer in Obsidian for Excalidraw compatibility.
+# - Refuses to paste if Spokenly itself has focus or no window is focused.
+
+set -euo pipefail
+
+REAL_WTYPE="/usr/bin/wtype"
+
+# Inspect whether this invocation is a plain Ctrl+V paste from Spokenly.
+is_ctrl_v=0
+if [[ "$*" == "-M ctrl -k v -m ctrl" || "$*" == "-M ctrl -k v" ]]; then
+  is_ctrl_v=1
+fi
+
+# Mutter lacks the virtual keyboard protocol used by wtype.
+# Ask xremap only for the class, never for the title or clipboard.
+if [[ ":${XDG_CURRENT_DESKTOP:-}:" == *:GNOME:* && "$is_ctrl_v" == 1 ]]; then
+  focused_class="$(/usr/bin/busctl --user --timeout=1s call org.gnome.Shell /com/k0kubun/Xremap com.k0kubun.Xremap WMClass)"
+  [[ "$focused_class" == 's "'*'"' ]] || exit 1
+  app="${focused_class:3:-1}"
+  case "${app,,}" in
+    ""|*spokenly*|gnome-shell) exit 1 ;;
+    alacritty|kitty|foot|org.wezfurlong.wezterm|com.mitchellh.ghostty|konsole|org.gnome.terminal*|org.gnome.ptyxis|org.gnome.console)
+      exec /usr/bin/ydotool key 29:1 42:1 47:1 47:0 42:0 29:0 ;;
+    *) exec /usr/bin/ydotool key 29:1 47:1 47:0 29:0 ;;
+  esac
+fi
+
+if [[ "$is_ctrl_v" -eq 1 ]] && command -v niri >/dev/null 2>&1; then
+  app_id="$(niri msg -j focused-window 2>/dev/null | python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+    print((d.get("app_id") or "").strip())
+except Exception:
+    print("__NONE__")
+' 2>/dev/null || echo "__NONE__")"
+
+  case "$app_id" in
+    __NONE__|spokenly|Spokenly)
+      # Never silently paste into Spokenly itself or an absent target window.
+      exit 1
+      ;;
+    Alacritty|kitty|foot|org.wezfurlong.wezterm|com.mitchellh.ghostty|konsole|org.gnome.Terminal)
+      exec "$REAL_WTYPE" -M ctrl -M shift -k v -m shift -m ctrl
+      ;;
+    md.obsidian.Obsidian)
+      exec "$REAL_WTYPE" -M ctrl -s 20 -k v -s 80 -m ctrl
+      ;;
+  esac
+fi
+
+exec "$REAL_WTYPE" "$@"

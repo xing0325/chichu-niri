@@ -1,0 +1,87 @@
+#!/usr/bin/python -I
+"""Explicit local window actions. Never inject keys or fall back to another desktop."""
+import argparse, json, subprocess, sys, os, time
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from session_backend import desktop
+from gi.repository import Gio, GLib
+parser=argparse.ArgumentParser()
+parser.add_argument('action',choices=['backend','state','focus','workspace','overview'])
+parser.add_argument('target',nargs='?')
+parser.add_argument('--expect',choices=['gnome','niri'])
+a=parser.parse_args()
+backend=desktop()
+if a.action=='backend':
+ print(backend)
+ sys.exit()
+if backend!=a.expect:
+ parser.error('Check backend and pass --expect '+backend)
+if a.action in ('focus','workspace'):
+ if not a.target or not a.target.isdecimal() or not 1<=int(a.target)<=4294967295:
+  parser.error('positive id/index required')
+ num=int(a.target)
+elif a.action=='overview':
+ if a.target not in ('on','off'):parser.error('on or off required')
+elif a.target:parser.error('unexpected target')
+def msg(*args):
+ return subprocess.check_output(['niri','msg','-j',*args],text=True)
+def shell(path,iface,method,fmt,*args):
+ bus=Gio.bus_get_sync(Gio.BusType.SESSION,None)
+ return bus.call_sync('org.gnome.Shell',path,iface,method,GLib.Variant(fmt,args),None,0,2500,None).unpack()
+def bridge(method,*args):
+ return shell('/local/DesktopControl','local.DesktopControl',method,'(u)' if args else '()',*args)
+def overview(value=None):
+ if backend=='gnome':
+  args=['/org/gnome/Shell','org.freedesktop.DBus.Properties']
+  keys=['org.gnome.Shell','OverviewActive']
+  if value is None:return shell(*args,'Get','(ss)',*keys)[0]
+  shell(*args,'Set','(ssv)',*keys,GLib.Variant('b',value))
+ else:
+  if value is None:return json.loads(msg('overview-state'))['is_open']
+  msg('action','open-overview' if value else 'close-overview')
+def state():
+ if backend=='gnome':return json.loads(bridge('State')[0])
+ ws=json.loads(msg('workspaces'))
+ w=json.loads(msg('windows'))
+ cur=next(t for t in ws if t['is_focused'])
+ subset={t['id']:t['idx'] for t in ws if t['output']==cur['output']}
+ return dict(workspace=cur['idx'],count=len(subset),windows=[
+  dict(id=t['id'],app=t['app_id'],workspace=subset[t['workspace_id']],focused=t['is_focused'])
+  for t in w if t['workspace_id'] in subset],overview=overview())
+def run():
+ if backend=='niri':
+  import socket,struct
+  with socket.socket(socket.AF_UNIX) as s:
+   s.connect(os.environ['NIRI_SOCKET'])
+   pid=struct.unpack('3i',s.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))[0]
+   from session_backend import compositor_pid
+   if pid!=compositor_pid():sys.exit('Niri socket mismatch')
+ if a.action=='overview':
+  desired=a.target=='on'
+  if overview()!=desired:overview(desired)
+  time.sleep(.5)
+  if overview()!=desired:sys.exit('Overview change unverified')
+  print(json.dumps(dict(overview=desired)))
+  return
+ st=state()
+ if a.action=='state':
+  print(json.dumps(st))
+  return
+ if st['overview']:sys.exit('Overview active')
+ if a.action=='focus':
+  if not any(w['id']==num for w in st['windows']):sys.exit('Unknown window')
+  if backend=='gnome':bridge('Focus',num)
+  else:msg('action','focus-window','--id',str(num))
+ else:
+  if num>st['count']:sys.exit('Unknown workspace')
+  if num!=st['workspace']:
+   if backend=='gnome':bridge('Workspace',num)
+   else:msg('action','focus-workspace',str(num))
+ time.sleep(.45)
+ st=state()
+ if a.action=='focus':
+  if not any(w['id']==num and w['focused'] for w in st['windows']):sys.exit('Focus unverified')
+ elif st['workspace']!=num:sys.exit('Workspace unverified')
+ print('verified')
+try:run()
+except GLib.Error as e:sys.exit('GNOME interface unavailable. Check desktop-control@local and session. '+e.message)

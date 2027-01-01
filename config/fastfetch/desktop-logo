@@ -1,0 +1,6 @@
+#!/bin/sh
+logo="$HOME/.config/fastfetch/redbull-niri.txt"
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+  *:GNOME:*) exec sed 's/n i r i/G N O M E/' "$logo" ;;
+  *) exec cat "$logo" ;;
+esac

@@ -1,0 +1,170 @@
+#!/bin/bash
+# oled-screensaver-ctl - Safe, idempotent screensaver & DPMS helper for Niri + DMS
+# Keeps screensaver decoupled from native lock/DPMS and guarantees clean teardown.
+
+set -uo pipefail
+
+WINDOW_CLASS="niri-screensaver"
+PID_FILE="${HOME}/.config/niri-screensaver/screensaver.pid"
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/oled-screensaver-ctl.lock"
+
+is_session_locked() {
+    [[ $(dms ipc call lock isLocked 2>/dev/null) == true ]]
+}
+
+has_screensaver_window() {
+    if command -v niri &>/dev/null && command -v jq &>/dev/null; then
+        local count
+        count=$(niri msg --json windows 2>/dev/null \
+            | jq -r --arg cls "$WINDOW_CLASS" '[.[] | select(.app_id == $cls)] | length' 2>/dev/null || echo 0)
+        [[ "$count" =~ ^[0-9]+$ ]] && (( count > 0 )) && return 0
+    fi
+    return 1
+}
+
+is_screensaver_active() {
+    has_screensaver_window && return 0
+    pgrep -f "alacritty .*--class[ =]${WINDOW_CLASS}" &>/dev/null && return 0
+    return 1
+}
+
+start_screensaver() {
+    # Serialize concurrent triggers to prevent duplicate window creation.
+    exec 9>"$LOCK_FILE"
+    flock -n 9 || exit 0
+
+    # Never launch screensaver when the session is already locked.
+    if is_session_locked; then
+        exit 0
+    fi
+
+    # Never spawn a duplicate screensaver window if one is already active.
+    if is_screensaver_active; then
+        exit 0
+    fi
+
+    if command -v niri-screensaver-launch &>/dev/null; then
+        niri-screensaver-launch launch >/dev/null 2>&1 || true
+    fi
+    exit 0
+}
+
+stop_screensaver() {
+    # Bypass the 3s launch debounce so immediate resume, lock, and DPMS always clean up.
+    if command -v niri-screensaver-launch &>/dev/null; then
+        NIRI_SCREENSAVER_KILL_DEBOUNCE_SECS=0 niri-screensaver-launch kill >/dev/null 2>&1 || true
+    fi
+
+    # Fallback cleanup for any lingering screensaver terminal, driver, or tte child.
+    pkill -TERM -f "alacritty .*--class[ =]${WINDOW_CLASS}" 2>/dev/null || true
+    pkill -TERM -f "niri-screensaver run" 2>/dev/null || true
+    pkill -TERM -f "tte -i .*niri-screensaver" 2>/dev/null || true
+    rm -f "$PID_FILE" 2>/dev/null || true
+    exit 0
+}
+
+dpms_off() {
+    "$0" stop >/dev/null 2>&1 || true
+    dms dpms off >/dev/null 2>&1 && exit 0
+    if command -v niri &>/dev/null; then
+        niri msg action power-off-monitors >/dev/null 2>&1 || true
+    fi
+    exit 0
+}
+
+is_on_ac_power() {
+    local ps type online status saw_bat_discharging=0
+
+    # Treat any Mains or USB/USB-PD power supply reporting online=1 as AC power
+    # (ignores wireless peripheral batteries like hidpp_battery_* whose type is Battery).
+    for ps in /sys/class/power_supply/*; do
+        [[ -r "$ps/type" && -r "$ps/online" ]] || continue
+        type=$(cat "$ps/type" 2>/dev/null || true)
+        if [[ "$type" == "Mains" || "$type" == USB* ]]; then
+            online=$(cat "$ps/online" 2>/dev/null || echo 0)
+            if [[ "$online" == "1" ]]; then
+                return 0
+            fi
+        fi
+    done
+
+    # Secondary safety check: only consider "on battery" if a system battery (BAT*)
+    # is genuinely Discharging (prevents false suspends on AC charge-limit "Not charging").
+    for ps in /sys/class/power_supply/BAT*; do
+        [[ -r "$ps/status" ]] || continue
+        status=$(cat "$ps/status" 2>/dev/null || true)
+        if [[ "$status" == "Discharging" ]]; then
+            saw_bat_discharging=1
+            break
+        fi
+    done
+
+    (( saw_bat_discharging == 1 )) && return 1
+    return 0
+}
+
+suspend_on_battery() {
+    # On AC power: never auto-suspend so background Coding Agents & services keep running.
+    if is_on_ac_power; then
+        exit 0
+    fi
+
+    # On battery: clean up screensaver, ensure session is locked, then suspend.
+    "$0" stop >/dev/null 2>&1 || true
+    if ! is_session_locked; then
+        dms ipc call lock lock >/dev/null || exit 1
+        sleep 1
+        is_session_locked || exit 1
+    fi
+    systemctl suspend >/dev/null 2>&1 || true
+    exit 0
+}
+
+run_gallery() {
+    local gallery_bin="${HOME}/.local/bin/oled-screensaver-gallery"
+    local alacritty_cfg="${HOME}/.config/niri-screensaver/alacritty-screensaver.toml"
+    [[ -f "$alacritty_cfg" ]] || alacritty_cfg="/usr/share/niri-screensaver/alacritty-screensaver.toml"
+    if [[ "${1:-}" == "--fullscreen" || "${1:-}" == "-f" ]]; then
+        if command -v niri &>/dev/null && command -v alacritty &>/dev/null; then
+            niri msg action spawn -- alacritty \
+                --class "niri-screensaver-gallery" \
+                --config-file "$alacritty_cfg" \
+                -e "$gallery_bin"
+            exit 0
+        fi
+    fi
+    exec "$gallery_bin"
+}
+
+case "${1:-}" in
+    idle)
+        [[ $(dms ipc call inhibit status) == "Idle inhibit is disabled" ]] || exit 0
+        [[ $(dms ipc call lock status | jq -r '(.sessionLockLocked == false and .shouldLock == false and .pendingLock == false and .loginctlActive == true)') == true ]] || exit 0
+        start_screensaver ;;
+    start)              start_screensaver ;;
+    stop)               stop_screensaver ;;
+    dpms-off)           dpms_off ;;
+    suspend-on-battery) suspend_on_battery ;;
+    power-state)
+        if is_on_ac_power; then
+            echo "ac"
+        else
+            echo "battery"
+        fi
+        exit 0
+        ;;
+    gallery)            shift; run_gallery "$@" ;;
+    status)
+        if is_screensaver_active; then
+            echo "active"
+            exit 0
+        else
+            echo "inactive"
+            exit 1
+        fi
+        ;;
+    *)
+        echo "Usage: $(basename "$0") {start|stop|dpms-off|suspend-on-battery|power-state|gallery [--fullscreen]|status}" >&2
+        exit 2
+        ;;
+esac

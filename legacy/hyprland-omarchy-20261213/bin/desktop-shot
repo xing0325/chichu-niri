@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+case $1 in
+ area) args=(-g "$(slurp)") ;;
+ window) args=(-g "$(hyprctl -j activewindow | jq -er 'select(.at and .size) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')") ;;
+ screen) args=() ;;
+ *) exit 1 ;;
+esac
+tmp=$(mktemp "$XDG_RUNTIME_DIR/shot-XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+grim "${args[@]}" - >"$tmp"
+if [[ $2 == save ]]; then
+ mkdir -p ~/stolenshots
+ cp "$tmp" "$(mktemp "$HOME/stolenshots/stolenshot_$(date +%Y%m%d_%H%M%S)_XXXX.png")"
+fi
+wl-copy -t image/png <"$tmp"

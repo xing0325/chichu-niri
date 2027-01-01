@@ -3,8 +3,8 @@ binds {
     // ────────────── Keybindings ──────────────
     // https://github.com/YaLTeR/niri/wiki/Configuration:-Key-Bindings
 
-    // ─── noctalia-shell keybinds ───
-    // https://docs.noctalia.dev/getting-started/keybinds/
+    // ─── DMS-shell keybinds ───
+    // https://duxlabs.dev/
 
     Mod+Shift+ESCAPE                     { show-hotkey-overlay; }
 
@@ -12,17 +12,13 @@ binds {
     Mod+Return                          hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty"; }
     Mod+B                               hotkey-overlay-title="Open Browser: firefox" { spawn "firefox"; }
 
-    // ─── Voice Input (Handy) ───
-    Super+Shift+XF86Assistant           repeat=false hotkey-overlay-title="Toggle Voice Input: Handy" { spawn "handy" "--toggle-transcription"; }
-    Super+Shift+XF86TouchpadOff         repeat=false hotkey-overlay-title=null { spawn "handy" "--toggle-transcription"; }
-
-    // --- Noctalia ---
-    Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Selector: noctalia wallpaper toggle" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
-    Mod+S                               hotkey-overlay-title="Open Control Center: noctalia controlCenter" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Shift+S                         hotkey-overlay-title="Open Settings: noctalia settings" { spawn-sh "noctalia msg settings-toggle"; }
-    Mod+CTRL+Return                     hotkey-overlay-title="Open App Launcher: noctalia launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
-    Mod+ALT+L                           hotkey-overlay-title="Lock Screen: noctalia lock" { spawn-sh "noctalia msg session lock"; }
-    Mod+Shift+Q                         hotkey-overlay-title="Session Menu: noctalia sessionMenu" { spawn-sh "noctalia msg panel-toggle session"; }
+    // --- DMS ---
+    Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Selector: DMS wallpaper toggle" { spawn-sh "dms ipc call dash toggle wallpaper"; }
+    Mod+S                               hotkey-overlay-title="Open Control Center: DMS controlCenter" { spawn-sh "dms ipc call control-center toggle"; }
+    Mod+Shift+S                         hotkey-overlay-title="Open Settings: DMS settings" { spawn-sh "dms ipc call settings focusOrToggle"; }
+    Mod+Space                           repeat=false hotkey-overlay-title="Open App Launcher: DMS launcher" { spawn-sh "dms ipc call spotlight toggle"; }
+    Mod+ALT+L                           hotkey-overlay-title="Lock Screen: DMS lock" { spawn-sh "dms ipc call lock lock"; }
+    Mod+Shift+Q                         hotkey-overlay-title="Session Menu: DMS sessionMenu" { spawn-sh "dms ipc call powermenu toggle"; }
 
     // Please set the text editor of your choice.
     // Mod+Shift+E                               hotkey-overlay-title="Open Text Editor: Zed" { spawn "zed"; }
@@ -31,18 +27,18 @@ binds {
     Mod+E                               hotkey-overlay-title="File Manager: Nautilus" { spawn "nautilus"; }
 
     // ─── Media Controls ───
-    XF86AudioRaiseVolume                allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
-    XF86AudioLowerVolume                allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
-    XF86AudioMute                       allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
-    XF86AudioMicMute                    allow-when-locked=true { spawn-sh "noctalia msg mic-mute"; }
-    XF86AudioNext                       allow-when-locked=true { spawn-sh "noctalia msg media next"; }
-    XF86AudioPrev                       allow-when-locked=true { spawn-sh "noctalia msg media previous"; }
-    XF86AudioPlay                       allow-when-locked=true { spawn-sh "noctalia msg media play"; }
-    XF86AudioPause                      allow-when-locked=true { spawn-sh "noctalia msg media stop"; }
+    XF86AudioRaiseVolume                allow-when-locked=true { spawn-sh "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"; }
+    XF86AudioLowerVolume                allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
+    XF86AudioMute                       allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute                    allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioNext                       allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86AudioPrev                       allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioPlay                       allow-when-locked=true { spawn-sh "playerctl play"; }
+    XF86AudioPause                      allow-when-locked=true { spawn-sh "playerctl stop"; }
 
     // ─── Brightness Controls ───
-    XF86MonBrightnessUp                 allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
-    XF86MonBrightnessDown               allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
+    XF86MonBrightnessUp                 allow-when-locked=true { spawn-sh "brightnessctl -d intel_backlight set +5%"; }
+    XF86MonBrightnessDown               allow-when-locked=true { spawn-sh "brightnessctl -d intel_backlight set 5%-"; }
 
     // ─── Window Movement and Focus ───
     Mod+Q                               { close-window; }
@@ -162,6 +158,6 @@ binds {
 
     // ─── Exit / Power ───
     CTRL+ALT+Delete                     { quit; } // Also quits Niri
-    Mod+Shift+P                         { power-off-monitors; } // Turn off screens (useful for OLED or privacy)
+    Mod+Shift+P                         allow-when-locked=true hotkey-overlay-title="Turn Off Monitors (DPMS)" { spawn-sh "dms dpms off"; } // Turn off screens via DMS DPMS IPC (OLED Care)
     Mod+O                               repeat=false { toggle-overview; }
 }

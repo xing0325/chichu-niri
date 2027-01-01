@@ -1,0 +1,11 @@
+--- a/ui/Services/IdleService.qml
++++ b/ui/Services/IdleService.qml
+@@ -105,7 +105,7 @@
+     IdleMonitor {
+         id: postLockMonitorOffMonitor
+         timeout: root.postLockMonitorTimeout > 0 ? root.postLockMonitorTimeout : 86400
+-        respectInhibitors: root.respectInhibitors
++        respectInhibitors: false
+         enabled: false
+         onIsIdleChanged: {
+             if (!enabled)

@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+from pathlib import Path
+import time
+import subprocess as sp, re, sys
+efi = "/usr/bin/efibootmgr"
+def read():
+    s = sp.check_output([efi],text=True)
+    matches = re.findall(r'^Boot([0-9a-f]{4})(\*| ) +Windows Boot Manager\t.*?\\EFI\\Microsoft\\Boot\\bootmgfw\.efi',s,re.I|re.M)
+    if len(matches)!=1: sys.exit("Windows 入口不唯一或不存在，停止。")
+    num, mark = matches[0]
+    if not re.search(r'^Boot([0-9a-f]{4})\* Limine\t.*\\EFI\\limine\\limine_x64\.efi$',s,re.I|re.M):
+        sys.exit("未找到启用的 Limine，停止。")
+    return num,mark=='*'
+arg=sys.argv[1:]
+if arg not in ([],['status'],['on'],['off']): sys.exit('windows-boot [on|off|status]')
+num,active=read()
+if arg in (['on'],['off']) and active!=(arg==['on']):
+    target=next(Path('/sys/firmware/efi/efivars').glob('Boot'+num+'-8be4df61-*'))
+    before=target.read_bytes()
+    backup=Path.home()/'.local/state/windows-boot'
+    backup.mkdir(exist_ok=True,mode=0o700)
+    (backup/(target.name+'.'+str(time.time_ns()))).write_bytes(before)
+    sp.run(['/usr/bin/pkexec','/usr/bin/python3','-I','-c','import os,sys,re\nfrom pathlib import Path\nnum,flag=sys.argv[1:]\nif not re.fullmatch(\'[0-9A-Fa-f]{4}\',num) or flag not in (\'on\',\'off\'): sys.exit(1)\np=Path(\'/sys/firmware/efi/efivars/Boot\'+num+\'-8be4df61-93ca-11d2-aa0d-00e098032b8c\')\nfd=os.open(p,os.O_RDWR|os.O_NOFOLLOW)\ndata=os.read(fd,65536)\nif data[:4]!=bytes([7,0,0,0]) or data[4:8] not in (bytes(4),bytes([1,0,0,0])) or not data[10:].startswith((\'Windows Boot Manager\'+chr(0)).encode(\'utf-16-le\')) or r\'\\EFI\\Microsoft\\Boot\\bootmgfw.efi\'.encode(\'utf-16-le\') not in data: sys.exit("Unexpected boot entry")\nnew=data[:4]+bytes([int(flag==\'on\')])+data[5:]\nif data!=new:\n    os.close(fd); fd=os.open(p,os.O_WRONLY|os.O_NOFOLLOW)\n    if os.write(fd,new)!=len(new): sys.exit(1)\nos.close(fd)\nif p.read_bytes()!=new: sys.exit(\'Verification failed\')',num,arg[0]],check=True)
+    if target.read_bytes()!=before[:4]+bytes([before[4]^1])+before[5:]: sys.exit('Verification failed')
+    num,active=read()
+    if active!=(arg==['on']): sys.exit('读回状态不符。')
+print('Windows Boot Manager',num,'已启用' if active else '已停用')

@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+root=$(dirname "$(dirname "$0")")
+tool=${0##*/}
+if [[ $tool == sway ]]; then
+ [[ ${WLR_BACKENDS:-} == headless && $1 == -c && $2 == */sway.conf ]] || exit 64
+ unset DISPLAY WAYLAND_DISPLAY NIRI_SOCKET SWAYSOCK XAUTHORITY WAYLAND_SOCKET
+ export WLR_RENDERER=pixman
+ sed -i 's/^xwayland disable$/xwayland force/' "$2"
+ echo 'exec /usr/bin/printenv DISPLAY > "$XDG_RUNTIME_DIR/bg-display"' >> "$2"
+fi
+exec /lib64/ld-linux-x86-64.so.2 --library-path "$root/usr/lib" "$root/usr/bin/$tool" "$@"

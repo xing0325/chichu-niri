@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME keyboard shortcuts
+OnlyShowIn=GNOME;
+Exec=systemctl --user start desktop-remap@gnome.service

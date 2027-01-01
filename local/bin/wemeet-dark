@@ -1,0 +1,6 @@
+#!/bin/sh
+theme="$HOME/.local/lib/wemeet-dark/theme.so"
+if [ -r "$theme" ] && [ "$(/usr/bin/pacman -Q wemeet-bin 2>/dev/null)" = 'wemeet-bin 3.26.10.401-6' ]; then
+    export LD_PRELOAD="$theme${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+exec /usr/bin/wemeet "$@"

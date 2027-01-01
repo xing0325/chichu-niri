@@ -1,0 +1,4 @@
+#!/bin/sh
+base="$HOME/ai-dojo/awsome-chichu-CachyOS/desktop-tools"
+export PATH="$base/node/bin:$PATH" PLAYWRIGHT_MCP_CONFIG="$base/playwright.json"
+exec "$base/pw/node_modules/.bin/playwright-cli" "$@"

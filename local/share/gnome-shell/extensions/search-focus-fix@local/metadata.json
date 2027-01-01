@@ -1,0 +1,7 @@
+{
+  "uuid": "search-focus-fix@local",
+  "name": "Search Focus Fix",
+  "description": "临时修补 GNOME 51 概览搜索框焦点卡死，退格和回车失效（mutter#5335，修复见 mutter!5557）。上游修好后可删除。",
+  "shell-version": ["51"],
+  "version": 1
+}

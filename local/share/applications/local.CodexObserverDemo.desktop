@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AI 旁观 · Freefall 离线演示
+Comment=隔离桌面演示 Skydive 客户端的标注效果，不连接账号
+Exec=/home/chichu/ai-dojo/awsome-chichu-CachyOS/desktop-tools/observe-demo
+Icon=media-playback-start
+Terminal=false
+Categories=Utility;
+StartupNotify=false

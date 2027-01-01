@@ -1,0 +1,64 @@
+.popup-menu-boxpointer.kimpanel-popup-boxpointer {
+  /* you may customize pointer box here */
+}
+
+.popup-menu-content.kimpanel-popup-content {
+  /* you may customize pointer box here */
+  /* padding: 6px; */
+}
+
+.kimpanel-label {
+  font-family:sans;
+  font-weight:normal;
+  padding: 0.4em;
+}
+
+.kimpanel-candidate-item {
+  cursor: pointer;
+  transition-duration: 0ms;
+}
+
+.kimpanel-candidate-item:hover {
+  /* border-radius: 14px; */
+  /* background-color: rgba(200,200,200,0.33); */
+}
+
+.kimpanel-candidate-item:active {
+  /* border-radius: 14px; */
+  /* background-color: rgba(200,200,200,0.33); */
+}
+
+.kimpanel-candidate-item:active:hover {
+  /* border-radius: 14px; */
+  /* background-color: rgba(200,200,200,0.15); */
+}
+
+.minwidth-zero {
+  min-width: 0;
+}
+
+.icon-disable {
+  color:rgba(150,150,150,0.5);
+}
+/* GNOME Kimpanel + WowType. Keep the provider's spacing and font. */
+.kimpanel-popup-boxpointer .popup-menu-content.kimpanel-popup-content,
+.popup-menu-content.kimpanel-popup-content.wowtype-grid-menu,
+.wowtype-voice-pill {
+  background-color: #222321;
+  border-color: #41423e;
+  color: #d8d5cc;
+}
+.kimpanel-popup-content .kimpanel-label, .wowtype-voice-pill .wowtype-voice-label { color: #d8d5cc; }
+.kimpanel-popup-content .wowtype-grid-page, .kimpanel-popup-content .wowtype-grid-page-btn,
+.kimpanel-popup-content .wowtype-grid-menu-hint, .wowtype-voice-pill .wowtype-voice-tag { color: #bcb9af; }
+.kimpanel-popup-content .kimpanel-label.kimpanel-candidate-item:hover,
+.kimpanel-popup-content .wowtype-grid-page-btn:hover { background-color: #41423e !important; color: #e8e4db; }
+.kimpanel-popup-content .kimpanel-label.kimpanel-candidate-item:active,
+.kimpanel-popup-content .kimpanel-label.kimpanel-candidate-item:active:hover,
+.kimpanel-popup-content .kimpanel-label.kimpanel-candidate-item:active:focus {
+  background-color: #d58a56 !important;
+  color: #191a19 !important;
+}
+.kimpanel-popup-content .wowtype-grid-cell:active .wowtype-grid-label,
+.kimpanel-popup-content .wowtype-grid-cell:active .wowtype-grid-text { color: #191a19; }
+.wowtype-voice-pill .wowtype-voice-label.wowtype-voice-error { color: #ce7973; }

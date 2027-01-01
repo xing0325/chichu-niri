@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Yazi (Kitty)
+Name[zh_CN]=Yazi 素材管理 (Kitty)
+Exec=kitty --class yazi-kitty -e yazi
+TryExec=kitty
+Icon=yazi
+Terminal=false
+Categories=System;FileTools;FileManager;

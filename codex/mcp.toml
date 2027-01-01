@@ -1,0 +1,6 @@
+[mcp_servers.kitsune]
+command = "/home/chichu/.local/bin/kitsune"
+enabled_tools = ["browser_tabs", "browser_snapshot", "browser_find", "browser_navigate", "browser_navigate_back", "browser_click", "browser_type", "browser_fill_form", "browser_press_key", "browser_hover", "browser_select_option", "browser_wait_for", "browser_take_screenshot", "browser_ask_user", "browser_resume"]
+
+[mcp_servers.wayland-mcp]
+command = "/home/chichu/ai-dojo/awsome-chichu-CachyOS/desktop-tools/wayland-guard"

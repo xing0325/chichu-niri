@@ -1,0 +1,60 @@
+[shell]
+polkit_agent = true
+launch_apps_as_systemd_services = true
+
+# OLED Care: Smart Auto Hide prevents static top-bar burn-in when windows are open.
+[bar.default]
+auto_hide = false
+smart_auto_hide = true
+end = [ "media", "karing", "tray", "notifications", "clipboard", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "session" ]
+
+[widget.karing]
+type = "local/karing-bar:widget"
+
+[widget.tray]
+hidden = [ "com.nebula.karing", "karing" ]
+
+# OLED Care: Dim, softly blurred wallpaper lockscreen (DPMS turns panel off 30s after lock).
+[lockscreen]
+blurred_desktop = false
+blur_intensity = 0.65
+tint_color = "surface"
+tint_intensity = 0.80
+wallpaper = ""
+lock_before_suspend = true
+
+# Guarantee screensaver cleanup on any lock event (auto idle lock, manual Mod+Alt+L, pre-suspend).
+[hooks]
+session_locked = [ "/home/chichu/.local/bin/oled-screensaver-ctl stop" ]
+
+# Native Noctalia v5 Idle Service (Omarchy rhythm + AC/Battery suspend split)
+[idle]
+behavior_order = [ "screensaver", "lock", "screen-off", "lock-and-suspend" ]
+pre_action_fade_seconds = 2.0
+
+[idle.behavior.screensaver]
+enabled = true
+action = "command"
+command = "/home/chichu/.local/bin/oled-screensaver-ctl start"
+resume_command = "/home/chichu/.local/bin/oled-screensaver-ctl stop"
+timeout = 150.0
+locked_timeout = 0.0
+
+[idle.behavior.lock]
+enabled = true
+action = "lock"
+timeout = 300.0
+locked_timeout = 0.0
+
+[idle.behavior.screen-off]
+enabled = true
+action = "screen_off"
+timeout = 330.0
+locked_timeout = 30.0
+
+[idle.behavior.lock-and-suspend]
+enabled = true
+action = "command"
+command = "/home/chichu/.local/bin/oled-screensaver-ctl suspend-on-battery"
+timeout = 900.0
+locked_timeout = 600.0

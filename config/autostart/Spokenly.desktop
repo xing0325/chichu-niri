@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Spokenly
+Comment=Spokenlystartup script
+Exec="/home/chichu/.local/bin/spokenly" --autostart
+StartupNotify=false
+Terminal=false

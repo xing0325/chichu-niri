@@ -1,0 +1,7 @@
+#!/bin/bash
+set -eu
+export NIRI_CONFIG="$HOME/.config/niri/dms.kdl"
+niri validate -c "$NIRI_CONFIG" || exit 1
+trap 'systemctl --user unset-environment NIRI_CONFIG CHICHU_DMS' EXIT
+export CHICHU_DMS=1
+/usr/bin/niri-session

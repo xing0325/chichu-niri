@@ -1,0 +1,128 @@
+#!/usr/bin/python -I
+"""ASense 0.4 control and readback, shared across desktop sessions."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import socket
+import sys
+import time
+
+MODES = {"auto": "自动", "maximum": "全速", "manual": "手动", "unknown": "未知", "mixed": "混合"}
+ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError)
+runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+marker = runtime / "chichu-fan.lock"
+
+
+def request(command):
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.settimeout(4)
+        sock.connect("/run/asense-control.sock")
+        with sock.makefile("rb") as reader:
+            for line in ["HELLO 2", command]:
+                sock.sendall((line + "\n").encode())
+                reply = reader.readline(4097).decode()
+                if not reply.startswith("OK ") or not reply.endswith("\n"):
+                    raise RuntimeError(reply.strip()[:180] or "ASense 无响应")
+                if line == "HELLO 2" and "protocol=2" not in reply.split():
+                    raise RuntimeError("ASense 协议不兼容")
+            return reply[3:].strip()
+
+
+def status():
+    data = json.loads(request("DIAG PASSIVE"))["fans"]
+    def pair(field, key):
+        values = {x["channel"]: x[key].get("value") for x in data[field]}
+        return [values.get(i) for i in (1, 2)]
+    a, b = pair("channels", "mode")
+    mode = a if a == b and a in MODES else ("mixed" if a and b else "unknown")
+    available = data["control"].get("value", {}).get("modes", {})
+    temps = [round(t/1000) if t is not None else None for t in pair("temperatures", "read")]
+    return dict(mode=mode, label=MODES[mode], rpm=pair("rpm", "read"), temp=temps,
+                auto=bool(available.get("auto")), maximum=bool(available.get("maximum")))
+
+
+def change(action):
+    with marker.open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if action == "toggle":
+            current = status()["mode"]
+            if current not in ("auto", "maximum"):
+                raise RuntimeError("请先明确选择自动或全速")
+            action = "max" if current == "auto" else "auto"
+        target = "maximum" if action == "max" else "auto"
+        try:
+            if request("FAN " + target.upper()) != "fan=" + target:
+                raise RuntimeError("ASense 未确认切换")
+            result = status()
+            if result["mode"] != target:
+                raise RuntimeError("两路模式回读不一致")
+            return result
+        except ERRORS:
+            if target == "maximum":
+                request("FAN AUTO")
+            raise
+        finally:
+            os.utime(lock.fileno())
+
+
+def display(data):
+    if args.json:
+        print(json.dumps(data, ensure_ascii=False), flush=True)
+    elif "error" in data:
+        print(data["error"], file=sys.stderr)
+    else:
+        print(data["label"], *[f"{name} {rpm if rpm is not None else '—'} RPM  {t if t is not None else '—'}°C"
+                               for name, rpm, t in zip(("CPU", "GPU"), data["rpm"], data["temp"])], sep="   ", flush=True)
+
+
+def sample(previous):
+    # Only query Acer tachometers between protocol snapshots.
+    for path in Path("/sys/class/hwmon").glob("hwmon*"):
+        if (path / "name").read_text().strip() == "acer":
+            return dict(previous, rpm=[int((path / f"fan{i}_input").read_text()) for i in (1, 2)],
+                        temp=[round(int((path / f"temp{i}_input").read_text()) / 1000) for i in (1, 2)])
+    raise RuntimeError("Acer 传感器未就绪")
+
+
+def stamp():
+    try:
+        return marker.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="查看双风扇，切换自动或全速模式")
+    parser.add_argument("action", choices=["status", "auto", "max", "toggle", "watch", "gui"], nargs="?", default="status")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    if args.action == "gui":
+        os.execl("/usr/bin/asense", "asense")
+    try:
+        refresh = 0
+        old = None
+        while True:
+            changed = old != stamp()
+            old = stamp()
+            try:
+                if args.action not in ("status", "watch"):
+                    data = change(args.action)
+                elif changed or time.monotonic() >= refresh or not Path("/run/asense-control.sock").is_socket():
+                    data = status()
+                    refresh = time.monotonic() + 30
+                else:
+                    data = sample(data)
+            except ERRORS as error:
+                refresh = 0
+                data = {"error": str(error) or "无法读取风扇"}
+            display(data)
+            if args.action != "watch":
+                sys.exit(int("error" in data))
+            for _ in range(4):
+                time.sleep(1)
+                if stamp() != old:
+                    break
+    except (KeyboardInterrupt, BrokenPipeError):
+        pass

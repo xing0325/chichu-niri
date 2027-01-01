@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=退出玉林市井投屏
+Comment=结束大屏上的电脑画面，并关闭遥控窗口
+Exec=/home/chichu/.local/bin/horion-stop
+Icon=system-log-out
+Terminal=false
+Categories=Utility;
+Keywords=horion;moonlight;tuichu;touping;yulin;投屏;大屏;断开;停止;
+StartupNotify=false

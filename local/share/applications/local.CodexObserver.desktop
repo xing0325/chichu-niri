@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AI 旁观
+Comment=查看独立桌面并暂停或继续 Computer Use
+Exec=/home/chichu/ai-dojo/awsome-chichu-CachyOS/desktop-tools/ai-observe
+Icon=video-display
+Terminal=false
+Categories=Utility;
+StartupNotify=false

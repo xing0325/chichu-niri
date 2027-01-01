@@ -1,0 +1,11 @@
+[Hotkey]
+EnumerateWithTriggerKeys=True
+EnumerateSkipFirst=False
+
+[Hotkey/TriggerKeys]
+
+[Hotkey/AltTriggerKeys]
+
+[Hotkey/ActivateKeys]
+
+[Hotkey/DeactivateKeys]

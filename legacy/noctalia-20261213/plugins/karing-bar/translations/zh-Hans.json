@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "test_url": {
+      "label": "延迟测试 URL",
+      "description": "用于测试节点延迟的 URL"
+    },
+    "refresh_interval": {
+      "label": "状态刷新间隔（秒）",
+      "description": "轮询 Karing 连接状态与节点信息的间隔"
+    },
+    "auto_delay_interval": {
+      "label": "自动测速间隔（秒）",
+      "description": "自动检测当前活动节点延迟的间隔，便于及时发现梯子抖动"
+    },
+    "show_node_name": {
+      "label": "顶栏显示节点名",
+      "description": "在顶栏同时显示当前生效节点名称与延迟"
+    }
+  }
+}

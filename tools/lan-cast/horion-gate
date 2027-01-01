@@ -1,0 +1,109 @@
+#!/usr/bin/python -I
+"""仅临时放行本地大屏到 Sunshine 的新连接。"""
+import datetime as dt
+import fcntl
+import os
+import signal
+import subprocess as sp
+import sys
+import time
+
+IPT = '/usr/bin/iptables'
+import ipaddress
+import json
+
+PROFILE = '<填自己 Wi-Fi 的 CON-UUID>'
+def wifi(src):
+    profile = run(['/usr/bin/nmcli','-g','GENERAL.CON-UUID','device','show','wlan0']).strip()
+    if profile != PROFILE:
+        sys.exit('当前 Wi-Fi 与投屏配置不符。')
+    peer = ipaddress.IPv4Address(src)
+    data = json.loads(run(['/usr/bin/ip','-j','-4','addr','show','dev','wlan0']))
+    matches = []
+    for item in data[0]['addr_info']:
+        local = ipaddress.IPv4Interface(f"{item['local']}/{item['prefixlen']}")
+        if (peer.is_private and peer in local.network and
+            peer not in (local.ip, local.network.network_address, local.network.broadcast_address)):
+            matches.append(str(local.ip))
+    if len(matches)!=1:
+        sys.exit('请确认电脑与大屏在同一 Wi-Fi 网段。')
+    return matches[0]
+
+def direct(src,dst):
+    result=json.loads(run(['/usr/bin/ip','-j','route','get',src,'from',dst]))
+    return result[0]['dev']=='wlan0' and 'gateway' not in result[0]
+
+def run(args):
+    return sp.check_output(args, text=True, timeout=12)
+
+if len(sys.argv)!=3 or sys.argv[1] not in ('--prepare','--open'):
+    sys.exit('请使用 horion-cast')
+SRC=str(ipaddress.IPv4Address(sys.argv[2]))
+DST=wifi(SRC)
+if sys.argv[1]=='--prepare':
+    if not direct(SRC,DST):
+        spec=f'priority 8902 from {DST}/32 to {SRC}/32 table 254'
+        run(['/usr/bin/nmcli','device','modify','wlan0','+ipv4.routing-rules',spec])
+        if not direct(SRC,DST):
+            run(['/usr/bin/nmcli','device','modify','wlan0','-ipv4.routing-rules',spec])
+            sys.exit('直连未生效，未开放。')
+    print('已确认大屏与电脑通过 Wi-Fi 直连。')
+    sys.exit(0)
+if os.geteuid()!=0 or not direct(SRC,DST):
+    sys.exit('授权或直连检查失败，未开放。')
+CHAIN = 'ufw-user-input'
+TAG = 'horion-session'
+lock = open('/run/horion-session.lock', 'a')
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit('已有解锁窗口。')
+def abort(*args):
+    raise SystemExit(1)
+for sig in (signal.SIGHUP, signal.SIGTERM):
+    signal.signal(sig, abort)
+route = run(['/usr/bin/ip','route','get',SRC,'from',DST])
+if 'dev wlan0 ' not in route:
+    sys.exit('当前网络不匹配，未开放。')
+# 内核自行执行截止时间，即使用户终端被强制关闭，临时授权仍会到期。
+prefix=[IPT,'-w','3']
+def entries():
+    return [line for line in run(prefix+['-nvxL',CHAIN]).splitlines() if TAG in line]
+def expire():
+    for line in run(prefix+['-S',CHAIN]).splitlines():
+        if TAG in line:
+            import shlex
+            fields=shlex.split(line)
+            if fields[0:2]==['-A',CHAIN] and '--comment' in fields and fields[fields.index('--comment')+1]==TAG:
+                run(prefix+['-D']+fields[1:])
+expire()
+deadline=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(seconds=180)).strftime('%Y-%m-%dT%H:%M:%S')
+def rule(proto,ports):
+    return ['-i','wlan0','-s',SRC,'-d',DST,'-p',proto,'-m','multiport','--dports',ports,
+            '-m','time','--datestop',deadline,'-m','comment','--comment',TAG,'-j','ACCEPT']
+tcp=rule('tcp','47984,47989,48010')
+udp=rule('udp','47998:48000')
+try:
+    for spec in (udp,tcp):
+        run(prefix+['-I',CHAIN,'1']+spec)
+        run(prefix+['-C',CHAIN]+spec)
+    if not direct(SRC,DST) or wifi(SRC)!=DST:
+        sys.exit("网络已变化。")
+    else:
+        print('请在 3 分钟内从大屏 Moonlight 选择电脑，再选择 Desktop。Ctrl+C 取消等待。',flush=True)
+        until=time.monotonic()+179
+        while time.monotonic()<until:
+            if any('udp' in line and int(line.split()[0])>0 for line in entries()):
+                run(prefix+['-D',CHAIN]+tcp)
+                print('已收到串流数据，关闭新连接入口。现有连接继续。',flush=True)
+                time.sleep(10)
+                break
+            time.sleep(.4)
+        else:
+            print('解锁已过期。')
+except KeyboardInterrupt:
+    print('已取消。')
+finally:
+    expire()
+if entries():
+    sys.exit('临时规则清理失败。')

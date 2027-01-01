@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+import re
+import subprocess
+
+efi = '/usr/bin/efibootmgr'
+
+def order(data):
+    ids = re.search(r'^BootOrder: ([0-9A-Fa-f,]+)$', data, re.M)
+    linux = re.findall(r'^Boot([0-9A-Fa-f]{4})\* Limine\t.*\\EFI\\limine\\limine_x64[.]efi$', data, re.M | re.I)
+    if not ids or len(linux) != 1:
+        raise SystemExit('未找到唯一启用的 Limine，停止。')
+    entries = ids[1].upper().split(',')
+    first = linux[0].upper()
+    if first not in entries or len(set(entries)) != len(entries) or any(len(i) != 4 for i in entries):
+        raise SystemExit('启动列表异常，停止。')
+    return entries, [first] + [i for i in entries if i != first]
+
+def read():
+    return order(subprocess.check_output([efi], text=True))
+
+if __name__ == '__main__':
+    old, new = read()
+    if old != new:
+        print('原顺序', ','.join(old), flush=True)
+        subprocess.run(['/usr/bin/pkexec', efi, '-o', ','.join(new)], check=True, stdout=subprocess.DEVNULL)
+        if read()[0] != new:
+            raise SystemExit('读回顺序不符，请检查固件设置。')
+    print('已确认 Limine 排第一。')

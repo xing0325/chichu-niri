@@ -1,0 +1,7 @@
+#!/bin/sh
+base="$HOME/.local/lib/dms-lock"
+if /usr/bin/sha256sum --check --status "$base/version.sha256" && [ -r "$base/ui/shell.qml" ]; then
+    exec /usr/bin/dms run --session --config "$base/ui"
+fi
+echo "DMS changed or local UI missing; using bundled UI without lock routing" >&2
+exec /usr/bin/dms run --session

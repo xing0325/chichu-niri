@@ -1,0 +1,14 @@
+[Unit]
+Description=Niri OLED animation before DMS lock
+PartOf=niri.service graphical-session.target
+After=niri.service dms.service
+ConditionEnvironment=XDG_CURRENT_DESKTOP=niri
+
+[Service]
+ExecStart=/usr/bin/qs -p %h/.config/niri-screensaver/dms-idle.qml
+ExecStopPost=%h/.local/bin/oled-screensaver-ctl stop
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=niri.service

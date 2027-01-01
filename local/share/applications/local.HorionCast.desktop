@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=玉林市井投屏
+Comment=输入电脑密码后，把电脑画面投到大屏
+Exec=kitty --title 玉林市井投屏 sh -c "/home/chichu/.local/bin/horion-cast || { echo; echo '没有成功，原因见上方。按回车关闭窗口。'; read _; }"
+Icon=video-display
+Terminal=false
+Categories=Utility;
+Keywords=horion;moonlight;touping;yulin;投屏;大屏;
+StartupNotify=false

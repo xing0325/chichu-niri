@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="416" viewBox="0 0 2000 416">
+<rect width="2000" height="416" fill="#10100f"/>
+<g font-family="Nimbus Sans Narrow, sans-serif" font-weight="bold">
+<rect width="2000" height="278" fill="#ff570b"/>
+<circle cx="145" cy="139" r="104" fill="#10100f"/>
+<text x="145" y="207" font-size="178" text-anchor="middle" fill="#fff8eb">1</text>
+<text x="280" y="207" font-size="226" letter-spacing="-6" fill="#10100f">Trainspotting</text>
+<path d="M1510 35V243" stroke="#10100f" stroke-width="3"/>
+<g fill="#10100f" font-size="114" letter-spacing="-3">
+<text x="1554" y="129">Choose</text>
+<text x="1554" y="231">Life.</text>
+</g>
+<path d="M1770 195h176m-48-48 48 48-48 48" stroke="#10100f" stroke-width="18" fill="none"/>
+</g>
+<g font-family="monospace" font-size="37" font-weight="bold" fill="#f6f2e8" letter-spacing="3">
+<text x="6" y="356">EDINBURGH / LEITH</text>
+<text x="735" y="356" fill="#ff6a20">UK   1996   /   35 MM</text>
+</g>
+<path stroke="#f6f2e8" stroke-width="62" stroke-dasharray="4 6 10 5 3 9 16 6 7 4 2 9 4 5 14 6 2 5 8 5 12 7" d="M1510 342H2000"/>
+<path stroke="#ff570b" stroke-width="4" d="M0 410H2000"/>
+</svg>

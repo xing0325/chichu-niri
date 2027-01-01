@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Spokenly
+Comment=Fast voice dictation for your desktop
+Exec=/home/chichu/.local/bin/spokenly %u
+Icon=spokenly
+Terminal=false
+Categories=Utility;AudioVideo;
+StartupWMClass=spokenly
+MimeType=x-scheme-handler/spokenly;

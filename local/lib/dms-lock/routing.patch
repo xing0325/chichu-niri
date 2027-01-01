@@ -1,0 +1,28 @@
+--- /run/user/1000/dms-shell/13e2e34644f9af14/Modules/Lock/Pam.qml	2013-11-18 07:05:20.000000000 +0800
++++ ui/Modules/Lock/Pam.qml	2026-12-14 21:27:28.747002950 +0800
+@@ -25,6 +25,7 @@
+     property bool u2fPending: false
+     property string u2fPendingMode
+     property string buffer
++    property bool passwordOnly: false
+ 
+     // the prompt pam asked for, e.g. "PIN: "
+     property string authPromptText: ""
+@@ -64,6 +65,8 @@
+     function submitPassword(): void {
+         root.responseSubmitted = true;
+         if (!passwd.active) {
++            // Decide once per submission. Never switch PAM services while typing.
++            root.passwordOnly = root.buffer.length > 0;
+             passwd.start();
+             return;
+         }
+@@ -193,6 +196,8 @@
+         config: {
+             if (AdminPolicy.disableCustomLockPam)
+                 return dankshellConfigWatcher.loaded ? "dankshell" : "login";
++            if (root.customPamActive && SettingsData.lockPamPath === "/etc/pam.d/dms-face" && root.passwordOnly)
++                return "system-local-login";
+             if (root.customPamActive)
+                 return SettingsData.lockPamPath.slice(SettingsData.lockPamPath.lastIndexOf("/") + 1);
+             if (SettingsData.lockPamExternallyManaged)

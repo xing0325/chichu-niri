@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Choose Life
+Comment=猜火车 · 壁纸与配色
+Exec=/home/chichu/ai-dojo/choose-life/choose-life
+Icon=preferences-desktop-wallpaper
+OnlyShowIn=GNOME;
+Categories=Settings;DesktopSettings;

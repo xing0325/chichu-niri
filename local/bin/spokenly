@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Native Wayland backend enables wlr-layer-shell overlay (non-focusable, unclipped).
+# Mutter lacks wlr-layer-shell. Keep native Wayland on Niri.
+case ":${XDG_CURRENT_DESKTOP:-}:" in
+  *:GNOME:*) export GDK_BACKEND=x11 ;;
+  *) export GDK_BACKEND=wayland ;;
+esac
+
+# Allow sharun AppImage runtime to load our Spokenly-only shims (passive evdev + quiet no-speech toast).
+export SHARUN_ALLOW_LD_PRELOAD=1
+if [[ -r "$HOME/.local/lib/libspokenly-evdev-passive.so" ]]; then
+  export LD_PRELOAD="$HOME/.local/lib/libspokenly-evdev-passive.so${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+if [[ -r "$HOME/.local/lib/libspokenly-alert-toast.so" ]]; then
+  export LD_PRELOAD="$HOME/.local/lib/libspokenly-alert-toast.so${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+
+# Pin ggml-vulkan local Whisper inference to discrete NVIDIA RTX 5060 (Vulkan1),
+# preventing accidental execution on Intel iGPU (Vulkan0) or CPU fallback.
+export GGML_VK_VISIBLE_DEVICES=1
+
+# Prepend Spokenly-only wtype wrapper for Niri Wayland terminal SmartPaste + safety.
+export PATH="$HOME/.local/opt/spokenly/bin:$PATH"
+
+exec "$HOME/.local/opt/spokenly/Spokenly.AppImage" "$@"

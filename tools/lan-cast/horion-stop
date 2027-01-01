@@ -1,0 +1,31 @@
+#!/bin/sh
+# 结束大屏串流：先关大屏上的 Moonlight，仍未断开时再重启电脑端 Sunshine。
+set -u
+title='玉林市井投屏'
+
+# Sunshine 只在串流期间监听视频端口 47998
+streaming() { [ -n "$(ss -Hlun 'sport = :47998')" ]; }
+wait_end() {
+    n=0
+    while streaming; do
+        [ "$n" -ge "$1" ] && return 1
+        n=$((n + 1)); sleep 1
+    done
+}
+
+was=no; streaming && was=yes
+systemctl --user stop horion-remote 2>/dev/null   # 关闭遥控窗口，没开则忽略
+if screen="$(horion address 2>/dev/null)"; then
+    timeout 8 adb -s "$screen" shell am force-stop com.limelight </dev/null >/dev/null 2>&1
+fi
+if [ "$was" = no ]; then
+    notify-send "$title" '现在没有在投屏。'
+    exit 0
+fi
+wait_end 15 || systemctl --user restart sunshine
+if wait_end 10; then
+    notify-send "$title" '已退出投屏。'
+else
+    notify-send -u critical "$title" '没能退出，请在大屏上关闭 Moonlight。'
+    exit 1
+fi

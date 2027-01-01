@@ -9,6 +9,19 @@ modmap:
         alone: F13
         alone_timeout_millis: 300
 
+  - name: Right Alt to F14 (Spokenly Push-to-Talk, 120ms mis-tap filter)
+    remap:
+      Alt_R:
+        held: F14
+        alone: F23
+        alone_timeout_millis: 120
+
+  - name: Native Control in Obsidian
+    application:
+      only: [md.obsidian.Obsidian, obsidian, Obsidian]
+    remap:
+      Alt_L: Ctrl_L
+
 keymap:
   - name: CapsLock IM Toggle & Caps Lock
     exact_match: true
@@ -31,17 +44,32 @@ keymap:
     exact_match: true
     remap:
       F24-Shift-s:
-        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+        launch: ["/home/chichu/.local/bin/niri-stolenshot", "area"]
       F24-Shift-w:
-        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot-window --write-to-disk true --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+        launch: ["/home/chichu/.local/bin/niri-stolenshot", "window"]
       F24-Shift-f:
-        launch: ["sh", "-c", "mkdir -p \"$HOME/stolenshots\" && niri msg action screenshot-screen --write-to-disk true --path \"$HOME/stolenshots/stolenshot_$(date +%Y-%m-%d_%H-%M-%S).png\""]
+        launch: ["/home/chichu/.local/bin/niri-stolenshot", "screen"]
+
+  - name: Alacritty clipboard
+    exact_match: true
+    application:
+      only: [Alacritty]
+    remap:
+      Alt_L-v:
+        - { release: Alt_L }
+        - launch:
+            - /usr/bin/sh
+            - -c
+            - |
+              if /usr/bin/timeout 0.4 /usr/bin/wl-paste --list-types 2>/dev/null | /usr/bin/rg -q '^image/'; then
+                exec /usr/bin/wtype -M ctrl -k v -m ctrl
+              fi
+              exec /usr/bin/wtype -M ctrl -M shift -k v -m shift -m ctrl
 
   - name: Mac Copy/Paste (Terminals)
     exact_match: true
     application:
       only:
-        - Alacritty
         - kitty
         - foot
         - org.wezfurlong.wezterm
@@ -63,6 +91,9 @@ keymap:
         - com.mitchellh.ghostty
         - konsole
         - org.gnome.Terminal
+        - md.obsidian.Obsidian
+        - obsidian
+        - Obsidian
     remap:
       Alt_L-c: C-c
       Alt_L-v: C-v

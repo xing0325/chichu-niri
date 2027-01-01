@@ -1,0 +1,10 @@
+[preview]
+max_width = 1200
+max_height = 900
+image_quality = 85
+
+[opener]
+mpv = [{ run = 'mpv -- %s', orphan = true, desc = "mpv", for = "linux" }]
+
+[open]
+prepend_rules = [{ mime = "video/*", use = ["mpv", "play", "reveal"] }]

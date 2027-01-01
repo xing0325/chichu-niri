@@ -1,0 +1,12 @@
+{
+  "id": "chichuFan",
+  "name": "风扇",
+  "description": "查看双风扇转速与温度，切换自动或全速，打开 ASense",
+  "author": "chichu",
+  "version": "1.0.0",
+  "type": "composite",
+  "capabilities": ["daemon", "dankbar-widget", "control-center"],
+  "components": {"daemon": "./Monitor.qml", "widget": "./Fan.qml"},
+  "icon": "mode_fan",
+  "permissions": []
+}

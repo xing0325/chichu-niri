@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>双风扇实测 · 插电复测（中断）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#edf1f7;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}main{max-width:980px;margin:auto;padding:5vmin 4vw}h1{font-size:clamp(23px,4vw,34px);margin:.3em 0}header,section{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a,.cpu{color:#91e4dc}.gpu{color:#e3b1ff}p,small,header{color:#aebacf}article{border:1px solid #343d49;background:#191e27;padding:16px;border-radius:16px;margin:24px 0}svg{width:100%;display:block;overflow:visible}text{fill:#abb8ce;font-size:13px}button{color:#d5deed;border:none;background:#303744;padding:9px 14px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{color:#102220;background:#91e4dc}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #303947;padding:8px}th:first-child,td:first-child{text-align:left}th{color:#aebacf;font-weight:400}tr:hover{background:#262d36}#tip{display:block;min-height:25px;margin-top:8px}small{font-size:13px}h2{font-size:19px}#scroll{overflow-x:auto}
+</style>
+<main>
+<header><span>PHN16S-71　/　BIOS V1.28　/　2026.12.18</span><a href="repeat.csv" download>原始 CSV ↓</a></header>
+<h1>双风扇实测 · 插电复测（中断）</h1>
+<p>低负载，未切换整机档位。设定值表示控制请求，转速单位为 RPM。这里只展示本次采样，不控制设备。</p>
+<article><section><div><button id="points">各档中位数</button> <button id="sequence">全部样本</button></div><div><span class="cpu">● CPU</span>　<span class="gpu">● GPU</span></div></section>
+<svg id="plot" viewBox="0 0 800 315" role="img" aria-label="两路风扇转速趋势"></svg>
+<output id="tip"></output><small>移动指针查看数值。各档图只画通过稳定性检查的首轮联动档。连线帮助阅读，未测点没有标定值。</small></article>
+<h2>按测试顺序查看</h2>
+<div id="scroll"><table><thead><tr><th>设定</th><th>样本数</th><th>CPU 转速</th><th>GPU 转速</th><th>CPU / GPU °C</th><th>转速极差</th><th>判定</th></tr></thead><tbody id="records"></tbody></table></div>
+<p>取末 6 点的中位数，极差按 CPU / GPU 排列。每组至少 10 点且两路极差均不超过 80 RPM 才计为稳定。这是本次筛选标准。每点间隔约 1 秒，档位间有额外的回读时间。交叉设定按 CPU / GPU 排列。</p>
+<script>
+const data=[{"stage": "baseline", "label": "自动 · 起始", "n": 10, "rpm": [1673.0, 1649.0], "temp": [63.0, 38.0], "span": [3, 9], "ok": true}, {"stage": "50", "label": "50%", "n": 13, "rpm": [3225.0, 3267.0], "temp": [62.5, 38.0], "span": [9, 10], "ok": true}, {"stage": "60", "label": "60%", "n": 10, "rpm": [3552.0, 3581.0], "temp": [59.0, 37.0], "span": [12, 6], "ok": true}, {"stage": "70", "label": "70%", "n": 8, "rpm": [3864.0, 3444.0], "temp": [70.0, 37.0], "span": [14, 0], "ok": false}], raw=[["baseline", 1672, 1648, 55.0, 37.0], ["baseline", 1674, 1648, 63.0, 37.0], ["baseline", 1674, 1647, 63.0, 38.0], ["baseline", 1676, 1649, 63.0, 38.0], ["baseline", 1672, 1647, 63.0, 38.0], ["baseline", 1672, 1649, 63.0, 38.0], ["baseline", 1672, 1651, 63.0, 38.0], ["baseline", 1675, 1656, 63.0, 38.0], ["baseline", 1674, 1648, 64.0, 38.0], ["baseline", 1674, 1649, 60.0, 38.0], ["50", 2034, 1904, 59.0, 38.0], ["50", 2318, 2132, 63.0, 39.0], ["50", 2563, 2366, 63.0, 39.0], ["50", 2775, 2563, 63.0, 39.0], ["50", 2998, 2760, 63.0, 38.0], ["50", 3208, 2937, 63.0, 38.0], ["50", 3227, 3129, 63.0, 38.0], ["50", 3223, 3257, 63.0, 38.0], ["50", 3218, 3267, 63.0, 38.0], ["50", 3227, 3267, 63.0, 38.0], ["50", 3223, 3267, 62.0, 38.0], ["50", 3227, 3267, 62.0, 38.0], ["50", 3227, 3267, 62.0, 38.0], ["60", 3129, 3218, 60.0, 37.0], ["60", 3343, 3379, 60.0, 37.0], ["60", 3540, 3534, 59.0, 37.0], ["60", 3552, 3581, 59.0, 37.0], ["60", 3552, 3587, 59.0, 37.0], ["60", 3546, 3581, 59.0, 37.0], ["60", 3552, 3581, 58.0, 37.0], ["60", 3558, 3587, 60.0, 37.0], ["60", 3552, 3581, 60.0, 37.0], ["60", 3552, 3581, 59.0, 37.0], ["70", 3776, 3450, 61.0, 37.0], ["70", 3871, 3438, 61.0, 37.0], ["70", 3871, 3444, 60.0, 37.0], ["70", 3864, 3444, 70.0, 37.0], ["70", 3871, 3444, 72.0, 37.0], ["70", 3864, 3444, 74.0, 37.0], ["70", 3864, 3444, 70.0, 37.0], ["70", 3857, 3444, 70.0, 37.0]], $=id=>document.getElementById(id);
+const title=s=>data.find(d=>d.stage===s).label;
+$('records').innerHTML=data.map(d=>'<tr><td>'+d.label+'</td><td>'+d.n+'</td><td class="cpu">'+d.rpm[0]+'</td><td class="gpu">'+d.rpm[1]+'</td><td>'+d.temp.join(' / ')+'</td><td>'+d.span.join(' / ')+'</td><td>'+(d.ok?'稳定':'未计入')+'</td></tr>').join('');
+function render(seq){
+ $('sequence').setAttribute('aria-pressed',seq);$('points').setAttribute('aria-pressed',!seq);
+ const a=seq?raw:data.filter(d=>d.ok&&/^\d+$/.test(d.stage)).sort((x,y)=>x.stage-y.stage).map(d=>[d.stage,...d.rpm,...d.temp]);
+ if(!a.length)return;
+ const max=Math.ceil(Math.max(...raw.flatMap(r=>r.slice(1,3)))/1000)*1000;
+ const x=i=>66+i*695/Math.max(1,a.length-1),y=n=>274-240*n/max;
+ let b='';
+ for(let j=0;j<=max;j+=1000)b+='<path stroke="#353e4b" d="M60 '+y(j)+'H770"/><text x="50" y="'+(y(j)+4)+'" text-anchor="end">'+j+'</text>';
+ a.forEach((r,i)=>{if(!seq||i%Math.ceil(a.length/8)===0)b+='<text x="'+x(i)+'" y="300" text-anchor="middle">'+(seq?'#'+(i+1):title(r[0]))+'</text>'});
+ ['#91e4dc','#e3b1ff'].forEach((c,k)=>{
+ b+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+a.map((r,i)=>x(i)+','+y(r[k+1])).join(' ')+'"/>';
+ if(!seq)b+=a.map((r,i)=>'<circle fill="'+c+'" cx="'+x(i)+'" cy="'+y(r[k+1])+'" r="4"/>').join('')});
+ $('plot').innerHTML=b+'<path id="guide" stroke="#ddd" stroke-dasharray="4 6" opacity=".6"/>';
+ function show(i){const r=a[i];$('guide').setAttribute('d','M'+x(i)+' 24V274');$('tip').textContent=(seq?'#'+(i+1)+'　':'')+title(r[0])+'　CPU '+r[1]+' RPM · '+r[3]+' °C　 GPU '+r[2]+' RPM · '+r[4]+' °C'}
+ $('plot').onpointermove=e=>{const rect=$('plot').getBoundingClientRect();show(Math.max(0,Math.min(a.length-1,Math.round(((e.clientX-rect.left)*800/rect.width-66)/695*(a.length-1)))))};
+ show(0)
+}
+$('points').onclick=()=>render(false);$('sequence').onclick=()=>render(true);render(false)
+</script></main></html>

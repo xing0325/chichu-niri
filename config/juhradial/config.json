@@ -118,19 +118,19 @@
   },
   "buttons": {
     "gesture": "custom",
-    "custom": {
-      "gesture": {
-        "kind": "command",
-        "value": "niri msg action toggle-overview",
-        "label": "Niri Overview"
-      }
-    },
     "thumb": "radial_menu",
     "middle": "middle_click",
     "shift_wheel": "smartshift",
     "forward": "forward",
     "back": "back",
     "horizontal_scroll": "scroll_left_right",
+    "custom": {
+      "gesture": {
+        "kind": "command",
+        "value": "/home/chichu/.local/bin/desktop-overview",
+        "label": "Desktop Overview"
+      }
+    },
     "gesture_directions": {
       "enabled": false
     }
@@ -142,7 +142,11 @@
     "check_updates": true,
     "onboarding": {
       "ring": true
-    }
+    },
+    "profile_prompted": [
+      "steam_app_2073850",
+      "steam"
+    ]
   },
   "radial": {
     "minimal_mode": false,

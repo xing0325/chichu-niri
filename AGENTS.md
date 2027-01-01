@@ -1,6 +1,6 @@
 # Linux 配置维护规范
 
-[实机手册](MY_LINUX_CONFIG.md) 记录当前状态，[README](README.md) 提供架构图和入口。旧配置与安装脚本保留为历史参考。
+[实机手册](MY_LINUX_CONFIG.md) 记录当前状态，[README](README.md) 提供架构图和入口。[RESTORE.md](RESTORE.md) 说明仓库与实机的对应关系。退役配置和安装脚本在 `legacy/`。
 
 ## 每次改动
 
